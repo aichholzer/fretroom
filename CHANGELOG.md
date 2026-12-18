@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-12-18)
+
+### Added
+
+- The footer links to the GitHub repository, Stefan’s profile, and the release notes for the displayed version.
+
 ## 1.3.0 (2026-12-18)
 
 ### Added

@@ -144,6 +144,48 @@ h3 {
   width: min(1152px, 90%);
   margin: auto;
 }
+footer,
+footer p,
+footer div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+footer {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 16px 4px 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+footer div {
+  gap: 16px;
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--ink);
+  font-weight: 680;
+  text-decoration: none;
+}
+footer p a,
+footer a:hover {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+footer .icon {
+  width: 16px;
+  height: 16px;
+}
+footer .i-Music2 {
+  color: var(--accent);
+}
+footer .i-ArrowRight {
+  transform: rotate(-45deg);
+}
 header {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
@@ -1189,6 +1231,10 @@ h1.small {
   }
 }
 @media (max-width: 500px) {
+  footer {
+    flex-direction: column;
+    gap: 0;
+  }
   .wrap {
     width: calc(100% - 32px);
   }
@@ -4796,6 +4842,15 @@ body:has(#songDialog[open]) {
       <p class="hint" id="empty" hidden></p>
     </section>
   </main>
+  <footer class="wrap">
+    <p><svg class="icon i-Music2" aria-hidden="true"><use href="#i-Music2"></use></svg><span>Made with harmony, by <a href="https://github.com/aichholzer" target="_blank" rel="noopener noreferrer">Stefan</a></span></p>
+    <div>
+      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.3.1" target="_blank" rel="noopener noreferrer"
+        aria-label="Fretroom v1.3.1 release notes">v1.3.1</a>
+      <span class="divider" aria-hidden="true"></span>
+      <a href="https://github.com/aichholzer/fretroom" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon i-ArrowRight" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></a>
+    </div>
+  </footer>
   <dialog id="orderDialog" aria-labelledby="orderTitle">
     <div class="board-bar">
       <h2 id="orderTitle">Edit arpeggio order</h2>

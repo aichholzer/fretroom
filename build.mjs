@@ -2,6 +2,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { songbook, songIndex } from './src/catalogue.mjs';
 
 const read = (name, encoding = 'utf8') => readFileSync(new URL('./src/' + name, import.meta.url), encoding);
+const changelog = readFileSync(new URL('./CHANGELOG.md', import.meta.url), 'utf8');
+const version = changelog.match(/^## (\d+\.\d+\.\d+) /m)?.[1];
+if (!version) {
+  throw new Error('Missing release version in CHANGELOG.md');
+}
+
 const styles = ['style', 'map', 'scale-chords', 'practice', 'library', 'rows', 'performance', 'order', 'songbook'];
 const scripts = [
   'harmony',
@@ -35,6 +41,7 @@ const js = 'const songbook = ' + data + ';\n' + scripts.map((name) => read(name 
 const icons = read('assets/icons.svg').trim();
 const notices = ['Lucide', 'Hanken-Grotesk'].map((name) => read('assets/' + name + '-LICENSE.txt')).join('\n');
 const page = read('page.html')
+  .replaceAll('@VERSION@', version)
   .replace(/\{\{(\w+)\}\}/g, (_, name) => {
     if (!icons.includes('id="i-' + name + '"')) {
       throw new Error('Missing icon ' + name);
