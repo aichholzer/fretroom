@@ -27,26 +27,22 @@ function highlightCard(index, fraction = 0) {
 }
 
 function showSection(index, beat) {
-  const name = progression[index].section;
+  const { section, offset } = arrangement.locate(index);
   const cue = $('sectionCue');
-  if (!name) {
+  if (!section.name) {
     cue.textContent = '';
     return;
   }
   // Derive the current bar from the edited durations, including half-bar changes.
-  let start = index;
-  while (start > 0 && progression[start - 1].section === name) {
-    start--;
-  }
   let total = 0;
-  for (let i = start; i < progression.length && progression[i].section === name; i++) {
-    const duration = stepLength(progression[i]);
+  for (const [i, step] of section.steps.entries()) {
+    const duration = stepLength(step);
     total += duration;
-    if (i < index) {
+    if (i < offset) {
       beat += duration;
     }
   }
-  cue.textContent = `${name} · Bar ${1 + Math.floor(beat / barLength())} of ${Math.ceil(total / barLength())}`;
+  cue.textContent = `${section.name} · Bar ${1 + Math.floor(beat / barLength())} of ${Math.ceil(total / barLength())}`;
 }
 
 function openStage() {

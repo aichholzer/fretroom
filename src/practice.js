@@ -1,4 +1,6 @@
-const progression = [];
+let arrangement = new Arrangement();
+let progression = [];
+let writing = false;
 let backing = null;
 let draggedStep = -1;
 let tempo = 90;
@@ -47,9 +49,12 @@ $('beats').add(new Option('Mixed', ''));
 $('beats').options[0].disabled = true;
 $('beats').append(...[...beatOptions.options].map((opt) => opt.cloneNode(true)));
 
+const editableSteps = () => (writing ? arrangement.current.steps : progression);
+
 function syncLengths() {
-  const first = progression[0]?.beats ?? defaultBeats;
-  $('beats').value = progression.every((e) => e.beats === first) ? String(first) : '';
+  const steps = editableSteps();
+  const first = steps[0]?.beats ?? defaultBeats;
+  $('beats').value = steps.every((e) => e.beats === first) ? String(first) : '';
   const total = progression.reduce((count, e) => count + stepLength(e), 0);
   $('steps').title = total === 1 ? '1 beat in the progression' : total + ' beats in the progression';
 }
@@ -123,6 +128,7 @@ function stopLoop() {
   backing.engine?.stop();
   backing = null;
   $('steps').querySelector('[aria-current]')?.removeAttribute('aria-current');
+  $('sections').querySelector('[aria-current]')?.removeAttribute('aria-current');
   $('barPulse').querySelector('.now')?.classList.remove('now');
   setLoopButtons(false);
   markVoicingRow(-1);
@@ -139,7 +145,13 @@ function markBeat(index, beat, barBeat) {
     $('steps').querySelector('[aria-current]')?.removeAttribute('aria-current');
     el.setAttribute('aria-current', 'step');
     const list = $('steps');
-    if (el.offsetTop < list.scrollTop || el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) {
+    if (writing) {
+      markPlayingSection(index);
+    }
+    if (
+      !el.hidden &&
+      (el.offsetTop < list.scrollTop || el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight)
+    ) {
       list.scrollTop = el.offsetTop - (list.clientHeight - el.offsetHeight) / 2;
     }
     const entry = progression[index];
@@ -215,30 +227,32 @@ function addStep(c) {
   if (!updateStepVoicings(item)) {
     return;
   }
-  progression.push(item);
+  const section = writing ? arrangement.current : arrangement.sections.at(-1);
+  section.steps.push(item);
   byStep = true;
-  renderSteps(`${pretty(c.symbol)} added at position ${progression.length}.`);
+  const position = writing ? arrangement.start + section.steps.length : progression.length + 1;
+  renderSteps(`${pretty(c.symbol)} added at position ${position}.`);
+  $('steps').scrollTop = $('steps').scrollHeight;
 }
 
 function moveStep(from, to) {
-  if (from === to || from < 0 || to < 0 || to >= progression.length) {
+  if (from === to || from < 0 || to < 0 || to >= progression.length || $('steps').children[to].hidden) {
     return;
   }
-  const [item] = progression.splice(from, 1);
-  progression.splice(to, 0, item);
+  const item = progression[from];
+  arrangement.moveStep(from, to);
   renderSteps(`${pretty(item.chord.symbol)} moved to position ${to + 1}.`);
   $('steps').children[to].querySelector('.step-chord').focus({ preventScroll: true });
 }
 
 function renderSteps(message) {
+  progression = arrangement.sections.flatMap((section) => section.steps);
   const list = $('steps');
   list.replaceChildren();
-  $('addHint').hidden = !!progression.length;
-  $('emptyLoop').hidden = $('loop').disabled = $('saveLoop').disabled = !progression.length;
-  if (!progression.length) {
+  $('loop').disabled = $('saveLoop').disabled = !progression.length;
+  if (!progression.length && !arrangement.named) {
     nameProgression('');
   }
-  syncLengths();
   $('stepNotice').textContent = message;
   progression.forEach((entry, index) => {
     const name = pretty(entry.chord.symbol);
@@ -256,7 +270,7 @@ function renderSteps(message) {
       return control;
     };
     const id = `${name} at position ${index + 1}`;
-    button(`Move ${id} left`, icon('ChevronLeft'), () => moveStep(index, index - 1)).disabled = index === 0;
+    button(`Move ${id} left`, icon('ChevronLeft'), () => moveStep(index, index - 1));
     const preview = button(`Play ${id}`, '', () => {
       if (!updateStepVoicings(entry)) {
         return;
@@ -276,8 +290,7 @@ function renderSteps(message) {
         moveStep(index, index + (e.key === 'ArrowLeft' ? -1 : 1));
       }
     };
-    button(`Move ${id} right`, icon('ChevronRight'), () => moveStep(index, index + 1)).disabled =
-      index === progression.length - 1;
+    button(`Move ${id} right`, icon('ChevronRight'), () => moveStep(index, index + 1));
     const length = beatOptions.cloneNode(true);
     length.value = String(entry.beats);
     length.className = 'step-length';
@@ -286,6 +299,9 @@ function renderSteps(message) {
     length.onchange = () => {
       entry.beats = Number(length.value);
       syncLengths();
+      if (writing) {
+        updateSectionLengths();
+      }
       updateRowDuration(index);
       if (backing) {
         playLoop();
@@ -297,16 +313,22 @@ function renderSteps(message) {
     wrap.prepend(length);
     item.append(wrap);
     item.onpointerdown = (event) => {
-      item.draggable = !event.target.closest('select');
+      item.draggable = !event.target.closest('select, label');
     };
     button(`Remove ${id}`, icon('X'), () => {
-      progression.splice(index, 1);
+      const { section, offset } = arrangement.locate(index);
+      section.steps.splice(offset, 1);
       renderSteps(`${name} removed.`);
-      list.children[Math.min(index, progression.length - 1)]
-        ?.querySelector('.step-chord')
-        .focus({ preventScroll: true });
+      if (writing && !section.steps.length) {
+        $('sectionName').focus();
+      } else {
+        const last = writing ? arrangement.start + section.steps.length : progression.length;
+        list.children[Math.min(index, last - 1)]?.querySelector('.step-chord').focus({ preventScroll: true });
+      }
     }).className = 'remove-step';
-    item.append(stepPickingControl(entry, index, id));
+    const playback = stepPickingControl(entry, index, id);
+    playback.prepend(stepSelector(id, index));
+    item.append(playback);
     item.ondragstart = (e) => {
       draggedStep = index;
       e.dataTransfer.effectAllowed = 'move';
@@ -329,6 +351,7 @@ function renderSteps(message) {
     };
     list.append(item);
   });
+  renderSongwriter();
   renderProgressionRows();
   if (backing) {
     playLoop();
@@ -357,10 +380,10 @@ $('tempo').onkeydown = (e) => {
 };
 $('beats').onchange = () => {
   defaultBeats = Number($('beats').value);
-  for (const entry of progression) {
+  for (const entry of editableSteps()) {
     entry.beats = defaultBeats;
   }
-  renderSteps('All chord lengths updated.');
+  renderSteps(writing ? 'Section chord lengths updated.' : 'All chord lengths updated.');
 };
 $('meter').onchange = () => {
   showMeter();
@@ -375,7 +398,11 @@ $('strum').onclick = $('pick').onclick = (event) => {
   setPattern(pick);
 };
 $('emptyLoop').onclick = () => {
-  progression.length = 0;
+  if (arrangement.named && !confirm('Clear every section and chord in this song?')) {
+    return;
+  }
+  arrangement = new Arrangement();
+  writing = false;
   renderSteps('Progression cleared.');
 };
 $('loop').onclick = () => {

@@ -4,7 +4,7 @@ let replaceName = '';
 
 function nameProgression(name) {
   songName = name;
-  $('loopTitle').textContent = name || 'Progression';
+  $('loopTitle').textContent = name || (arrangement.named ? 'Song' : 'Progression');
   $('loopTitle').title = name;
 }
 
@@ -21,15 +21,18 @@ function snapshot(name) {
     defaultBeats,
     overlay: $('overlay').checked,
     intervals,
-    steps: progression.map((entry) => ({
-      root: entry.chord.root,
-      suffix: entry.chord.suffix,
-      ...(entry.chord.bass ? { bass: entry.chord.bass } : {}),
-      beats: entry.beats,
-      ...(entry.section ? { section: entry.section } : {}),
-      ...(entry.picking ? { picking: copyPicking(entry.picking) } : {}),
-      shape: entry.shapes[entry.voice]
-    }))
+    ...(arrangement.named ? { sections: arrangement.layout() } : {}),
+    steps: arrangement.sections.flatMap(({ name, steps }) =>
+      steps.map((entry) => ({
+        root: entry.chord.root,
+        suffix: entry.chord.suffix,
+        ...(entry.chord.bass ? { bass: entry.chord.bass } : {}),
+        beats: entry.beats,
+        ...(name ? { section: name } : {}),
+        ...(entry.picking ? { picking: copyPicking(entry.picking) } : {}),
+        shape: entry.shapes[entry.voice]
+      }))
+    )
   };
 }
 
@@ -106,7 +109,8 @@ function validSong(song) {
       const midi = pitches(step.shape, song.tuning);
       const mask = bits(midi.map(pc));
       return pc(Math.min(...midi)) === c.base && !(mask & ~c.mask) && (mask & c.required) === c.required;
-    })
+    }) &&
+    (song.sections === undefined || validSections(song.sections, song.steps))
   );
 }
 
@@ -140,7 +144,6 @@ function restore(song) {
     return {
       chord: c,
       beats: step.beats,
-      section: step.section,
       tuning: song.tuning,
       shapes,
       voice,
@@ -171,13 +174,11 @@ function restore(song) {
   setPattern(song.arpeggio);
   setTempo(song.tempo);
   defaultBeats = song.defaultBeats;
-  progression.length = 0;
-  for (const entry of entries) {
-    progression.push(entry);
-  }
+  showMeter();
+  arrangement = Arrangement.restore(song, entries);
+  writing = arrangement.named;
   nameProgression(song.name);
   byStep = true;
-  showMeter();
   renderSteps('Loaded ' + song.name);
   $('steps').scrollTop = 0;
   if (scale) {
@@ -203,7 +204,9 @@ function describeSong(song, element) {
     tuningName(song.tuning);
   const line = document.createElement('span');
   line.className = 'song-notes';
-  line.textContent = song.steps.map((s) => pretty(storedChord(s).symbol)).join('  ');
+  line.textContent = song.sections
+    ? song.sections.map((section) => section.name).join(' · ')
+    : song.steps.map((s) => pretty(storedChord(s).symbol)).join('  ');
   element.replaceChildren(info, line);
 }
 
@@ -224,7 +227,7 @@ function resetSave() {
   $('confirmSave').textContent = 'Save';
   $('songName').setCustomValidity('');
   if (!$('confirmSave').disabled) {
-    $('saveNotice').textContent = 'Save keeps this progression in this browser. Save to file creates a portable copy.';
+    $('saveNotice').textContent = 'Save keeps a copy in this browser. Save to file creates a portable copy.';
   }
 }
 
@@ -233,6 +236,8 @@ $('saveLoop').onclick = () => {
     return;
   }
   setTempo($('tempo').valueAsNumber);
+  $('saveTitle').textContent = arrangement.named ? 'Save song' : 'Save progression';
+  $('songName').placeholder = arrangement.named ? 'Give this song a name' : 'Give this progression a name';
   $('songName').value = songName;
   $('confirmSave').disabled = false;
   resetSave();
@@ -251,7 +256,7 @@ $('songName').oninput = resetSave;
 function namedSnapshot() {
   const field = $('songName');
   const name = field.value.trim();
-  field.setCustomValidity(name ? '' : 'Enter a progression name.');
+  field.setCustomValidity(name ? '' : 'Enter a name.');
   return field.reportValidity() ? snapshot(name) : null;
 }
 
@@ -266,8 +271,7 @@ $('saveForm').onsubmit = (event) => {
     const index = others.findIndex((s) => s.name.toLowerCase() === song.name.toLowerCase());
     if (index >= 0 && replaceName !== song.name) {
       replaceName = song.name;
-      $('saveNotice').textContent =
-        'This name is in use. Change the name to keep both, or replace the saved progression.';
+      $('saveNotice').textContent = 'This name is in use. Change the name to keep both, or replace the saved copy.';
       $('confirmSave').textContent = 'Replace';
       return;
     }
@@ -304,9 +308,9 @@ function showLibrary() {
   }
   notice.textContent = songs.length
     ? 'Choose a name to load its chords and settings.'
-    : 'No progressions saved in this browser yet.';
-  if (progression.length) {
-    notice.textContent += ' Loading replaces the progression in this tab.';
+    : 'No songs or progressions saved in this browser yet.';
+  if (progression.length || arrangement.named) {
+    notice.textContent += ' Loading replaces the work in this tab.';
   }
   for (const song of songs) {
     const row = document.createElement('div');
@@ -358,7 +362,7 @@ $('importFile').onchange = async (event) => {
     const song = JSON.parse(await file.text());
     restore(song);
   } catch {
-    $('loadNotice').textContent = 'Could not open this file. Choose a Fretroom progression saved as JSON.';
+    $('loadNotice').textContent = 'Could not open this file. Choose a Fretroom song or progression saved as JSON.';
   }
 };
 for (const close of document.querySelectorAll('[data-dismiss]')) {

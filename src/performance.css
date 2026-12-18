@@ -85,7 +85,7 @@
 #practice:has(#openStage:not([hidden])) .loop-library {
   flex-basis: auto;
 }
-@media (max-width: 1110px) {
+@media (max-width: 1240px) {
   .loop-header {
     flex-wrap: wrap;
   }

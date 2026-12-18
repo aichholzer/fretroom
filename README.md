@@ -6,9 +6,9 @@
 
 [Open Fretroom](https://fretroom.randombits.cc/) · [Play a song](https://fretroom.randombits.cc/#songs) · [Download Fretroom.html](https://github.com/aichholzer/fretroom/releases/latest/download/Fretroom.html)
 
-Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, or loop a progression and play along.
+Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.4.0](https://github.com/aichholzer/fretroom/releases/tag/v1.4.0) includes the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. The website and download use the same file. Open it in a browser to practise offline. [Release history](CHANGELOG.md)
+[Version 1.5.0](https://github.com/aichholzer/fretroom/releases/tag/v1.5.0) includes Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. The website and download use the same file. Open it in a browser to practise offline. [Release history](CHANGELOG.md)
 
 ## Try the loop in the screenshot
 
@@ -44,7 +44,7 @@ Fretroom processes audio locally and makes no recording. Monitoring starts off e
 
 Choose a section or the full loop, adjust the tempo, and tap a chord to hear it. **Play along** opens Practice with a one-bar count-in. The section, bar number, and highlighted chord follow playback. **Load song** opens an editable copy. For a chord study, use **Play drill** or **Load drill**.
 
-Both actions replace the progression in the editor. Choose **Save it first** to keep the current work. **Copy link** shares the catalogue entry, section, and tempo. To share personal edits, export the progression as a file.
+Both actions replace the work in the editor. Choose **Save it first** to keep the current work. **Copy link** shares the catalogue entry, section, and tempo. To share personal edits, export the song as a file.
 
 ## Find or identify a chord
 
@@ -75,6 +75,21 @@ The same editor works in chord and scale views. Add a chord more than once to gi
 | Play loop | Adjust tempo, voicings, and picking during playback. Practise a scale over the backing. |
 | Practice | See the selected shapes side by side. The highlight follows the current chord. A progress bar shows when to change. |
 
+## Arrange a song
+
+1. Choose **Songwriter**. Start with an empty **Intro** or use the current progression as the first section. Type a name in the pencil field or choose a suggestion.
+2. Select **Add section** to insert a section after the open one. To divide an existing progression, tick the last chord of the first part and choose **Split after**.
+3. Tap a section to edit it. **Add** and the scale chord buttons put chords there. **All in section** sets the duration of each chord in that section. Use the arrows beside the section name to move it left or right.
+4. Choose **Play loop** or **Practice** to hear the song in order. Practice counts bars from the start of each section. Empty sections take no time.
+
+### Repeat a phrase or a chorus
+
+- Tick one or more chords and choose **Copy**. Open the destination section, then **Paste** to append them. To insert them after a particular chord, tick that chord before pasting.
+- With no chords ticked, choose **Copy section**. Select the section the repeat should follow and choose **Paste section**. A second chorus can keep the same name.
+- Each copy keeps its voicing, duration, and picking choice. Change the ending of a repeat independently. The clipboard works within this tab, including between songs.
+
+Choose **Songwriter** again to see every chord in order. **Set all** now applies to the whole song. Section names and boundaries stay intact. Once the song has a chord, **Save** keeps the whole arrangement, including empty sections.
+
 ## Mix strumming and fingerpicking
 
 Choose **Strum** or **Arpeggio** for the whole progression. The selector beneath each chord can override that choice. Select **Default** to follow the progression again.
@@ -88,9 +103,9 @@ Strums sound once per written beat. Arpeggios pick one string per eighth note an
 
 ## Save and move practice material
 
-**Save** stores a named progression in this browser. **Load** restores the chord order, voicings, durations, picking patterns, tuning, tempo, time signature, scale, and fret position. Save under a different name to keep a variation, or confirm **Replace** to update an existing entry.
+**Save** stores a named song or progression in this browser. **Load** restores the sections, chord order, voicings, durations, picking patterns, tuning, tempo, time signature, scale, and fret position. Save under a different name to keep a variation, or confirm **Replace** to update an existing entry.
 
-The website and downloaded copies have separate browser libraries. Before changing browsers or moving the HTML file, use **Save to file** to export a progression as JSON. In the new copy, choose **Load → Open a file**, then **Save**.
+The website and downloaded copies have separate browser libraries. Before changing browsers or moving the HTML file, use **Save to file** to export a song or progression as JSON. In the new copy, choose **Load → Open a file**, then **Save**.
 
 Each export includes the names and string orders of the patterns assigned to that progression. To add one to the new browser’s pattern library, open it in the picking editor and choose **Save pattern**.
 
@@ -100,6 +115,7 @@ Each export includes the names and string orders of the patterns assigned to tha
 | --- | --- |
 | `/` | Focus chord search. Use ↑ and ↓ to browse suggestions and Enter to select. |
 | Arrow keys | Move across frets and strings. On a focused progression chord, ← and → move the step. |
+| Cmd/Ctrl + C or V | Copy or paste chords or a section with focus in Songwriter. Text fields keep their usual shortcuts. |
 | Space | Play or stop the chord in the editor, or toggle the loop in Practice. |
 | Esc | Leave Practice while the loop continues. In the editor, stop playback and disconnect live input. |
 

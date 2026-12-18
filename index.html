@@ -3389,7 +3389,7 @@ dialog.library-dialog {
 #practice:has(#openStage:not([hidden])) .loop-library {
   flex-basis: auto;
 }
-@media (max-width: 1110px) {
+@media (max-width: 1240px) {
   .loop-header {
     flex-wrap: wrap;
   }
@@ -4993,6 +4993,360 @@ body:has(#songDialog[open]) {
   }
 }
 
+/* The section strip stays in playback order while one section is open for editing. */
+#songwriter {
+  flex-shrink: 0;
+}
+#songwriter[aria-expanded='true'] {
+  background: var(--tint);
+  color: var(--accent-deep);
+  border-color: var(--accent);
+}
+#writerTools {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 14px;
+}
+.arrangement,
+#sections,
+.section-tools,
+.section-edit,
+.section-name,
+.section-actions,
+.select-step {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.arrangement,
+.section-tools {
+  gap: 14px;
+}
+#sections {
+  position: relative;
+  flex: 1;
+  gap: 7px;
+  padding: 3px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+#sections button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  flex: 0 0 auto;
+  min-width: 145px;
+  max-width: min(240px, 100%);
+  gap: 4px 9px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+  background: var(--surface);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  outline-offset: -3px;
+}
+#sections button:hover,
+#sections button[aria-pressed='true'],
+.section-name:focus-within {
+  border-color: var(--accent);
+}
+#sections button[aria-pressed='true'] {
+  color: var(--accent-deep);
+  background: var(--tint);
+}
+#sections button[aria-current] span {
+  background: var(--press);
+  color: white;
+}
+#sections span,
+#sections small,
+#sections b {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+#sections span {
+  line-height: 21px;
+  min-width: 21px;
+  text-align: center;
+  background: var(--soft);
+  border-radius: 50%;
+}
+#sections strong,
+#sections b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sections strong {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+#sections b {
+  grid-column: 1 / -1;
+  word-spacing: 6px;
+  white-space: pre;
+}
+#sections [aria-pressed='true'] :is(small, b) {
+  color: inherit;
+}
+#writerTools .text-button {
+  font-size: 14px;
+  gap: 6px;
+}
+#writerTools .icon {
+  width: 16px;
+  height: 16px;
+}
+#addSection,
+#pasteSelection:not(:disabled),
+#splitSection {
+  color: var(--accent-deep);
+}
+.section-tools {
+  margin-top: 7px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.section-edit {
+  gap: 3px;
+}
+.section-edit button,
+#clearSelection {
+  width: 32px;
+  height: 34px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.section-edit button:hover:not(:disabled),
+#clearSelection:hover {
+  color: var(--accent-deep);
+  background: var(--surface);
+}
+.section-name {
+  flex: 1;
+  gap: 8px;
+  color: var(--muted);
+  background: var(--surface);
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+#sectionName {
+  height: 34px;
+  width: 150px;
+  color: var(--ink);
+  font-weight: 690;
+  text-overflow: ellipsis;
+  caret-color: var(--accent);
+  outline-offset: 0;
+}
+#selectionHint {
+  flex: 1 1 175px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.section-actions {
+  margin-left: auto;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.select-step {
+  display: none;
+}
+.writing .select-step {
+  display: flex;
+  justify-content: center;
+  width: 31px;
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+}
+.select-step input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--press);
+  cursor: pointer;
+}
+.writing .loop-item:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.writing #steps {
+  padding: 3px;
+}
+.writing #steps:not(:has(.loop-item:not([hidden]))) {
+  display: none;
+}
+.writing .loop-item:focus-within {
+  z-index: 1;
+}
+@media (min-width: 1241px) {
+  .loop-header,
+  .loop-library {
+    gap: 9px;
+  }
+  #songwriter,
+  #openStage {
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 901px) {
+  .writing .sequence-tools {
+    width: 136px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 6px;
+  }
+  .writing .bulk-duration {
+    order: -1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+    line-height: 1.2;
+  }
+  .writing #beats {
+    width: 88px;
+    padding-inline: 6px 22px;
+  }
+  .writing #barPulse {
+    gap: 3px;
+  }
+  .writing #barPulse i {
+    width: 4px;
+  }
+}
+@media (min-width: 641px) {
+  .writing .loop-item > button {
+    min-width: 24px;
+  }
+}
+@media (max-width: 900px) {
+  #selectionHint {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .section-actions {
+    gap: 10px;
+  }
+  .section-edit {
+    flex: 1;
+    max-width: 355px;
+  }
+  #sectionName {
+    width: 100%;
+  }
+  #writerTools .text-button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) {
+  .section-edit,
+  .section-actions {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .section-actions {
+    justify-content: space-between;
+  }
+  #sectionName {
+    font-size: 16px;
+  }
+  #writerTools .section-actions .icon:not(.i-X) {
+    display: none;
+  }
+  #sections button {
+    min-width: 125px;
+    max-width: min(180px, 100%);
+    padding: 7px 9px;
+    gap: 3px 7px;
+  }
+  #sections strong {
+    font-size: 15px;
+  }
+  .arrangement {
+    gap: 8px;
+  }
+  #addSection {
+    flex-direction: column;
+    height: 60px;
+  }
+}
+@media (max-width: 640px) {
+  #writerTools {
+    grid-row: 5;
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding-top: 6px;
+    min-width: 0;
+  }
+  #practice .add-tools {
+    display: contents;
+  }
+  .writing #steps {
+    max-height: 210px;
+  }
+  #addCurrent,
+  #songwriter {
+    grid-row: 4;
+    padding: 0 5px;
+    min-height: 35px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  #addCurrent {
+    grid-column: 1;
+  }
+  #songwriter {
+    grid-column: 2 / -1;
+    justify-self: end;
+    padding-inline: 10px;
+  }
+  #practice:has(.loop-item) #songwriter {
+    grid-column: 2;
+    justify-self: stretch;
+    padding: 0 2px;
+  }
+  .writing .loop-item:not(.wide) .select-step {
+    position: absolute;
+    left: 0;
+    top: 35px;
+    height: 28px;
+    width: 27px;
+  }
+  .writing .loop-item:not(.wide) .duration {
+    padding-left: 27px;
+  }
+}
+@media (max-width: 420px) {
+  #songwriter .icon,
+  #addCurrent .icon {
+    display: none;
+  }
+  #practice {
+    grid-template-columns: auto minmax(74px, 1fr) minmax(72px, 1.2fr);
+  }
+  .section-actions {
+    gap: 5px;
+  }
+  #clearSelection {
+    width: 24px;
+  }
+}
+@media (max-width: 370px) {
+  .section-actions {
+    justify-content: flex-start;
+    column-gap: 9px;
+    row-gap: 0;
+  }
+  #writerTools .section-actions button {
+    font-size: 12px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -5026,6 +5380,8 @@ body:has(#songDialog[open]) {
 <symbol id="i-ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
 <symbol id="i-Music2" viewBox="0 0 24 24"><circle cx="8" cy="18" r="4"></circle><path d="M12 18V2l7 4"></path></symbol>
 <symbol id="i-Link2" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></symbol></defs>
+<symbol id="i-Copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></symbol>
+<symbol id="i-Paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 12h6m-6 4h4"/></symbol>
   </svg>
   <header>
     <div class="wrap topbar">
@@ -5142,9 +5498,10 @@ body:has(#songDialog[open]) {
             <div class="loop-library">
               <h3 id="loopTitle">Progression</h3>
               <button class="text-button" id="saveLoop" aria-label="Save progression" disabled><svg class="icon i-Save" aria-hidden="true"><use href="#i-Save"></use></svg>Save</button>
-              <button class="text-button" id="loadLoop" aria-label="Load progression"><svg class="icon i-FolderOpen" aria-hidden="true"><use href="#i-FolderOpen"></use></svg>Load</button>
+              <button class="text-button" id="loadLoop" aria-label="Load a song or progression"><svg class="icon i-FolderOpen" aria-hidden="true"><use href="#i-FolderOpen"></use></svg>Load</button>
               <button class="text-button" id="rowShortcut" aria-controls="progressionRows" hidden>Voicings<svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></button>
             </div>
+            <button id="songwriter" class="text-button open-stage" aria-expanded="false" aria-controls="writerTools"><svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg>Songwriter</button>
             <button id="openStage" class="text-button open-stage" aria-haspopup="dialog" hidden><svg class="icon i-Maximize2" aria-hidden="true"><use href="#i-Maximize2"></use></svg>Practice</button>
           <div class="loop-controls">
             <div class="tempo" title="Tempo in quarter notes per minute">
@@ -5162,6 +5519,38 @@ body:has(#songDialog[open]) {
             <button class="action primary" id="loop" disabled><svg class="icon i-Repeat2" aria-hidden="true"><use href="#i-Repeat2"></use></svg><span>Play loop</span></button>
           </div>
           </div>
+          <div id="writerTools" hidden>
+            <div class="arrangement">
+              <div id="sections" role="group" aria-label="Song sections in playback order"></div>
+              <button class="text-button" id="addSection"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg>Add section</button>
+            </div>
+            <div class="section-tools">
+              <div class="section-edit">
+                <label class="section-name">
+                  <svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg><input id="sectionName" aria-label="Section name" maxlength="48" autocomplete="off" list="sectionNames">
+                </label>
+                <datalist id="sectionNames">
+                  <option value="Intro"></option>
+                  <option value="Verse"></option>
+                  <option value="Pre-chorus"></option>
+                  <option value="Chorus"></option>
+                  <option value="Bridge"></option>
+                  <option value="Solo"></option>
+                  <option value="Outro"></option>
+                </datalist>
+                <button id="earlierSection" aria-label="Move section left" title="Move section left"><svg class="icon i-ChevronLeft" aria-hidden="true"><use href="#i-ChevronLeft"></use></svg></button>
+                <button id="laterSection" aria-label="Move section right" title="Move section right"><svg class="icon i-ChevronRight" aria-hidden="true"><use href="#i-ChevronRight"></use></svg></button>
+                <button id="deleteSection" aria-label="Delete section" title="Delete section"><svg class="icon i-Trash2" aria-hidden="true"><use href="#i-Trash2"></use></svg></button>
+              </div>
+              <span id="selectionHint" role="status"></span>
+              <div class="section-actions">
+                <button class="text-button" id="clearSelection" aria-label="Deselect chords" title="Deselect chords" hidden><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg></button>
+                <button class="text-button" id="splitSection" hidden>Split after</button>
+                <button class="text-button" id="copySelection"><svg class="icon i-Copy" aria-hidden="true"><use href="#i-Copy"></use></svg><span>Copy section</span></button>
+                <button class="text-button" id="pasteSelection" disabled><svg class="icon i-Paste" aria-hidden="true"><use href="#i-Paste"></use></svg><span>Paste</span></button>
+              </div>
+            </div>
+          </div>
           <div class="sequence">
             <div class="add-tools">
               <button class="text-button" id="addCurrent"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg><span>Add chord</span></button>
@@ -5170,7 +5559,7 @@ body:has(#songDialog[open]) {
             <ol id="steps" aria-label="Chord order"></ol>
             <div class="sequence-tools">
               <div id="barPulse" aria-hidden="true"></div>
-              <label class="bulk-duration">Set all
+              <label class="bulk-duration"><span id="beatScope">Set all</span>
                 <span class="duration">
                   <select id="beats" aria-label="Set beats for all chords" title="Set the length of every chord"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg>
                 </span>
@@ -5258,8 +5647,8 @@ body:has(#songDialog[open]) {
   <footer class="wrap">
     <p><svg class="icon i-Music2" aria-hidden="true"><use href="#i-Music2"></use></svg><span>Made with harmony, by <a href="https://github.com/aichholzer" target="_blank" rel="noopener noreferrer">Stefan</a></span></p>
     <div>
-      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.4.0" target="_blank" rel="noopener noreferrer"
-        aria-label="Fretroom v1.4.0 release notes">v1.4.0</a>
+      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.5.0" target="_blank" rel="noopener noreferrer"
+        aria-label="Fretroom v1.5.0 release notes">v1.5.0</a>
       <span class="divider" aria-hidden="true"></span>
       <a href="https://github.com/aichholzer/fretroom" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon i-ArrowRight" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></a>
     </div>
@@ -5385,7 +5774,7 @@ body:has(#songDialog[open]) {
         <div id="songShapes" role="group" aria-label="Hear a chord in standard tuning"></div>
         <p id="songTip"></p>
         <div class="book-actions">
-          <p id="songWarning" hidden>This replaces the current progression. <button id="saveFirst">Save it first</button></p>
+          <p id="songWarning" hidden>This replaces the work in the editor. <button id="saveFirst">Save it first</button></p>
           <div>
             <button id="loadSong" class="action secondary">Load song</button>
             <button id="playSong" class="action primary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg><span>Play along</span></button>
@@ -5431,8 +5820,8 @@ body:has(#songDialog[open]) {
   </dialog>
   <dialog id="loadDialog" class="library-dialog" aria-labelledby="loadTitle">
     <div class="board-bar">
-      <h2 id="loadTitle">Saved progressions</h2>
-      <button type="button" class="icon-btn" aria-label="Close saved progressions" data-dismiss autofocus><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg></button>
+        <h2 id="loadTitle">Saved songs and progressions</h2>
+        <button type="button" class="icon-btn" aria-label="Close library" data-dismiss autofocus><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg></button>
     </div>
     <div id="savedList"></div>
     <p id="loadNotice" role="status" class="notice"></p>
@@ -5459,6 +5848,9 @@ body:has(#songDialog[open]) {
     <h3>Loop a progression</h3>
     <p>Search or build a chord on the fretboard, then use Add to keep that fingering. In Scales you can also use + beside any scale chord. Drag it or use its arrows to move it. Choose a length on each chord or use Set all. A one-bar chord follows the time signature. A fixed beat count stays the same when the time signature changes.</p>
     <p>BPM counts quarter notes. In 6/8 each beat on a chord is an eighth note, and six fill a bar. Strum plays each beat. Arpeggio picks individual eighth notes. Tap frets or practise a scale over the loop. Press Esc to stop.</p>
+    <h3>Write a song</h3>
+    <p>Open Songwriter to turn the progression into the first section. Type any section name, then choose Add section. Tap a section to edit its chords. All in section sets the length of each chord there. Use the arrows beside the name to move the whole section. Play loop and Practice follow the song in order.</p>
+    <p>Tick one or more chords to copy them. Paste adds them at the end of the open section or after the last ticked chord. Split after starts a new section with the remaining chords. With no chords ticked, Copy section and Paste section repeat a whole section. Each copy can change independently.</p>
     <h3>Mix strums and arpeggios</h3>
     <p>Use the selector under each chord to choose Strum, a picking style, or Custom. Choose Default to follow the main playback controls. Each step keeps its choice, even when you use the same chord twice.</p>
     <h3>Set the picking order</h3>
@@ -7111,7 +7503,135 @@ function startBacking(
   };
 }
 
-const progression = [];
+// A section owns its steps. Playback, picking, and voicing rows share the flattened order.
+class Arrangement {
+  constructor(sections = [{ name: '', steps: [] }]) {
+    this.sections = sections;
+    this.index = 0;
+  }
+
+  get current() {
+    return this.sections[this.index];
+  }
+
+  get start() {
+    return this.sections.slice(0, this.index).reduce((n, section) => n + section.steps.length, 0);
+  }
+
+  get named() {
+    return !!this.sections[0].name;
+  }
+
+  locate(offset) {
+    for (const section of this.sections) {
+      if (offset < section.steps.length) {
+        return { section, offset };
+      }
+      offset -= section.steps.length;
+    }
+  }
+
+  moveStep(from, to) {
+    const source = this.locate(from);
+    const target = this.locate(to);
+    const [step] = source.section.steps.splice(source.offset, 1);
+    // Removing a step in an earlier section also moves the target section one place left.
+    const after = from < to && source.section !== target.section;
+    target.section.steps.splice(target.offset + Number(after), 0, step);
+  }
+
+  insert(name, steps = []) {
+    this.index++;
+    this.sections.splice(this.index, 0, { name, steps });
+  }
+
+  move(to) {
+    const [section] = this.sections.splice(this.index, 1);
+    this.sections.splice(to, 0, section);
+    this.index = to;
+  }
+
+  remove() {
+    this.sections.splice(this.index, 1);
+    this.index = Math.min(this.index, this.sections.length - 1);
+  }
+
+  copy(selection) {
+    const { name, steps } = this.current;
+    return structuredClone(selection.length ? { steps: selection.map((i) => steps[i]) } : { name, steps });
+  }
+
+  paste(clip, after) {
+    const { name, steps } = structuredClone(clip);
+    if (name) {
+      this.insert(name, steps);
+    } else {
+      this.current.steps.splice(after === undefined ? this.current.steps.length : after + 1, 0, ...steps);
+    }
+  }
+
+  // Explicit lengths preserve empty sections and consecutive repeats with the same name.
+  layout() {
+    return this.sections.map(({ name, steps }) => ({ name, length: steps.length }));
+  }
+
+  static restore(song, entries) {
+    if (song.sections) {
+      let end = 0;
+      return new Arrangement(
+        song.sections.map(({ name, length }) => {
+          const start = end;
+          end += length;
+          return { name, steps: entries.slice(start, end) };
+        })
+      );
+    }
+    // Catalogue songs and older saves label individual steps.
+    const sections = [];
+    song.steps.forEach((step, i) => {
+      const name = step.section?.trim() || '';
+      if (sections.at(-1)?.name !== name) {
+        sections.push({ name, steps: [] });
+      }
+      sections.at(-1).steps.push(entries[i]);
+    });
+    if (sections.length > 1) {
+      sections.forEach((section, i) => {
+        section.name ||= 'Section ' + (i + 1);
+      });
+    }
+    return new Arrangement(sections);
+  }
+}
+
+function validSections(sections, steps) {
+  if (!Array.isArray(sections) || !sections.length) {
+    return false;
+  }
+  let index = 0;
+  for (const part of sections) {
+    if (
+      typeof part?.name !== 'string' ||
+      !part.name.trim() ||
+      part.name.length > 48 ||
+      !Number.isInteger(part.length) ||
+      part.length < 0 ||
+      index + part.length > steps.length
+    ) {
+      return false;
+    }
+    for (let i = 0; i < part.length; i++) {
+      if (steps[index++].section !== part.name) {
+        return false;
+      }
+    }
+  }
+  return index === steps.length;
+}
+
+let arrangement = new Arrangement();
+let progression = [];
+let writing = false;
 let backing = null;
 let draggedStep = -1;
 let tempo = 90;
@@ -7160,9 +7680,12 @@ $('beats').add(new Option('Mixed', ''));
 $('beats').options[0].disabled = true;
 $('beats').append(...[...beatOptions.options].map((opt) => opt.cloneNode(true)));
 
+const editableSteps = () => (writing ? arrangement.current.steps : progression);
+
 function syncLengths() {
-  const first = progression[0]?.beats ?? defaultBeats;
-  $('beats').value = progression.every((e) => e.beats === first) ? String(first) : '';
+  const steps = editableSteps();
+  const first = steps[0]?.beats ?? defaultBeats;
+  $('beats').value = steps.every((e) => e.beats === first) ? String(first) : '';
   const total = progression.reduce((count, e) => count + stepLength(e), 0);
   $('steps').title = total === 1 ? '1 beat in the progression' : total + ' beats in the progression';
 }
@@ -7236,6 +7759,7 @@ function stopLoop() {
   backing.engine?.stop();
   backing = null;
   $('steps').querySelector('[aria-current]')?.removeAttribute('aria-current');
+  $('sections').querySelector('[aria-current]')?.removeAttribute('aria-current');
   $('barPulse').querySelector('.now')?.classList.remove('now');
   setLoopButtons(false);
   markVoicingRow(-1);
@@ -7252,7 +7776,13 @@ function markBeat(index, beat, barBeat) {
     $('steps').querySelector('[aria-current]')?.removeAttribute('aria-current');
     el.setAttribute('aria-current', 'step');
     const list = $('steps');
-    if (el.offsetTop < list.scrollTop || el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) {
+    if (writing) {
+      markPlayingSection(index);
+    }
+    if (
+      !el.hidden &&
+      (el.offsetTop < list.scrollTop || el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight)
+    ) {
       list.scrollTop = el.offsetTop - (list.clientHeight - el.offsetHeight) / 2;
     }
     const entry = progression[index];
@@ -7328,30 +7858,32 @@ function addStep(c) {
   if (!updateStepVoicings(item)) {
     return;
   }
-  progression.push(item);
+  const section = writing ? arrangement.current : arrangement.sections.at(-1);
+  section.steps.push(item);
   byStep = true;
-  renderSteps(`${pretty(c.symbol)} added at position ${progression.length}.`);
+  const position = writing ? arrangement.start + section.steps.length : progression.length + 1;
+  renderSteps(`${pretty(c.symbol)} added at position ${position}.`);
+  $('steps').scrollTop = $('steps').scrollHeight;
 }
 
 function moveStep(from, to) {
-  if (from === to || from < 0 || to < 0 || to >= progression.length) {
+  if (from === to || from < 0 || to < 0 || to >= progression.length || $('steps').children[to].hidden) {
     return;
   }
-  const [item] = progression.splice(from, 1);
-  progression.splice(to, 0, item);
+  const item = progression[from];
+  arrangement.moveStep(from, to);
   renderSteps(`${pretty(item.chord.symbol)} moved to position ${to + 1}.`);
   $('steps').children[to].querySelector('.step-chord').focus({ preventScroll: true });
 }
 
 function renderSteps(message) {
+  progression = arrangement.sections.flatMap((section) => section.steps);
   const list = $('steps');
   list.replaceChildren();
-  $('addHint').hidden = !!progression.length;
-  $('emptyLoop').hidden = $('loop').disabled = $('saveLoop').disabled = !progression.length;
-  if (!progression.length) {
+  $('loop').disabled = $('saveLoop').disabled = !progression.length;
+  if (!progression.length && !arrangement.named) {
     nameProgression('');
   }
-  syncLengths();
   $('stepNotice').textContent = message;
   progression.forEach((entry, index) => {
     const name = pretty(entry.chord.symbol);
@@ -7369,7 +7901,7 @@ function renderSteps(message) {
       return control;
     };
     const id = `${name} at position ${index + 1}`;
-    button(`Move ${id} left`, icon('ChevronLeft'), () => moveStep(index, index - 1)).disabled = index === 0;
+    button(`Move ${id} left`, icon('ChevronLeft'), () => moveStep(index, index - 1));
     const preview = button(`Play ${id}`, '', () => {
       if (!updateStepVoicings(entry)) {
         return;
@@ -7389,8 +7921,7 @@ function renderSteps(message) {
         moveStep(index, index + (e.key === 'ArrowLeft' ? -1 : 1));
       }
     };
-    button(`Move ${id} right`, icon('ChevronRight'), () => moveStep(index, index + 1)).disabled =
-      index === progression.length - 1;
+    button(`Move ${id} right`, icon('ChevronRight'), () => moveStep(index, index + 1));
     const length = beatOptions.cloneNode(true);
     length.value = String(entry.beats);
     length.className = 'step-length';
@@ -7399,6 +7930,9 @@ function renderSteps(message) {
     length.onchange = () => {
       entry.beats = Number(length.value);
       syncLengths();
+      if (writing) {
+        updateSectionLengths();
+      }
       updateRowDuration(index);
       if (backing) {
         playLoop();
@@ -7410,16 +7944,22 @@ function renderSteps(message) {
     wrap.prepend(length);
     item.append(wrap);
     item.onpointerdown = (event) => {
-      item.draggable = !event.target.closest('select');
+      item.draggable = !event.target.closest('select, label');
     };
     button(`Remove ${id}`, icon('X'), () => {
-      progression.splice(index, 1);
+      const { section, offset } = arrangement.locate(index);
+      section.steps.splice(offset, 1);
       renderSteps(`${name} removed.`);
-      list.children[Math.min(index, progression.length - 1)]
-        ?.querySelector('.step-chord')
-        .focus({ preventScroll: true });
+      if (writing && !section.steps.length) {
+        $('sectionName').focus();
+      } else {
+        const last = writing ? arrangement.start + section.steps.length : progression.length;
+        list.children[Math.min(index, last - 1)]?.querySelector('.step-chord').focus({ preventScroll: true });
+      }
     }).className = 'remove-step';
-    item.append(stepPickingControl(entry, index, id));
+    const playback = stepPickingControl(entry, index, id);
+    playback.prepend(stepSelector(id, index));
+    item.append(playback);
     item.ondragstart = (e) => {
       draggedStep = index;
       e.dataTransfer.effectAllowed = 'move';
@@ -7442,6 +7982,7 @@ function renderSteps(message) {
     };
     list.append(item);
   });
+  renderSongwriter();
   renderProgressionRows();
   if (backing) {
     playLoop();
@@ -7470,10 +8011,10 @@ $('tempo').onkeydown = (e) => {
 };
 $('beats').onchange = () => {
   defaultBeats = Number($('beats').value);
-  for (const entry of progression) {
+  for (const entry of editableSteps()) {
     entry.beats = defaultBeats;
   }
-  renderSteps('All chord lengths updated.');
+  renderSteps(writing ? 'Section chord lengths updated.' : 'All chord lengths updated.');
 };
 $('meter').onchange = () => {
   showMeter();
@@ -7488,7 +8029,11 @@ $('strum').onclick = $('pick').onclick = (event) => {
   setPattern(pick);
 };
 $('emptyLoop').onclick = () => {
-  progression.length = 0;
+  if (arrangement.named && !confirm('Clear every section and chord in this song?')) {
+    return;
+  }
+  arrangement = new Arrangement();
+  writing = false;
   renderSteps('Progression cleared.');
 };
 $('loop').onclick = () => {
@@ -7505,6 +8050,260 @@ $('loop').onclick = () => {
 window.addEventListener('pagehide', () => {
   stopLoop();
   stop();
+});
+
+const sectionList = $('sections');
+const sectionName = $('sectionName');
+let songClip = null;
+
+function stepSelector(id, index) {
+  const label = document.createElement('label');
+  label.className = 'select-step';
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.value = index;
+  check.setAttribute('aria-label', 'Select ' + id);
+  check.onchange = updateSelection;
+  label.title = 'Select this chord to copy or split';
+  label.append(check);
+  return label;
+}
+
+function selection() {
+  const start = arrangement.start;
+  return [...$('steps').querySelectorAll('.select-step input:checked')].map((check) => Number(check.value) - start);
+}
+
+function clearSelection() {
+  for (const check of $('steps').querySelectorAll('.select-step input:checked')) {
+    check.checked = false;
+  }
+  updateSelection();
+}
+
+function chordCount(n) {
+  return n === 1 ? '1 chord' : n + ' chords';
+}
+
+function updateSelection() {
+  const selected = selection();
+  const last = selected.at(-1);
+  const { steps } = arrangement.current;
+  $('clearSelection').hidden = !selected.length;
+  $('splitSection').hidden = last === undefined || last === steps.length - 1;
+  $('copySelection').querySelector('span').textContent = selected.length
+    ? 'Copy ' + chordCount(selected.length)
+    : 'Copy section';
+  $('pasteSelection').disabled = !songClip;
+  const paste = $('pasteSelection').querySelector('span');
+  const hint = $('selectionHint');
+  if (songClip?.name) {
+    paste.textContent = 'Paste section';
+    hint.textContent = `Paste “${songClip.name}” after this section.`;
+  } else if (songClip) {
+    paste.textContent = 'Paste ' + chordCount(songClip.steps.length);
+    hint.textContent =
+      last === undefined
+        ? 'Paste at the end or tick a chord to paste after it.'
+        : `Paste after ${pretty(steps[last].chord.symbol)} at position ${arrangement.start + last + 1}.`;
+  } else {
+    hint.textContent = !progression.length
+      ? 'Add a chord to save this song.'
+      : selected.length
+        ? chordCount(selected.length) + ' selected'
+        : 'Tick chords to copy them or split a section.';
+  }
+}
+
+function updateSectionLengths() {
+  arrangement.sections.forEach(({ steps }, i) => {
+    const beats = steps.reduce((total, entry) => total + stepLength(entry), 0);
+    const bars = beats / barLength();
+    const label = sectionList.children[i].querySelector('small');
+    if (!beats) {
+      label.textContent = 'Empty';
+    } else if (Number.isInteger(bars)) {
+      label.textContent = bars === 1 ? '1 bar' : bars + ' bars';
+    } else {
+      label.textContent = beats === 1 ? '1 beat' : beats + ' beats';
+    }
+  });
+}
+
+function markPlayingSection(index) {
+  const { section } = arrangement.locate(index);
+  const tab = sectionList.children[arrangement.sections.indexOf(section)];
+  sectionList.querySelector('[aria-current]')?.removeAttribute('aria-current');
+  tab.setAttribute('aria-current', 'step');
+}
+
+function revealSection() {
+  const tab = sectionList.children[arrangement.index];
+  if (
+    tab.offsetLeft < sectionList.scrollLeft ||
+    tab.offsetLeft + tab.offsetWidth > sectionList.scrollLeft + sectionList.clientWidth
+  ) {
+    sectionList.scrollLeft = tab.offsetLeft - (sectionList.clientWidth - tab.offsetWidth) / 2;
+  }
+}
+
+// Keep one element per playback index, including the chords in other sections.
+function showSteps(start, end) {
+  [...$('steps').children].forEach((item, i) => {
+    item.hidden = i < start || i >= end;
+    const chord = item.querySelector('.step-chord');
+    chord.previousElementSibling.disabled = i === start;
+    chord.nextElementSibling.disabled = i === end - 1;
+  });
+  $('addHint').hidden = start !== end;
+  syncLengths();
+}
+
+function showEditorSection(index) {
+  arrangement.index = index;
+  const { name, steps } = arrangement.current;
+  sectionName.value = name;
+  $('earlierSection').disabled = !index;
+  $('laterSection').disabled = index === arrangement.sections.length - 1;
+  $('deleteSection').disabled = arrangement.sections.length === 1;
+  [...sectionList.children].forEach((button, i) => setPressed(button, i === index));
+  revealSection();
+  const start = arrangement.start;
+  showSteps(start, start + steps.length);
+  clearSelection();
+}
+
+function renderSongwriter() {
+  $('writerTools').hidden = !writing;
+  $('songwriter').setAttribute('aria-expanded', String(writing));
+  $('practice').classList.toggle('writing', writing);
+  $('beatScope').textContent = writing ? 'All in section' : 'Set all';
+  $('beats').title = writing ? 'Set the length of each chord in this section' : 'Set the length of every chord';
+  $('beats').setAttribute(
+    'aria-label',
+    writing ? 'Set beats for all chords in this section' : 'Set beats for all chords'
+  );
+  $('saveLoop').setAttribute('aria-label', arrangement.named ? 'Save song' : 'Save progression');
+  const clear = arrangement.named ? 'Clear song' : 'Clear progression';
+  $('emptyLoop').hidden = !progression.length && !arrangement.named;
+  $('emptyLoop').setAttribute('aria-label', clear);
+  $('emptyLoop').title = clear;
+  sectionList.replaceChildren();
+  if (!writing) {
+    showSteps(0, progression.length);
+    return;
+  }
+  for (const [index, section] of arrangement.sections.entries()) {
+    const button = document.createElement('button');
+    button.innerHTML = `<span>${index + 1}</span><strong></strong><small></small><b></b>`;
+    button.querySelector('strong').textContent = section.name;
+    const chords = section.steps.map((entry) => pretty(entry.chord.symbol)).join('  ');
+    button.querySelector('b').textContent = chords || 'Add chords';
+    button.title = section.name + (chords ? ' · ' + chords : '');
+    button.onclick = () => {
+      showEditorSection(index);
+      $('steps').scrollTop = 0;
+    };
+    sectionList.append(button);
+  }
+  updateSectionLengths();
+  showEditorSection(arrangement.index);
+  const active = $('steps').querySelector('[aria-current]');
+  if (active) {
+    markPlayingSection([...$('steps').children].indexOf(active));
+  }
+}
+
+$('songwriter').onclick = () => {
+  writing = !writing;
+  if (writing && !arrangement.named) {
+    arrangement.current.name = 'Intro';
+    nameProgression(songName);
+  }
+  renderSongwriter();
+  $('stepNotice').textContent = writing ? 'Editing song sections.' : 'Showing all chords in song order.';
+};
+
+sectionName.onchange = () => {
+  const section = arrangement.current;
+  section.name = sectionName.value.trim() || section.name;
+  sectionName.value = section.name;
+  const tab = sectionList.children[arrangement.index];
+  tab.querySelector('strong').textContent = section.name;
+  tab.title = section.name + (section.steps.length ? ' · ' + tab.querySelector('b').textContent : '');
+  revealSection();
+};
+sectionName.onkeydown = (event) => {
+  if (event.key === 'Escape') {
+    event.stopPropagation();
+    sectionName.value = arrangement.current.name;
+  }
+  if (event.key === 'Escape' || event.key === 'Enter') {
+    sectionName.blur();
+  }
+};
+
+function addSection(steps = []) {
+  const number = arrangement.index + 2;
+  const name = ['Intro', 'Verse', 'Chorus', 'Bridge', 'Outro'][number - 1] || 'Section ' + number;
+  arrangement.insert(name, steps);
+  renderSteps('Added ' + name);
+  sectionName.select();
+}
+
+$('addSection').onclick = () => addSection();
+$('splitSection').onclick = () => addSection(arrangement.current.steps.splice(selection().at(-1) + 1));
+$('earlierSection').onclick = $('laterSection').onclick = (event) => {
+  arrangement.move(arrangement.index + (event.currentTarget === $('earlierSection') ? -1 : 1));
+  renderSteps(`${arrangement.current.name} moved to position ${arrangement.index + 1}.`);
+};
+$('deleteSection').onclick = () => {
+  const { name, steps } = arrangement.current;
+  if (steps.length && !confirm(`Delete “${name}” and its ${chordCount(steps.length)}?`)) {
+    return;
+  }
+  arrangement.remove();
+  renderSteps('Deleted ' + name);
+  sectionList.children[arrangement.index].focus();
+};
+
+$('clearSelection').onclick = clearSelection;
+$('copySelection').onclick = () => {
+  songClip = arrangement.copy(selection());
+  clearSelection();
+  $('stepNotice').textContent = 'Copied ' + (songClip.name || chordCount(songClip.steps.length));
+};
+$('pasteSelection').onclick = () => {
+  const after = selection().at(-1);
+  const position = after === undefined ? arrangement.current.steps.length : after + 1;
+  arrangement.paste(songClip, after);
+  renderSteps('Pasted ' + (songClip.name || chordCount(songClip.steps.length)));
+  if (!songClip.name) {
+    $('steps').children[arrangement.start + position].scrollIntoView({ block: 'nearest' });
+  }
+};
+
+$('practice').addEventListener('keydown', (event) => {
+  if (
+    !writing ||
+    !(event.metaKey || event.ctrlKey) ||
+    event.altKey ||
+    event.shiftKey ||
+    event.target.matches('input:not([type=checkbox]), select') ||
+    !window.getSelection().isCollapsed
+  ) {
+    return;
+  }
+  const key = event.key.toLowerCase();
+  if (key === 'c' || (key === 'v' && songClip)) {
+    event.preventDefault();
+    if (!event.repeat) {
+      $(key === 'c' ? 'copySelection' : 'pasteSelection').click();
+      if (key === 'v') {
+        $('pasteSelection').focus({ preventScroll: true });
+      }
+    }
+  }
 });
 
 let byStep = true;
@@ -7666,7 +8465,7 @@ let replaceName = '';
 
 function nameProgression(name) {
   songName = name;
-  $('loopTitle').textContent = name || 'Progression';
+  $('loopTitle').textContent = name || (arrangement.named ? 'Song' : 'Progression');
   $('loopTitle').title = name;
 }
 
@@ -7683,15 +8482,18 @@ function snapshot(name) {
     defaultBeats,
     overlay: $('overlay').checked,
     intervals,
-    steps: progression.map((entry) => ({
-      root: entry.chord.root,
-      suffix: entry.chord.suffix,
-      ...(entry.chord.bass ? { bass: entry.chord.bass } : {}),
-      beats: entry.beats,
-      ...(entry.section ? { section: entry.section } : {}),
-      ...(entry.picking ? { picking: copyPicking(entry.picking) } : {}),
-      shape: entry.shapes[entry.voice]
-    }))
+    ...(arrangement.named ? { sections: arrangement.layout() } : {}),
+    steps: arrangement.sections.flatMap(({ name, steps }) =>
+      steps.map((entry) => ({
+        root: entry.chord.root,
+        suffix: entry.chord.suffix,
+        ...(entry.chord.bass ? { bass: entry.chord.bass } : {}),
+        beats: entry.beats,
+        ...(name ? { section: name } : {}),
+        ...(entry.picking ? { picking: copyPicking(entry.picking) } : {}),
+        shape: entry.shapes[entry.voice]
+      }))
+    )
   };
 }
 
@@ -7768,7 +8570,8 @@ function validSong(song) {
       const midi = pitches(step.shape, song.tuning);
       const mask = bits(midi.map(pc));
       return pc(Math.min(...midi)) === c.base && !(mask & ~c.mask) && (mask & c.required) === c.required;
-    })
+    }) &&
+    (song.sections === undefined || validSections(song.sections, song.steps))
   );
 }
 
@@ -7802,7 +8605,6 @@ function restore(song) {
     return {
       chord: c,
       beats: step.beats,
-      section: step.section,
       tuning: song.tuning,
       shapes,
       voice,
@@ -7833,13 +8635,11 @@ function restore(song) {
   setPattern(song.arpeggio);
   setTempo(song.tempo);
   defaultBeats = song.defaultBeats;
-  progression.length = 0;
-  for (const entry of entries) {
-    progression.push(entry);
-  }
+  showMeter();
+  arrangement = Arrangement.restore(song, entries);
+  writing = arrangement.named;
   nameProgression(song.name);
   byStep = true;
-  showMeter();
   renderSteps('Loaded ' + song.name);
   $('steps').scrollTop = 0;
   if (scale) {
@@ -7865,7 +8665,9 @@ function describeSong(song, element) {
     tuningName(song.tuning);
   const line = document.createElement('span');
   line.className = 'song-notes';
-  line.textContent = song.steps.map((s) => pretty(storedChord(s).symbol)).join('  ');
+  line.textContent = song.sections
+    ? song.sections.map((section) => section.name).join(' · ')
+    : song.steps.map((s) => pretty(storedChord(s).symbol)).join('  ');
   element.replaceChildren(info, line);
 }
 
@@ -7886,7 +8688,7 @@ function resetSave() {
   $('confirmSave').textContent = 'Save';
   $('songName').setCustomValidity('');
   if (!$('confirmSave').disabled) {
-    $('saveNotice').textContent = 'Save keeps this progression in this browser. Save to file creates a portable copy.';
+    $('saveNotice').textContent = 'Save keeps a copy in this browser. Save to file creates a portable copy.';
   }
 }
 
@@ -7895,6 +8697,8 @@ $('saveLoop').onclick = () => {
     return;
   }
   setTempo($('tempo').valueAsNumber);
+  $('saveTitle').textContent = arrangement.named ? 'Save song' : 'Save progression';
+  $('songName').placeholder = arrangement.named ? 'Give this song a name' : 'Give this progression a name';
   $('songName').value = songName;
   $('confirmSave').disabled = false;
   resetSave();
@@ -7913,7 +8717,7 @@ $('songName').oninput = resetSave;
 function namedSnapshot() {
   const field = $('songName');
   const name = field.value.trim();
-  field.setCustomValidity(name ? '' : 'Enter a progression name.');
+  field.setCustomValidity(name ? '' : 'Enter a name.');
   return field.reportValidity() ? snapshot(name) : null;
 }
 
@@ -7928,8 +8732,7 @@ $('saveForm').onsubmit = (event) => {
     const index = others.findIndex((s) => s.name.toLowerCase() === song.name.toLowerCase());
     if (index >= 0 && replaceName !== song.name) {
       replaceName = song.name;
-      $('saveNotice').textContent =
-        'This name is in use. Change the name to keep both, or replace the saved progression.';
+      $('saveNotice').textContent = 'This name is in use. Change the name to keep both, or replace the saved copy.';
       $('confirmSave').textContent = 'Replace';
       return;
     }
@@ -7966,9 +8769,9 @@ function showLibrary() {
   }
   notice.textContent = songs.length
     ? 'Choose a name to load its chords and settings.'
-    : 'No progressions saved in this browser yet.';
-  if (progression.length) {
-    notice.textContent += ' Loading replaces the progression in this tab.';
+    : 'No songs or progressions saved in this browser yet.';
+  if (progression.length || arrangement.named) {
+    notice.textContent += ' Loading replaces the work in this tab.';
   }
   for (const song of songs) {
     const row = document.createElement('div');
@@ -8020,7 +8823,7 @@ $('importFile').onchange = async (event) => {
     const song = JSON.parse(await file.text());
     restore(song);
   } catch {
-    $('loadNotice').textContent = 'Could not open this file. Choose a Fretroom progression saved as JSON.';
+    $('loadNotice').textContent = 'Could not open this file. Choose a Fretroom song or progression saved as JSON.';
   }
 };
 for (const close of document.querySelectorAll('[data-dismiss]')) {
@@ -8056,26 +8859,22 @@ function highlightCard(index, fraction = 0) {
 }
 
 function showSection(index, beat) {
-  const name = progression[index].section;
+  const { section, offset } = arrangement.locate(index);
   const cue = $('sectionCue');
-  if (!name) {
+  if (!section.name) {
     cue.textContent = '';
     return;
   }
   // Derive the current bar from the edited durations, including half-bar changes.
-  let start = index;
-  while (start > 0 && progression[start - 1].section === name) {
-    start--;
-  }
   let total = 0;
-  for (let i = start; i < progression.length && progression[i].section === name; i++) {
-    const duration = stepLength(progression[i]);
+  for (const [i, step] of section.steps.entries()) {
+    const duration = stepLength(step);
     total += duration;
-    if (i < index) {
+    if (i < offset) {
       beat += duration;
     }
   }
-  cue.textContent = `${name} · Bar ${1 + Math.floor(beat / barLength())} of ${Math.ceil(total / barLength())}`;
+  cue.textContent = `${section.name} · Bar ${1 + Math.floor(beat / barLength())} of ${Math.ceil(total / barLength())}`;
 }
 
 function openStage() {
@@ -8929,7 +9728,8 @@ function loadSong(playAlong) {
 
 function openSongbook(link) {
   closeMenus();
-  $('songWarning').hidden = !progression.length;
+  $('songWarning').hidden = !progression.length && !arrangement.named;
+  $('saveFirst').hidden = !progression.length;
   $('songSearch').autofocus = !matchMedia('(pointer: coarse)').matches;
   if (!songDialog.open) {
     songDialog.showModal();

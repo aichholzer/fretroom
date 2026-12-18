@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 (2026-12-18)
+
+### Added
+
+- Open Songwriter to turn a progression into named sections. Split a phrase, rearrange the sections, or set the beats for one section at a time.
+- Copy and paste single chords, groups of chords, or whole sections. Each copy keeps its own voicings, durations, and picking patterns.
+- Save and export the full arrangement. Practice restarts the bar count for every section, including consecutive repeats with the same name.
+
 ## 1.4.0 (2026-12-18)
 
 ### Added

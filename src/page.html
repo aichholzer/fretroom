@@ -122,9 +122,10 @@
             <div class="loop-library">
               <h3 id="loopTitle">Progression</h3>
               <button class="text-button" id="saveLoop" aria-label="Save progression" disabled>{{Save}}Save</button>
-              <button class="text-button" id="loadLoop" aria-label="Load progression">{{FolderOpen}}Load</button>
+              <button class="text-button" id="loadLoop" aria-label="Load a song or progression">{{FolderOpen}}Load</button>
               <button class="text-button" id="rowShortcut" aria-controls="progressionRows" hidden>Voicings{{ChevronDown}}</button>
             </div>
+            <button id="songwriter" class="text-button open-stage" aria-expanded="false" aria-controls="writerTools">{{Pencil}}Songwriter</button>
             <button id="openStage" class="text-button open-stage" aria-haspopup="dialog" hidden>{{Maximize2}}Practice</button>
           <div class="loop-controls">
             <div class="tempo" title="Tempo in quarter notes per minute">
@@ -142,6 +143,38 @@
             <button class="action primary" id="loop" disabled>{{Repeat2}}<span>Play loop</span></button>
           </div>
           </div>
+          <div id="writerTools" hidden>
+            <div class="arrangement">
+              <div id="sections" role="group" aria-label="Song sections in playback order"></div>
+              <button class="text-button" id="addSection">{{Plus}}Add section</button>
+            </div>
+            <div class="section-tools">
+              <div class="section-edit">
+                <label class="section-name">
+                  {{Pencil}}<input id="sectionName" aria-label="Section name" maxlength="48" autocomplete="off" list="sectionNames">
+                </label>
+                <datalist id="sectionNames">
+                  <option value="Intro"></option>
+                  <option value="Verse"></option>
+                  <option value="Pre-chorus"></option>
+                  <option value="Chorus"></option>
+                  <option value="Bridge"></option>
+                  <option value="Solo"></option>
+                  <option value="Outro"></option>
+                </datalist>
+                <button id="earlierSection" aria-label="Move section left" title="Move section left">{{ChevronLeft}}</button>
+                <button id="laterSection" aria-label="Move section right" title="Move section right">{{ChevronRight}}</button>
+                <button id="deleteSection" aria-label="Delete section" title="Delete section">{{Trash2}}</button>
+              </div>
+              <span id="selectionHint" role="status"></span>
+              <div class="section-actions">
+                <button class="text-button" id="clearSelection" aria-label="Deselect chords" title="Deselect chords" hidden>{{X}}</button>
+                <button class="text-button" id="splitSection" hidden>Split after</button>
+                <button class="text-button" id="copySelection">{{Copy}}<span>Copy section</span></button>
+                <button class="text-button" id="pasteSelection" disabled>{{Paste}}<span>Paste</span></button>
+              </div>
+            </div>
+          </div>
           <div class="sequence">
             <div class="add-tools">
               <button class="text-button" id="addCurrent">{{Plus}}<span>Add chord</span></button>
@@ -150,7 +183,7 @@
             <ol id="steps" aria-label="Chord order"></ol>
             <div class="sequence-tools">
               <div id="barPulse" aria-hidden="true"></div>
-              <label class="bulk-duration">Set all
+              <label class="bulk-duration"><span id="beatScope">Set all</span>
                 <span class="duration">
                   <select id="beats" aria-label="Set beats for all chords" title="Set the length of every chord"></select>{{ChevronDown}}
                 </span>
@@ -365,7 +398,7 @@
         <div id="songShapes" role="group" aria-label="Hear a chord in standard tuning"></div>
         <p id="songTip"></p>
         <div class="book-actions">
-          <p id="songWarning" hidden>This replaces the current progression. <button id="saveFirst">Save it first</button></p>
+          <p id="songWarning" hidden>This replaces the work in the editor. <button id="saveFirst">Save it first</button></p>
           <div>
             <button id="loadSong" class="action secondary">Load song</button>
             <button id="playSong" class="action primary">{{Play}}<span>Play along</span></button>
@@ -411,8 +444,8 @@
   </dialog>
   <dialog id="loadDialog" class="library-dialog" aria-labelledby="loadTitle">
     <div class="board-bar">
-      <h2 id="loadTitle">Saved progressions</h2>
-      <button type="button" class="icon-btn" aria-label="Close saved progressions" data-dismiss autofocus>{{X}}</button>
+        <h2 id="loadTitle">Saved songs and progressions</h2>
+        <button type="button" class="icon-btn" aria-label="Close library" data-dismiss autofocus>{{X}}</button>
     </div>
     <div id="savedList"></div>
     <p id="loadNotice" role="status" class="notice"></p>
@@ -439,6 +472,9 @@
     <h3>Loop a progression</h3>
     <p>Search or build a chord on the fretboard, then use Add to keep that fingering. In Scales you can also use + beside any scale chord. Drag it or use its arrows to move it. Choose a length on each chord or use Set all. A one-bar chord follows the time signature. A fixed beat count stays the same when the time signature changes.</p>
     <p>BPM counts quarter notes. In 6/8 each beat on a chord is an eighth note, and six fill a bar. Strum plays each beat. Arpeggio picks individual eighth notes. Tap frets or practise a scale over the loop. Press Esc to stop.</p>
+    <h3>Write a song</h3>
+    <p>Open Songwriter to turn the progression into the first section. Type any section name, then choose Add section. Tap a section to edit its chords. All in section sets the length of each chord there. Use the arrows beside the name to move the whole section. Play loop and Practice follow the song in order.</p>
+    <p>Tick one or more chords to copy them. Paste adds them at the end of the open section or after the last ticked chord. Split after starts a new section with the remaining chords. With no chords ticked, Copy section and Paste section repeat a whole section. Each copy can change independently.</p>
     <h3>Mix strums and arpeggios</h3>
     <p>Use the selector under each chord to choose Strum, a picking style, or Custom. Choose Default to follow the main playback controls. Each step keeps its choice, even when you use the same chord twice.</p>
     <h3>Set the picking order</h3>

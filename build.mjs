@@ -48,7 +48,8 @@ const styles = [
   'performance',
   'order',
   'songbook',
-  'amp'
+  'amp',
+  'songwriter'
 ];
 const scripts = [
   'harmony',
@@ -60,7 +61,9 @@ const scripts = [
   'map',
   'picking',
   'backing',
+  'arrangement',
   'practice',
+  'songwriter',
   'rows',
   'library',
   'performance',

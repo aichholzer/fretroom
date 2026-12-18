@@ -163,7 +163,8 @@ function loadSong(playAlong) {
 
 function openSongbook(link) {
   closeMenus();
-  $('songWarning').hidden = !progression.length;
+  $('songWarning').hidden = !progression.length && !arrangement.named;
+  $('saveFirst').hidden = !progression.length;
   $('songSearch').autofocus = !matchMedia('(pointer: coarse)').matches;
   if (!songDialog.open) {
     songDialog.showModal();

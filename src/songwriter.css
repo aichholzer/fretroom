@@ -1,0 +1,353 @@
+/* The section strip stays in playback order while one section is open for editing. */
+#songwriter {
+  flex-shrink: 0;
+}
+#songwriter[aria-expanded='true'] {
+  background: var(--tint);
+  color: var(--accent-deep);
+  border-color: var(--accent);
+}
+#writerTools {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 14px;
+}
+.arrangement,
+#sections,
+.section-tools,
+.section-edit,
+.section-name,
+.section-actions,
+.select-step {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.arrangement,
+.section-tools {
+  gap: 14px;
+}
+#sections {
+  position: relative;
+  flex: 1;
+  gap: 7px;
+  padding: 3px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+#sections button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  flex: 0 0 auto;
+  min-width: 145px;
+  max-width: min(240px, 100%);
+  gap: 4px 9px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+  background: var(--surface);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  outline-offset: -3px;
+}
+#sections button:hover,
+#sections button[aria-pressed='true'],
+.section-name:focus-within {
+  border-color: var(--accent);
+}
+#sections button[aria-pressed='true'] {
+  color: var(--accent-deep);
+  background: var(--tint);
+}
+#sections button[aria-current] span {
+  background: var(--press);
+  color: white;
+}
+#sections span,
+#sections small,
+#sections b {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+#sections span {
+  line-height: 21px;
+  min-width: 21px;
+  text-align: center;
+  background: var(--soft);
+  border-radius: 50%;
+}
+#sections strong,
+#sections b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sections strong {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+#sections b {
+  grid-column: 1 / -1;
+  word-spacing: 6px;
+  white-space: pre;
+}
+#sections [aria-pressed='true'] :is(small, b) {
+  color: inherit;
+}
+#writerTools .text-button {
+  font-size: 14px;
+  gap: 6px;
+}
+#writerTools .icon {
+  width: 16px;
+  height: 16px;
+}
+#addSection,
+#pasteSelection:not(:disabled),
+#splitSection {
+  color: var(--accent-deep);
+}
+.section-tools {
+  margin-top: 7px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.section-edit {
+  gap: 3px;
+}
+.section-edit button,
+#clearSelection {
+  width: 32px;
+  height: 34px;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.section-edit button:hover:not(:disabled),
+#clearSelection:hover {
+  color: var(--accent-deep);
+  background: var(--surface);
+}
+.section-name {
+  flex: 1;
+  gap: 8px;
+  color: var(--muted);
+  background: var(--surface);
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+#sectionName {
+  height: 34px;
+  width: 150px;
+  color: var(--ink);
+  font-weight: 690;
+  text-overflow: ellipsis;
+  caret-color: var(--accent);
+  outline-offset: 0;
+}
+#selectionHint {
+  flex: 1 1 175px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.section-actions {
+  margin-left: auto;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.select-step {
+  display: none;
+}
+.writing .select-step {
+  display: flex;
+  justify-content: center;
+  width: 31px;
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+}
+.select-step input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--press);
+  cursor: pointer;
+}
+.writing .loop-item:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.writing #steps {
+  padding: 3px;
+}
+.writing #steps:not(:has(.loop-item:not([hidden]))) {
+  display: none;
+}
+.writing .loop-item:focus-within {
+  z-index: 1;
+}
+@media (min-width: 1241px) {
+  .loop-header,
+  .loop-library {
+    gap: 9px;
+  }
+  #songwriter,
+  #openStage {
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 901px) {
+  .writing .sequence-tools {
+    width: 136px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 6px;
+  }
+  .writing .bulk-duration {
+    order: -1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+    line-height: 1.2;
+  }
+  .writing #beats {
+    width: 88px;
+    padding-inline: 6px 22px;
+  }
+  .writing #barPulse {
+    gap: 3px;
+  }
+  .writing #barPulse i {
+    width: 4px;
+  }
+}
+@media (min-width: 641px) {
+  .writing .loop-item > button {
+    min-width: 24px;
+  }
+}
+@media (max-width: 900px) {
+  #selectionHint {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .section-actions {
+    gap: 10px;
+  }
+  .section-edit {
+    flex: 1;
+    max-width: 355px;
+  }
+  #sectionName {
+    width: 100%;
+  }
+  #writerTools .text-button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) {
+  .section-edit,
+  .section-actions {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .section-actions {
+    justify-content: space-between;
+  }
+  #sectionName {
+    font-size: 16px;
+  }
+  #writerTools .section-actions .icon:not(.i-X) {
+    display: none;
+  }
+  #sections button {
+    min-width: 125px;
+    max-width: min(180px, 100%);
+    padding: 7px 9px;
+    gap: 3px 7px;
+  }
+  #sections strong {
+    font-size: 15px;
+  }
+  .arrangement {
+    gap: 8px;
+  }
+  #addSection {
+    flex-direction: column;
+    height: 60px;
+  }
+}
+@media (max-width: 640px) {
+  #writerTools {
+    grid-row: 5;
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding-top: 6px;
+    min-width: 0;
+  }
+  #practice .add-tools {
+    display: contents;
+  }
+  .writing #steps {
+    max-height: 210px;
+  }
+  #addCurrent,
+  #songwriter {
+    grid-row: 4;
+    padding: 0 5px;
+    min-height: 35px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  #addCurrent {
+    grid-column: 1;
+  }
+  #songwriter {
+    grid-column: 2 / -1;
+    justify-self: end;
+    padding-inline: 10px;
+  }
+  #practice:has(.loop-item) #songwriter {
+    grid-column: 2;
+    justify-self: stretch;
+    padding: 0 2px;
+  }
+  .writing .loop-item:not(.wide) .select-step {
+    position: absolute;
+    left: 0;
+    top: 35px;
+    height: 28px;
+    width: 27px;
+  }
+  .writing .loop-item:not(.wide) .duration {
+    padding-left: 27px;
+  }
+}
+@media (max-width: 420px) {
+  #songwriter .icon,
+  #addCurrent .icon {
+    display: none;
+  }
+  #practice {
+    grid-template-columns: auto minmax(74px, 1fr) minmax(72px, 1.2fr);
+  }
+  .section-actions {
+    gap: 5px;
+  }
+  #clearSelection {
+    width: 24px;
+  }
+}
+@media (max-width: 370px) {
+  .section-actions {
+    justify-content: flex-start;
+    column-gap: 9px;
+    row-gap: 0;
+  }
+  #writerTools .section-actions button {
+    font-size: 12px;
+  }
+}
