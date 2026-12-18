@@ -127,6 +127,7 @@ function stopLoop() {
   setLoopButtons(false);
   markVoicingRow(-1);
   highlightCard(-1);
+  $('sectionCue').textContent = '';
   $('practice').classList.remove('running');
 }
 
@@ -137,6 +138,10 @@ function markBeat(index, beat, barBeat) {
   if (el.getAttribute('aria-current') !== 'step') {
     $('steps').querySelector('[aria-current]')?.removeAttribute('aria-current');
     el.setAttribute('aria-current', 'step');
+    const list = $('steps');
+    if (el.offsetTop < list.scrollTop || el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = el.offsetTop - (list.clientHeight - el.offsetHeight) / 2;
+    }
     const entry = progression[index];
     displayChord(entry.chord, entry.shapes, entry.voice);
     if (!scale && !stage.open) {
@@ -148,9 +153,12 @@ function markBeat(index, beat, barBeat) {
   el.style.setProperty('--fraction', fraction);
   $('progressionRows').children[index]?.style.setProperty('--fraction', fraction);
   highlightCard(index, fraction);
+  if (stage.open) {
+    showSection(index, beat);
+  }
 }
 
-async function playLoop() {
+async function playLoop(countIn = false) {
   stopLoop();
   if (!progression.length) {
     return;
@@ -184,7 +192,12 @@ async function playLoop() {
       arpeggioMode,
       markBeat,
       picking.style,
-      picking.order
+      picking.order,
+      countIn
+        ? (count) => {
+            $('sectionCue').textContent = `Count in · ${count} of ${barLength()}`;
+          }
+        : null
     );
   } catch {
     stopLoop();

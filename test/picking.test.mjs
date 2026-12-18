@@ -15,8 +15,9 @@ const step = (shape, beats, picking) => ({ shape, beats, picking });
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, actual + ' ≠ ' + expected);
 
 // Run the page's scheduler and synthesiser with a controllable audio clock.
-function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = true } = {}) {
+function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = true, onCount } = {}) {
   const notes = [];
+  const clicks = [];
   const cues = [];
   const ringing = new Set();
   let tick;
@@ -25,7 +26,20 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
     outputLatency: 0.013,
     destination: {},
     createGain() {
-      return { gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} };
+      return {
+        gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {}
+      };
+    },
+    createOscillator() {
+      return {
+        frequency: {},
+        connect() {},
+        start(time) {
+          clicks.push(time);
+        },
+        stop() {}
+      };
     },
     createBuffer(channels, size, rate) {
       const samples = new Float32Array(size);
@@ -64,7 +78,7 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
     }
   });
   const onBeat = (...beat) => cues.push(beat);
-  const player = startBacking(context, steps, standard, bpm, signature, arpeggio, onBeat, style, order);
+  const player = startBacking(context, steps, standard, bpm, signature, arpeggio, onBeat, style, order, onCount);
   function advance(until) {
     while (context.currentTime < until) {
       context.currentTime = Math.min(until, context.currentTime + 0.02);
@@ -77,8 +91,44 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
       tick?.();
     }
   }
-  return { player, cues, notes, advance, strings: () => notes.map((source) => source.buffer.string) };
+  return { player, cues, notes, clicks, advance, strings: () => notes.map((source) => source.buffer.string) };
 }
+
+test('Play along counts one bar in the selected meter and loops without a second count', () => {
+  for (const signature of ['3/4', '4/4', '6/8']) {
+    const [beats, unit] = signature.split('/').map(Number);
+    const counts = [];
+    const run = play([step(C, beats)], { signature, onCount: (n) => counts.push(n) });
+    const bar = (beats * 2) / unit;
+    run.advance(bar - 0.1);
+    assert.deepEqual(
+      counts,
+      Array.from({ length: beats }, (_, i) => i + 1)
+    );
+    assert.deepEqual(run.cues, []);
+    assert.deepEqual(run.notes, []);
+    run.advance(2 * bar + 0.15);
+    assert.equal(run.clicks.length, beats);
+    run.clicks.forEach((time, i) => near(time, 0.08 + (i * 2) / unit));
+    near(run.notes[0].startAt, 0.08 + bar);
+    assert.deepEqual(run.cues[0], [0, 0, 0]);
+    assert.deepEqual(run.cues[beats], [0, 0, 0]);
+    assert.equal(counts.length, beats);
+    run.player.stop();
+  }
+});
+
+test('Stopping the count-in cancels later clicks and the first chord', () => {
+  const counts = [];
+  const run = play([step(C, 4)], { onCount: (n) => counts.push(n) });
+  run.advance(0.2);
+  run.player.stop();
+  run.advance(4);
+  assert.deepEqual(counts, [1]);
+  assert.equal(run.clicks.length, 1);
+  assert.deepEqual(run.notes, []);
+  assert.deepEqual(run.cues, []);
+});
 
 test('Automatic patterns use sounding pitch and omit muted strings', () => {
   assert.deepEqual([...pickingOrder(C, standard)], [5, 4, 3, 2, 1, 2, 3, 4]);

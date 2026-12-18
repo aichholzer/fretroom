@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Look up guitar chords, identify a fingering, and play each shape in standard or custom tuning.">
+  <meta name="description" content="Find guitar chords, explore scales, and play along with songs or custom progressions in the browser.">
   <title>Fretroom | Guitar chords and scales</title>
   <link rel="icon" href="data:,">
   <style>
@@ -202,6 +202,7 @@ header {
   background: var(--surface);
 }
 #search {
+  text-overflow: ellipsis;
   flex: 1;
   height: 100%;
   color: var(--ink);
@@ -3331,6 +3332,9 @@ dialog.library-dialog {
 }
 #steps {
   min-width: 0;
+  position: relative;
+  max-height: 219px;
+  overflow-y: auto;
 }
 #openStage {
   flex-shrink: 0;
@@ -3373,6 +3377,9 @@ dialog.library-dialog {
   }
 }
 @media (max-width: 640px) {
+  #steps {
+    max-height: 202px;
+  }
   .add-tools {
     grid-column: 1/-1;
   }
@@ -3438,6 +3445,17 @@ body:has(#stage[open]) {
 .stage-header {
   justify-content: space-between;
   gap: 20px;
+}
+.stage-heading {
+  min-width: 0;
+}
+#sectionCue {
+  color: var(--accent-deep);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 #stageTitle {
   overflow: hidden;
@@ -4150,6 +4168,318 @@ body:has(#stage[open]) {
   }
 }
 
+.identity {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+#songs {
+  gap: 6px;
+  color: var(--accent-deep);
+  border-radius: var(--tiny);
+  background: var(--tint);
+  padding: 0 12px;
+}
+#songs:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#songs .icon {
+  width: 17px;
+}
+#songDialog {
+  width: min(920px, 96vw);
+  max-width: calc(100vw - 16px);
+  max-height: 94dvh;
+  padding: 0;
+}
+body:has(#songDialog[open]) {
+  overflow: hidden;
+}
+#songDialog .board-bar {
+  padding: 15px 26px;
+  border-bottom: 1px solid var(--line);
+}
+.book-layout {
+  display: grid;
+  grid-template-columns: 37% minmax(0, 1fr);
+}
+.book-index {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  min-width: 0;
+  padding: 18px 12px 10px;
+}
+.book-filters,
+.book-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.book-filters {
+  padding: 0 4px 12px;
+}
+#songDialog select,
+#songTempo,
+.book-search {
+  width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  font-size: 15px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 580;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+}
+.book-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.book-search .icon {
+  width: 17px;
+  color: var(--muted);
+}
+.book-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+#songSearch {
+  width: 100%;
+  outline: none;
+  font-size: 16px;
+}
+#songDialog #songFilter {
+  max-width: 112px;
+  padding-inline: 6px;
+  font-size: 14px;
+}
+#songList {
+  position: relative;
+  flex: 1 1 0;
+  min-height: min(375px, 49dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#songList button {
+  display: block;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 16px;
+  white-space: normal;
+  border-radius: var(--tiny);
+  width: 100%;
+  outline-offset: -3px;
+}
+#songList span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 510;
+  color: var(--muted);
+}
+#songList button:hover,
+#songShapes button:hover {
+  background: var(--soft);
+}
+#songList button[aria-pressed='true'] {
+  color: var(--accent-deep);
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+#songList button[aria-pressed='true'] span {
+  color: inherit;
+}
+#noSongs {
+  padding: 28px;
+  text-align: center;
+}
+#songDetails {
+  padding: 26px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+#songCredit {
+  color: var(--accent-deep);
+  font-size: 14px;
+  font-weight: 700;
+}
+#songTitle {
+  margin: 3px 0 5px;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+#songMeta {
+  font-weight: 580;
+}
+.book-options {
+  grid-template-columns: minmax(0, 1fr) 112px;
+}
+.book-options label {
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 640;
+  font-size: 14px;
+}
+.book-options select,
+#songTempo {
+  display: block;
+  margin-top: 5px;
+}
+#songShapes {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+}
+#songShapes button {
+  min-width: 58px;
+  flex: 1 0 58px;
+  max-width: 96px;
+  flex-direction: column;
+  padding: 6px 0 9px;
+  border-radius: var(--tiny);
+  border: 1px solid var(--line);
+  outline-offset: -3px;
+  font-size: 17px;
+  font-weight: 740;
+}
+#songShapes .diagram {
+  width: 100%;
+}
+#songTip {
+  color: var(--ink);
+  min-height: 2.8em;
+  line-height: 1.4;
+}
+.book-actions {
+  margin-top: auto;
+}
+.book-actions > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.book-actions .action {
+  padding-inline: 9px;
+}
+.book-actions p {
+  font-size: 14px;
+  line-height: 1.35;
+  margin-top: 12px;
+}
+#songWarning {
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+#saveFirst {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 741px) and (max-width: 1023px) {
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+  }
+  #songs {
+    padding-inline: 8px;
+  }
+  .book-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  #songDetails {
+    padding-inline: 21px;
+  }
+}
+@media (max-width: 740px) {
+  .identity {
+    display: contents;
+  }
+  .topbar {
+    grid-template-columns: 1fr auto auto;
+  }
+  .tools {
+    grid-column: 2/-1;
+    grid-row: 1;
+  }
+  #searchForm {
+    grid-column: 1/3;
+  }
+  #songs {
+    grid-column: 3;
+    grid-row: 2;
+    min-height: 44px;
+  }
+  #songDialog .board-bar {
+    padding: 8px 18px;
+  }
+  .book-layout {
+    display: block;
+  }
+  .book-index {
+    padding: 9px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .book-filters {
+    padding-bottom: 6px;
+  }
+  #songList {
+    min-height: 0;
+    flex: 0 0 auto;
+    max-height: clamp(90px, 18dvh, 160px);
+  }
+  #songList button {
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+  #songShapes {
+    flex-wrap: wrap;
+  }
+  #songShapes button {
+    flex-basis: 46px;
+    min-width: 46px;
+    gap: 5px;
+    font-size: 16px;
+  }
+  #songShapes:has(button:nth-child(7)) button {
+    flex-basis: 22%;
+  }
+  #songList span {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  #songDetails {
+    padding: 16px;
+    gap: 12px;
+  }
+  .book-options {
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+  #songDialog select,
+  #songTempo {
+    font-size: 16px;
+    padding-inline: 6px;
+  }
+  .book-actions .action {
+    font-size: 15px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 353px) {
+  #songShapes:has(button:nth-child(6)):not(:has(button:nth-child(7))) button {
+    flex-basis: 30%;
+  }
+  #songDialog #songPart {
+    font-size: 14px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -4179,21 +4509,25 @@ body:has(#stage[open]) {
 <symbol id="i-Maximize2" viewBox="0 0 24 24"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></symbol>
 <symbol id="i-Download" viewBox="0 0 24 24"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></symbol>
 <symbol id="i-Upload" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></symbol>
-<symbol id="i-ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol></defs>
+<symbol id="i-ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+<symbol id="i-Music2" viewBox="0 0 24 24"><circle cx="8" cy="18" r="4"></circle><path d="M12 18V2l7 4"></path></symbol></defs>
   </svg>
   <header>
     <div class="wrap topbar">
-      <div class="brand">
-        <svg viewBox="0 0 42 46" width="39" height="43" aria-hidden="true">
-          <path fill="currentColor" d="M21 1C12.6 1 4.2 3.2 1.9 9.1c-3.1 8.1 6 27.5 15.2 34.2 2.5 1.8 5.3 1.8 7.8 0C34.1 36.6 43.2 17.2 40.1 9.1 37.8 3.2 29.4 1 21 1Z"/>
-          <path stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M11 17v5m5-10v14m5-10v15m5-21v15m5-10v5"/>
-        </svg>Fretroom
+      <div class="identity">
+        <div class="brand">
+          <svg viewBox="0 0 42 46" width="39" height="43" aria-hidden="true">
+            <path fill="currentColor" d="M21 1C12.6 1 4.2 3.2 1.9 9.1c-3.1 8.1 6 27.5 15.2 34.2 2.5 1.8 5.3 1.8 7.8 0C34.1 36.6 43.2 17.2 40.1 9.1 37.8 3.2 29.4 1 21 1Z"/>
+            <path stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M11 17v5m5-10v14m5-10v15m5-21v15m5-10v5"/>
+          </svg>Fretroom
+        </div>
+        <button id="songs" class="text-button" aria-haspopup="dialog"><svg class="icon i-Music2" aria-hidden="true"><use href="#i-Music2"></use></svg>Songs</button>
       </div>
       <form id="searchForm" role="search" autocomplete="off">
         <div class="searchbox">
           <svg class="icon i-Search" aria-hidden="true"><use href="#i-Search"></use></svg>
           <input type="text" id="search" spellcheck="false" maxlength="42" autocapitalize="off" autocorrect="off"
-            aria-label="Find a guitar chord" placeholder="Find a chord, e.g. Am7 or D/F#" role="combobox"
+            aria-label="Find a guitar chord" placeholder="Find a chord, e.g. Am7" role="combobox"
             aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
           <kbd aria-hidden="true">/</kbd>
           <button class="search-go" aria-label="Find chord" type="submit"><svg class="icon i-ArrowRight" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></button>
@@ -4432,9 +4766,54 @@ body:has(#stage[open]) {
       <button id="applyOrder" class="action primary">Apply order</button>
     </div>
   </dialog>
+  <dialog id="songDialog" aria-labelledby="songHeading">
+    <div class="board-bar">
+      <h2 id="songHeading">Song catalogue</h2>
+      <button class="icon-btn" aria-label="Close song catalogue" data-dismiss><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg></button>
+    </div>
+    <div class="book-layout">
+      <div class="book-index">
+        <div class="book-filters">
+          <label class="book-search">
+            <svg class="icon i-Search" aria-hidden="true"><use href="#i-Search"></use></svg><input id="songSearch" type="search" aria-label="Search songs" placeholder="Search" autocomplete="off" autofocus>
+          </label>
+          <select id="songFilter" aria-label="Filter songs">
+            <option value="">All songs</option>
+            <option value="easy">2 or 3 chords</option>
+          </select>
+        </div>
+        <div id="songList" role="group" aria-label="Songs"></div>
+      </div>
+      <p id="noSongs" role="status" hidden>No songs found. Try another title or filter.</p>
+      <div id="songDetails">
+        <div aria-live="polite">
+          <p id="songCredit"></p>
+          <h3 id="songTitle"></h3>
+          <p id="songMeta"></p>
+        </div>
+        <div class="book-options">
+          <label>Section<select id="songPart"></select></label>
+          <label>Tempo (BPM)<input id="songTempo" type="number" inputmode="numeric" required min="30" max="240"></label>
+        </div>
+        <div id="songShapes" role="group" aria-label="Hear a chord in standard tuning"></div>
+        <p id="songTip"></p>
+        <div class="book-actions">
+          <p id="songWarning" hidden>This replaces the current progression. <button id="saveFirst">Save it first</button></p>
+          <div>
+            <button id="loadSong" class="action secondary">Load song</button>
+            <button id="playSong" class="action primary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg>Play along</button>
+          </div>
+          <p>Tap a chord to hear it in standard tuning. Play along starts with a one-bar count-in.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="stage" aria-labelledby="stageTitle">
     <div class="stage-header">
-      <h2 id="stageTitle">Practice</h2>
+      <div class="stage-heading">
+        <h2 id="stageTitle">Practice</h2>
+        <div id="sectionCue"></div>
+      </div>
       <button id="exitStage" class="action secondary" data-dismiss><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg>Exit practice</button>
     </div>
     <ol id="chart" tabindex="0" aria-label="Selected chord voicings"></ol>
@@ -4485,6 +4864,8 @@ body:has(#stage[open]) {
     <p>Searching for a chord sets the scale to its root. Choose chords from the list to keep the scale fixed. Show chord colours shared notes aqua. Rings mark the current fingering. Tap any fret to play it, or choose Edit to change the shape.</p>
     <h3>Hear the chords in a scale</h3>
     <p>Tap a chord to see its fingering and hear it. Triads and Sevenths follow the scale degrees. All lists every matching chord in the library, including extensions. Filter by root to narrow the list. Every chord tone must belong to the scale, even if the fingering omits it.</p>
+    <h3>Learn a song</h3>
+    <p>Open Songs, pick a tune, and tap a chord to hear it. Set a tempo and loop the full arrangement or one section. Play along opens Practice with a one-bar count-in. Load song opens the chords for editing. Save a copy to keep changes.</p>
     <h3>Loop a progression</h3>
     <p>Search or build a chord on the fretboard, then use Add to keep that fingering. In Scales you can also use + beside any scale chord. Drag it or use its arrows to move it. Choose a length on each chord or use Set all. A one-bar chord follows the time signature. A fixed beat count stays the same when the time signature changes.</p>
     <p>BPM counts quarter notes. In 6/8 each beat on a chord is an eighth note, and six fill a bar. Strum plays each beat. Arpeggio picks individual eighth notes. Tap frets or practise a scale over the loop. Press Esc to stop.</p>
@@ -4802,6 +5183,7 @@ const classics = {
   Esus2: '024400',
   F: '133211',
   Fm: '133111',
+  'F#m': '244222',
   F7: '131211',
   Fmaj7: 'xx3210',
   Fm7: '131111',
@@ -5235,7 +5617,7 @@ function renderNeck() {
   }
 }
 
-function diagram(frets, c) {
+function diagram(frets, c, stringsTuning = tuning) {
   const max = Math.max(...frets);
   const base = max <= 4 ? 1 : firstFret(frets);
   const rows = Math.max(4, max - base + 1);
@@ -5250,7 +5632,7 @@ function diagram(frets, c) {
   }
   frets.forEach((f, i) => {
     lines += `M${x(i)} 20v60`;
-    const isRoot = pc(tuning[i] + f) === root;
+    const isRoot = pc(stringsTuning[i] + f) === root;
     const colour = isRoot ? 'var(--accent)' : 'currentColor';
     if (f < 0) {
       dots += `<path d="M${x(i) - 2.4} 6l4.8 5m0-5l-4.8 5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>`;
@@ -5934,7 +6316,18 @@ function pickingOrder(shape, tuning, style = 'bounce', order = []) {
   }
 }
 
-function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, style = 'bounce', order = []) {
+function startBacking(
+  context,
+  steps,
+  tuning,
+  bpm,
+  signature,
+  arpeggio,
+  onBeat,
+  style = 'bounce',
+  order = [],
+  onCount = null
+) {
   const [meter, unit] = signature.split('/').map(Number);
   const compound = unit === 8 && meter > 3 && meter % 3 === 0;
   const parts = 8 / unit;
@@ -5979,10 +6372,27 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
   const voices = new Set();
   const cues = [];
   let period = 30 / bpm;
-  let origin = context.currentTime + 0.08;
-  let index = 0;
+  // Negative subdivisions are the optional lead-in. The repeating sequence begins at zero.
+  let index = onCount ? -meter * parts : 0;
+  let origin = context.currentTime + 0.08 - index * period;
 
   function play(time, number) {
+    if (number < 0) {
+      if (number % parts === 0) {
+        const count = meter + number / parts + 1;
+        const click = context.createOscillator();
+        const channel = context.createGain();
+        click.frequency.value = count === 1 ? 1100 : 800;
+        channel.gain.setValueAtTime(0.13, time);
+        channel.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+        click.connect(channel);
+        channel.connect(bus);
+        click.start(time);
+        click.stop(time + 0.06);
+        cues.push({ time, count });
+      }
+      return;
+    }
     // The bar keeps running even when the chord sequence ends mid-bar.
     const written = Math.floor(number / parts);
     const barBeat = written % meter;
@@ -6053,8 +6463,12 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
       play(time, index++);
     }
     while (cues.length && cues[0].time <= now - (context.outputLatency || 0)) {
-      const { step, beat, barBeat } = cues.shift();
-      onBeat(step, beat, barBeat);
+      const { step, beat, barBeat, count } = cues.shift();
+      if (count) {
+        onCount(count);
+      } else {
+        onBeat(step, beat, barBeat);
+      }
     }
   }
 
@@ -6225,6 +6639,7 @@ function stopLoop() {
   setLoopButtons(false);
   markVoicingRow(-1);
   highlightCard(-1);
+  $('sectionCue').textContent = '';
   $('practice').classList.remove('running');
 }
 
@@ -6235,6 +6650,10 @@ function markBeat(index, beat, barBeat) {
   if (el.getAttribute('aria-current') !== 'step') {
     $('steps').querySelector('[aria-current]')?.removeAttribute('aria-current');
     el.setAttribute('aria-current', 'step');
+    const list = $('steps');
+    if (el.offsetTop < list.scrollTop || el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = el.offsetTop - (list.clientHeight - el.offsetHeight) / 2;
+    }
     const entry = progression[index];
     displayChord(entry.chord, entry.shapes, entry.voice);
     if (!scale && !stage.open) {
@@ -6246,9 +6665,12 @@ function markBeat(index, beat, barBeat) {
   el.style.setProperty('--fraction', fraction);
   $('progressionRows').children[index]?.style.setProperty('--fraction', fraction);
   highlightCard(index, fraction);
+  if (stage.open) {
+    showSection(index, beat);
+  }
 }
 
-async function playLoop() {
+async function playLoop(countIn = false) {
   stopLoop();
   if (!progression.length) {
     return;
@@ -6282,7 +6704,12 @@ async function playLoop() {
       arpeggioMode,
       markBeat,
       picking.style,
-      picking.order
+      picking.order,
+      countIn
+        ? (count) => {
+            $('sectionCue').textContent = `Count in · ${count} of ${barLength()}`;
+          }
+        : null
     );
   } catch {
     stopLoop();
@@ -6659,6 +7086,7 @@ function snapshot(name) {
       suffix: entry.chord.suffix,
       ...(entry.chord.bass ? { bass: entry.chord.bass } : {}),
       beats: entry.beats,
+      ...(entry.section ? { section: entry.section } : {}),
       ...(entry.picking ? { picking: copyPicking(entry.picking) } : {}),
       shape: entry.shapes[entry.voice]
     }))
@@ -6725,6 +7153,7 @@ function validSong(song) {
         step.suffix.length > 80 ||
         (step.bass !== undefined && (typeof step.bass !== 'string' || !/^[A-G](?:#{1,3}|b{1,3})?$/.test(step.bass))) ||
         !integer(step.beats, 0, 64) ||
+        (step.section !== undefined && (typeof step.section !== 'string' || step.section.length > 48)) ||
         (step.picking !== undefined && !validPicking(step.picking, true)) ||
         !six(step.shape, -1, scaleLimit)
       ) {
@@ -6768,7 +7197,15 @@ function restore(song) {
       }
       voice = 0;
     }
-    return { chord: c, beats: step.beats, tuning: song.tuning, shapes, voice, picking: copyPicking(step.picking) };
+    return {
+      chord: c,
+      beats: step.beats,
+      section: step.section,
+      tuning: song.tuning,
+      shapes,
+      voice,
+      picking: copyPicking(step.picking)
+    };
   });
   stopLoop();
   stop();
@@ -6802,6 +7239,7 @@ function restore(song) {
   byStep = true;
   showMeter();
   renderSteps('Loaded ' + song.name);
+  $('steps').scrollTop = 0;
   if (scale) {
     updateScale(true, song.scale?.position ?? null);
   }
@@ -7015,6 +7453,29 @@ function highlightCard(index, fraction = 0) {
   }
 }
 
+function showSection(index, beat) {
+  const name = progression[index].section;
+  const cue = $('sectionCue');
+  if (!name) {
+    cue.textContent = '';
+    return;
+  }
+  // Derive the current bar from the edited durations, including half-bar changes.
+  let start = index;
+  while (start > 0 && progression[start - 1].section === name) {
+    start--;
+  }
+  let total = 0;
+  for (let i = start; i < progression.length && progression[i].section === name; i++) {
+    const duration = stepLength(progression[i]);
+    total += duration;
+    if (i < index) {
+      beat += duration;
+    }
+  }
+  cue.textContent = `${name} · Bar ${1 + Math.floor(beat / barLength())} of ${Math.ceil(total / barLength())}`;
+}
+
 function openStage() {
   if (!progression.length || !progression.every((entry) => updateStepVoicings(entry))) {
     return;
@@ -7055,7 +7516,10 @@ function openStage() {
   chart.scrollLeft = 0;
   const active = $('steps').querySelector('[aria-current]');
   if (active) {
-    highlightCard([...$('steps').children].indexOf(active), active.style.getPropertyValue('--fraction'));
+    const index = [...$('steps').children].indexOf(active);
+    const fraction = Number(active.style.getPropertyValue('--fraction'));
+    highlightCard(index, fraction);
+    showSection(index, Math.round(fraction * stepLength(progression[index])) - 1);
   }
 }
 
@@ -7080,6 +7544,7 @@ stage.onclose = () => {
     return;
   }
   chart.replaceChildren();
+  $('sectionCue').textContent = '';
   if (!scale) {
     showShape();
   }
@@ -7600,6 +8065,472 @@ window.addEventListener('storage', (event) => {
 });
 refreshPatternLibrary();
 
+// Fretroom accompaniments. Each space separates bars, a comma splits a bar between chords.
+// The source notes in SONGS.md identify the historical tunes behind these studies.
+const songbook = [
+  {
+    title: 'Waltzing Matilda',
+    credit: 'Australian folk song',
+    group: 'Folk',
+    key: 'G',
+    meter: '4/4',
+    tempo: 94,
+    tip: 'Start with the verse. Hold the A string at the second fret as you move from G to Em7.',
+    sections: [
+      ['Verse', 'G D G C G Em7 A7 D7 G D G C G,Em7 A7,D7 G G', 'travis'],
+      ['Chorus', 'G C G C G Em7 A7 D7 G D G C G,Em7 A7,D7 G G']
+    ]
+  },
+  {
+    title: 'Amazing Grace',
+    credit: 'Traditional · New Britain',
+    group: 'Hymns',
+    key: 'G',
+    meter: '3/4',
+    tempo: 72,
+    tip: 'Let beat one carry the bass. Try singing the pickup just before the first full bar.',
+    sections: [
+      ['Opening', 'G G7 C G G Em D D7', 'bounce'],
+      ['Closing', 'G G7 C G Em G D7 G', 'bounce']
+    ]
+  },
+  {
+    title: 'Auld Lang Syne',
+    credit: 'Traditional Scottish air',
+    group: 'Folk',
+    key: 'D',
+    meter: '4/4',
+    tempo: 78,
+    tip: 'Count two beats on G and two on A7 before landing on the last D.',
+    sections: [
+      ['Verse', 'D A7 D G D A7 G,A7 D', 'bounce'],
+      ['Chorus', 'D A7 D G D A7 G,A7 D']
+    ]
+  },
+  {
+    title: 'Canon in D',
+    credit: 'Johann Pachelbel',
+    group: 'Classical',
+    key: 'D',
+    meter: '4/4',
+    tempo: 68,
+    tip: 'Follow the repeating bass pattern. Practise the two minor barre chords slowly before raising the tempo.',
+    sections: [['Ground bass', 'D A Bm F#m G D G A', 'up']]
+  },
+  {
+    title: 'Danny Boy',
+    credit: 'Londonderry Air · Traditional Irish air',
+    group: 'Folk',
+    key: 'G',
+    meter: '4/4',
+    tempo: 66,
+    tip: 'Listen for the lift into C in the second half. Keep the high strings ringing through each change.',
+    sections: [
+      ['Opening', 'G G7 C C G Em A7 D7 G G7 C C G,Em Am,D7 G G', 'bounce'],
+      ['High strain', 'G C G G G Em A7 D7 G G7 C Cm G,Em Am,D7 G G', 'bounce']
+    ]
+  },
+  {
+    title: 'Deck the Halls',
+    credit: 'Nos Galan · Traditional Welsh air',
+    group: 'Carols',
+    key: 'D',
+    meter: '4/4',
+    tempo: 104,
+    tip: 'Count two beats on each half of a split bar. Try the opening without stopping at the repeat.',
+    sections: [
+      ['Opening', 'D D A7,D D D D A7,D D'],
+      ['Closing', 'A D A E7,A D D G,A7 D']
+    ]
+  },
+  {
+    title: 'Drunken Sailor',
+    credit: 'Traditional sea shanty',
+    group: 'Sea songs',
+    key: 'Em',
+    scale: 'Dorian',
+    meter: '4/4',
+    tempo: 116,
+    tip: 'Two shapes carry the tune. Hold each for two bars until the quick D to Em change at the end.',
+    sections: [
+      ['Verse', 'Em Em D D Em Em D Em'],
+      ['Refrain', 'Em Em D D Em Em D Em', 'travis']
+    ]
+  },
+  {
+    title: 'Greensleeves',
+    credit: 'Traditional English ballad',
+    group: 'Folk',
+    key: 'Am',
+    meter: '6/8',
+    tempo: 84,
+    tip: 'Feel the six pulses in two groups of three. Let the G♯ in E7 lead back into Am.',
+    sections: [
+      ['Verse', 'Am G F E7 Am G F,E7 Am', 'bounce'],
+      ['Refrain', 'C G F E7 C G F,E7 Am', 'up']
+    ]
+  },
+  {
+    title: 'Home on the Range',
+    credit: 'Daniel E. Kelley',
+    group: 'Folk',
+    key: 'G',
+    meter: '3/4',
+    tempo: 90,
+    tip: 'Keep a steady three-count. Only the high E string changes fret between G and G7.',
+    sections: [
+      ['Verse', 'G G G7 C G A7 D D7 G G G7 C G D7 G G', 'bounce'],
+      ['Chorus', 'D7 D7 G G G A7 D D7 G G G7 C G D7 G G']
+    ]
+  },
+  {
+    title: 'Jingle Bells',
+    credit: 'James Lord Pierpont',
+    group: 'Carols',
+    key: 'G',
+    meter: '4/4',
+    tempo: 108,
+    tip: 'Practise the chorus first. The A7 takes you to D7 before the phrase starts over.',
+    sections: [
+      ['Verse', 'G G G C Am D7 D7 G G G G C Am D7 G D7'],
+      ['Chorus', 'G G G G C G A7 D7 G G G G C G D7 G']
+    ]
+  },
+  {
+    title: 'Molly Malone',
+    credit: 'James Yorkston',
+    group: 'Folk',
+    key: 'C',
+    meter: '3/4',
+    tempo: 96,
+    tip: 'Try a bass note on beat one and light brushes on two and three. Keep the Dm shape compact.',
+    sections: [
+      ['Verse', 'C Am Dm G7 C Am D7 G7 C Am Dm G7 C Am G7 C'],
+      ['Refrain', 'C Am Dm G7 C Am G7 C', 'bounce']
+    ]
+  },
+  {
+    title: 'Ode to Joy',
+    credit: 'Ludwig van Beethoven',
+    group: 'Classical',
+    key: 'D',
+    meter: '4/4',
+    tempo: 88,
+    tip: 'The two opening phrases have different endings. Listen for the first one to hang on A7.',
+    sections: [
+      ['Theme', 'D A7 D A7 D A7 D,A7 D'],
+      ['Bridge and return', 'A7 D,A7 D,A7 A7 D A7 D,A7 D']
+    ]
+  },
+  {
+    title: 'Red River Valley',
+    credit: 'Traditional North American song',
+    group: 'Folk',
+    key: 'D',
+    meter: '4/4',
+    tempo: 84,
+    tip: 'Keep your thumb moving through the held chords. D7 prepares the move to G.',
+    sections: [
+      ['Opening', 'D D D D D D A7 A7', 'travis'],
+      ['Closing', 'D D7 G G D A7 D D', 'travis']
+    ]
+  },
+  {
+    title: 'Shenandoah',
+    credit: 'Traditional American shanty',
+    group: 'Sea songs',
+    key: 'G',
+    meter: '4/4',
+    tempo: 64,
+    tip: 'This version has a steady pulse. Leave space between chord changes and let the open strings sustain.',
+    sections: [
+      ['Opening', 'G G C G C Em D D7', 'bounce'],
+      ['Closing', 'G G C G Em C,D7 G G', 'bounce']
+    ]
+  },
+  {
+    title: 'Silent Night',
+    credit: 'Franz Xaver Gruber',
+    group: 'Carols',
+    key: 'C',
+    meter: '3/4',
+    tempo: 74,
+    tip: 'Keep the picking even across all three beats. Save the strongest bass note for the first beat.',
+    sections: [
+      ['Opening', 'C C C C G7 G7 C C', 'bounce'],
+      ['Middle', 'F F C C F F C C', 'bounce'],
+      ['Closing', 'G7 G7 C Am C G7 C C', 'down']
+    ]
+  },
+  {
+    title: 'Swing Low, Sweet Chariot',
+    credit: 'Traditional African American spiritual',
+    group: 'Hymns',
+    key: 'D',
+    meter: '4/4',
+    tempo: 80,
+    tip: 'Keep the bass pulse steady through the response. Try a lighter brush on the second and fourth beats.',
+    sections: [
+      ['Refrain', 'D G,D D A7 D G,D D,A7 D'],
+      ['Verse', 'D G,D D A7 D G,D D,A7 D', 'travis']
+    ]
+  },
+  {
+    title: 'The Skye Boat Song',
+    credit: 'Traditional Scottish air',
+    group: 'Folk',
+    key: 'C',
+    meter: '6/8',
+    tempo: 78,
+    tip: 'Lean on counts one and four. The verse moves into the relative minor before returning to C.',
+    sections: [
+      ['Refrain', 'C Am F G7 C Am F,G7 C', 'up'],
+      ['Verse', 'Am Am Dm Em Am Am F G7', 'bounce']
+    ]
+  },
+  {
+    title: 'When Johnny Comes Marching Home',
+    credit: 'Patrick S. Gilmore',
+    group: 'Folk',
+    key: 'Em',
+    meter: '6/8',
+    tempo: 100,
+    tip: 'Count the dotted pulse in two. Listen for B7 pulling the last phrase back to Em.',
+    sections: [
+      ['Opening', 'Em Em G G Em Em D D'],
+      ['Closing', 'G D G B7 Em D Em,B7 Em']
+    ]
+  },
+  {
+    title: 'Whiskey in the Jar',
+    credit: 'Traditional Irish ballad',
+    group: 'Folk',
+    key: 'G',
+    meter: '4/4',
+    tempo: 102,
+    tip: 'Use the open G, Em and C shapes. Keep your strumming hand moving through the changes.',
+    sections: [
+      ['Verse', 'G G Em Em C C G G G G Em Em C C G G'],
+      ['Refrain', 'D D G G C C G,D G']
+    ]
+  },
+  {
+    title: 'Will the Circle Be Unbroken?',
+    credit: 'Charles H. Gabriel',
+    group: 'Hymns',
+    key: 'G',
+    meter: '4/4',
+    tempo: 90,
+    tip: 'Start with the alternating bass on the verse, then switch to a full strum for the chorus.',
+    sections: [
+      ['Verse', 'G G G G7 C C G G G G Em Em G D7 G G', 'travis'],
+      ['Chorus', 'G G G G7 C C G G G G Em Em G D7 G G']
+    ]
+  }
+];
+
+function songSections(song, part) {
+  return part === 'all' ? song.sections : song.sections.filter(([label]) => label === part);
+}
+
+function songChords(song, part = 'all') {
+  return [...new Set(songSections(song, part).flatMap(([, bars]) => bars.split(/[ ,]/)))];
+}
+
+// Keep each bar explicit in the source, but hold adjacent equal chords in the editor.
+function songSteps(song, part = 'all') {
+  const bar = parseInt(song.meter, 10);
+  const result = [];
+  for (const [section, chart, style = 'strum'] of songSections(song, part)) {
+    const bars = chart.split(' ');
+    const chords = [];
+    for (const token of bars) {
+      const names = token.split(',');
+      for (const name of names) {
+        const beats = bar / names.length;
+        const last = chords.at(-1);
+        if (last?.symbol === name && last.beats + beats <= 64) {
+          last.beats += beats;
+        } else {
+          chords.push({ section, symbol: name, beats, style });
+        }
+      }
+    }
+    result.push(...chords);
+  }
+  return result;
+}
+
+function buildSong(song, part = 'all', bpm = song.tempo) {
+  const tuning = tunings.Standard;
+  const steps = songSteps(song, part);
+  const options = new Map();
+  const defaultStyle = steps[0].style;
+  return {
+    version: 1,
+    name: song.title + (part === 'all' ? '' : ' · ' + part),
+    scale: {
+      root: song.key.replace(/m$/, ''),
+      type: song.scale ?? (song.key.endsWith('m') ? 'Natural minor' : 'Major'),
+      custom: null,
+      position: null
+    },
+    tuning,
+    tempo: bpm,
+    meter: song.meter,
+    defaultBeats: 0,
+    arpeggio: defaultStyle !== 'strum',
+    ...(defaultStyle !== 'strum' ? { picking: { style: defaultStyle, order: [] } } : {}),
+    overlay: true,
+    intervals: false,
+    steps: steps.map(({ symbol, beats, style, section }) => {
+      if (!options.has(symbol)) {
+        const c = parse(symbol);
+        options.set(symbol, { root: c.root, suffix: c.suffix, shape: findShapes(c, tuning)[0] });
+      }
+      return {
+        ...options.get(symbol),
+        beats,
+        section,
+        ...(style !== defaultStyle ? { picking: { style, order: [] } } : {})
+      };
+    })
+  };
+}
+
+const songDialog = $('songDialog');
+const songPart = $('songPart');
+const songTempo = $('songTempo');
+let selectedSong;
+let songDraft;
+
+for (const group of new Set(songbook.map((song) => song.group).sort())) {
+  $('songFilter').add(new Option(group, group));
+}
+
+function showSongPart() {
+  if (playback?.mode === 'songChord') {
+    stop();
+  }
+  songDraft = buildSong(selectedSong, songPart.value);
+  const techniques = new Set(
+    songDraft.steps.map((step) => pickingLabel((step.picking ?? songDraft.picking ?? strummed).style))
+  );
+  const key = pretty(songDraft.scale.root) + ' ' + songDraft.scale.type.toLowerCase();
+  $('songMeta').textContent = `${key} · ${songDraft.meter} · ${[...techniques].join(' + ')}`;
+  const shapes = $('songShapes');
+  shapes.replaceChildren();
+  const seen = new Set();
+  for (const step of songDraft.steps) {
+    const c = storedChord(step);
+    if (seen.has(c.symbol)) {
+      continue;
+    }
+    seen.add(c.symbol);
+    const button = document.createElement('button');
+    button.textContent = pretty(c.symbol);
+    button.title = 'Play ' + button.textContent;
+    button.setAttribute('aria-label', button.title + ', ' + fingering(step.shape));
+    button.insertAdjacentHTML('beforeend', diagram(step.shape, c, songDraft.tuning));
+    button.onclick = () => {
+      stopLoop();
+      play('songChord', step.shape);
+    };
+    shapes.append(button);
+  }
+  shapes.scrollLeft = 0;
+}
+
+function selectSong(song, button) {
+  const last = $('songList').querySelector('[aria-pressed="true"]');
+  if (last) {
+    setPressed(last, false);
+  }
+  setPressed(button, true);
+  if (selectedSong === song) {
+    return;
+  }
+  selectedSong = song;
+  $('songTitle').textContent = song.title;
+  $('songCredit').textContent = song.credit;
+  $('songTip').textContent = song.tip;
+  songTempo.value = song.tempo;
+  const bars = song.sections.map(([label, chart]) => [label, chart.split(' ').length]);
+  songPart.replaceChildren();
+  if (bars.length > 1) {
+    const total = bars.reduce((sum, [, count]) => sum + count, 0);
+    songPart.add(new Option(`Full loop · ${total} bars`, 'all'));
+  }
+  for (const [label, count] of bars) {
+    songPart.add(new Option(`${label} · ${count} bars`, bars.length > 1 ? label : 'all'));
+  }
+  songPart.disabled = bars.length === 1;
+  showSongPart();
+}
+
+function filterSongs() {
+  const needle = $('songSearch').value.trim().toLowerCase();
+  const group = $('songFilter').value;
+  const matches = songbook.filter((song) => {
+    const included = group === 'easy' ? songChords(song).length <= 3 : !group || song.group === group;
+    return included && [song.title, song.credit, song.group].some((text) => text.toLowerCase().includes(needle));
+  });
+  const list = $('songList');
+  list.replaceChildren();
+  $('noSongs').hidden = !!matches.length;
+  $('songDetails').hidden = !matches.length;
+  for (const song of matches) {
+    const button = document.createElement('button');
+    const summary = document.createElement('span');
+    button.textContent = song.title;
+    summary.textContent = `${song.group} · ${pretty(song.key)} · ${songChords(song).length} chords`;
+    button.append(summary);
+    setPressed(button, false);
+    button.onclick = () => selectSong(song, button);
+    list.append(button);
+  }
+  if (matches.length) {
+    const index = Math.max(0, matches.indexOf(selectedSong));
+    selectSong(matches[index], list.children[index]);
+    list.scrollTop = list.children[index].offsetTop;
+  }
+}
+
+function loadSong(playAlong) {
+  if (!songTempo.reportValidity()) {
+    return;
+  }
+  restore({ ...songDraft, tempo: songTempo.valueAsNumber });
+  songDialog.close();
+  if (playAlong) {
+    openStage();
+    playLoop(true);
+  } else {
+    $('practice').scrollIntoView({ block: 'nearest' });
+    $('loop').focus({ preventScroll: true });
+  }
+}
+
+$('songs').onclick = () => {
+  closeMenus();
+  $('songWarning').hidden = !progression.length;
+  $('songSearch').autofocus = !matchMedia('(pointer: coarse)').matches;
+  songDialog.showModal();
+  if (!selectedSong) {
+    filterSongs();
+  }
+};
+songDialog.onclose = () => {
+  if (playback?.mode === 'songChord') {
+    stop();
+  }
+};
+$('songSearch').oninput = $('songFilter').onchange = filterSongs;
+songPart.onchange = showSongPart;
+$('saveFirst').onclick = () => $('saveLoop').click();
+$('loadSong').onclick = () => loadSong(false);
+$('playSong').onclick = () => loadSong(true);
+
 let context;
 let playback = null;
 const audioLabels = { together: 'Play chord', arpeggio: 'Arpeggiate', runScale: 'Play scale', previewOrder: 'Preview' };
@@ -7621,7 +8552,7 @@ function stop() {
     output.gain.setTargetAtTime(0, context.currentTime, 0.007);
     sources.forEach((s) => s.stop(context.currentTime + 0.04));
   }
-  if (mode !== 'note') {
+  if (mode !== 'note' && mode !== 'songChord') {
     $(mode).innerHTML = icon(mode === 'arpeggio' ? 'AudioLines' : 'Play') + `<span>${audioLabels[mode]}</span>`;
     $(mode).removeAttribute('aria-label');
   }
@@ -7662,7 +8593,8 @@ async function play(mode, selection) {
   if (mode === 'together' || mode === 'arpeggio') {
     stopLoop();
   }
-  const toggle = mode !== 'note' && playback?.mode === mode;
+  const preview = mode === 'songChord';
+  const toggle = mode !== 'note' && !preview && playback?.mode === mode;
   stop();
   if (toggle) {
     return;
@@ -7682,7 +8614,7 @@ async function play(mode, selection) {
   } else if (mode === 'note') {
     sequence = [selection];
   } else {
-    sequence = shape.flatMap((f, i) => (f < 0 ? [] : [{ i, f }]));
+    sequence = (preview ? selection : shape).flatMap((f, i) => (f < 0 ? [] : [{ i, f }]));
   }
   if (!sequence.length) {
     return;
@@ -7697,7 +8629,7 @@ async function play(mode, selection) {
     output.connect(context.destination);
     const start = context.currentTime + 0.045;
     const spacing = ordered ? 30 / tempo : mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
-    if (mode !== 'note') {
+    if (mode !== 'note' && !preview) {
       $(mode).innerHTML = icon('Square') + '<span>Stop</span>';
       $(mode).setAttribute(
         'aria-label',
@@ -7716,12 +8648,12 @@ async function play(mode, selection) {
           source.connect(output);
           source.start(at);
         } else {
-          source = pluck(context, output, tuning[i] + f, at, i);
+          source = pluck(context, output, (preview ? tunings.Standard : tuning)[i] + f, at, i);
           buffers.set(key, source.buffer);
         }
         run.sources.push(source);
       }
-      if (mode === 'runScale' || (f < 0 && mode !== 'previewOrder')) {
+      if (preview || mode === 'runScale' || (f < 0 && mode !== 'previewOrder')) {
         return;
       }
       const cell = mode === 'previewOrder' ? $('pickList').children[n] : $(`s${i}f${f}`);

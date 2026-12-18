@@ -105,7 +105,7 @@ function renderNeck() {
   }
 }
 
-function diagram(frets, c) {
+function diagram(frets, c, stringsTuning = tuning) {
   const max = Math.max(...frets);
   const base = max <= 4 ? 1 : firstFret(frets);
   const rows = Math.max(4, max - base + 1);
@@ -120,7 +120,7 @@ function diagram(frets, c) {
   }
   frets.forEach((f, i) => {
     lines += `M${x(i)} 20v60`;
-    const isRoot = pc(tuning[i] + f) === root;
+    const isRoot = pc(stringsTuning[i] + f) === root;
     const colour = isRoot ? 'var(--accent)' : 'currentColor';
     if (f < 0) {
       dots += `<path d="M${x(i) - 2.4} 6l4.8 5m0-5l-4.8 5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>`;

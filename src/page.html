@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Look up guitar chords, identify a fingering, and play each shape in standard or custom tuning.">
+  <meta name="description" content="Find guitar chords, explore scales, and play along with songs or custom progressions in the browser.">
   <title>Fretroom | Guitar chords and scales</title>
   <link rel="icon" href="data:,">
   <style>
@@ -14,17 +14,20 @@
   <!--ICONS-->
   <header>
     <div class="wrap topbar">
-      <div class="brand">
-        <svg viewBox="0 0 42 46" width="39" height="43" aria-hidden="true">
-          <path fill="currentColor" d="M21 1C12.6 1 4.2 3.2 1.9 9.1c-3.1 8.1 6 27.5 15.2 34.2 2.5 1.8 5.3 1.8 7.8 0C34.1 36.6 43.2 17.2 40.1 9.1 37.8 3.2 29.4 1 21 1Z"/>
-          <path stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M11 17v5m5-10v14m5-10v15m5-21v15m5-10v5"/>
-        </svg>Fretroom
+      <div class="identity">
+        <div class="brand">
+          <svg viewBox="0 0 42 46" width="39" height="43" aria-hidden="true">
+            <path fill="currentColor" d="M21 1C12.6 1 4.2 3.2 1.9 9.1c-3.1 8.1 6 27.5 15.2 34.2 2.5 1.8 5.3 1.8 7.8 0C34.1 36.6 43.2 17.2 40.1 9.1 37.8 3.2 29.4 1 21 1Z"/>
+            <path stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M11 17v5m5-10v14m5-10v15m5-21v15m5-10v5"/>
+          </svg>Fretroom
+        </div>
+        <button id="songs" class="text-button" aria-haspopup="dialog">{{Music2}}Songs</button>
       </div>
       <form id="searchForm" role="search" autocomplete="off">
         <div class="searchbox">
           {{Search}}
           <input type="text" id="search" spellcheck="false" maxlength="42" autocapitalize="off" autocorrect="off"
-            aria-label="Find a guitar chord" placeholder="Find a chord, e.g. Am7 or D/F#" role="combobox"
+            aria-label="Find a guitar chord" placeholder="Find a chord, e.g. Am7" role="combobox"
             aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
           <kbd aria-hidden="true">/</kbd>
           <button class="search-go" aria-label="Find chord" type="submit">{{ArrowRight}}</button>
@@ -263,9 +266,54 @@
       <button id="applyOrder" class="action primary">Apply order</button>
     </div>
   </dialog>
+  <dialog id="songDialog" aria-labelledby="songHeading">
+    <div class="board-bar">
+      <h2 id="songHeading">Song catalogue</h2>
+      <button class="icon-btn" aria-label="Close song catalogue" data-dismiss>{{X}}</button>
+    </div>
+    <div class="book-layout">
+      <div class="book-index">
+        <div class="book-filters">
+          <label class="book-search">
+            {{Search}}<input id="songSearch" type="search" aria-label="Search songs" placeholder="Search" autocomplete="off" autofocus>
+          </label>
+          <select id="songFilter" aria-label="Filter songs">
+            <option value="">All songs</option>
+            <option value="easy">2 or 3 chords</option>
+          </select>
+        </div>
+        <div id="songList" role="group" aria-label="Songs"></div>
+      </div>
+      <p id="noSongs" role="status" hidden>No songs found. Try another title or filter.</p>
+      <div id="songDetails">
+        <div aria-live="polite">
+          <p id="songCredit"></p>
+          <h3 id="songTitle"></h3>
+          <p id="songMeta"></p>
+        </div>
+        <div class="book-options">
+          <label>Section<select id="songPart"></select></label>
+          <label>Tempo (BPM)<input id="songTempo" type="number" inputmode="numeric" required min="30" max="240"></label>
+        </div>
+        <div id="songShapes" role="group" aria-label="Hear a chord in standard tuning"></div>
+        <p id="songTip"></p>
+        <div class="book-actions">
+          <p id="songWarning" hidden>This replaces the current progression. <button id="saveFirst">Save it first</button></p>
+          <div>
+            <button id="loadSong" class="action secondary">Load song</button>
+            <button id="playSong" class="action primary">{{Play}}Play along</button>
+          </div>
+          <p>Tap a chord to hear it in standard tuning. Play along starts with a one-bar count-in.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="stage" aria-labelledby="stageTitle">
     <div class="stage-header">
-      <h2 id="stageTitle">Practice</h2>
+      <div class="stage-heading">
+        <h2 id="stageTitle">Practice</h2>
+        <div id="sectionCue"></div>
+      </div>
       <button id="exitStage" class="action secondary" data-dismiss>{{X}}Exit practice</button>
     </div>
     <ol id="chart" tabindex="0" aria-label="Selected chord voicings"></ol>
@@ -316,6 +364,8 @@
     <p>Searching for a chord sets the scale to its root. Choose chords from the list to keep the scale fixed. Show chord colours shared notes aqua. Rings mark the current fingering. Tap any fret to play it, or choose Edit to change the shape.</p>
     <h3>Hear the chords in a scale</h3>
     <p>Tap a chord to see its fingering and hear it. Triads and Sevenths follow the scale degrees. All lists every matching chord in the library, including extensions. Filter by root to narrow the list. Every chord tone must belong to the scale, even if the fingering omits it.</p>
+    <h3>Learn a song</h3>
+    <p>Open Songs, pick a tune, and tap a chord to hear it. Set a tempo and loop the full arrangement or one section. Play along opens Practice with a one-bar count-in. Load song opens the chords for editing. Save a copy to keep changes.</p>
     <h3>Loop a progression</h3>
     <p>Search or build a chord on the fretboard, then use Add to keep that fingering. In Scales you can also use + beside any scale chord. Drag it or use its arrows to move it. Choose a length on each chord or use Set all. A one-bar chord follows the time signature. A fixed beat count stays the same when the time signature changes.</p>
     <p>BPM counts quarter notes. In 6/8 each beat on a chord is an eighth note, and six fill a bar. Strum plays each beat. Arpeggio picks individual eighth notes. Tap frets or practise a scale over the loop. Press Esc to stop.</p>

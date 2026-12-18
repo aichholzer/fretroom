@@ -19,7 +19,7 @@ function stop() {
     output.gain.setTargetAtTime(0, context.currentTime, 0.007);
     sources.forEach((s) => s.stop(context.currentTime + 0.04));
   }
-  if (mode !== 'note') {
+  if (mode !== 'note' && mode !== 'songChord') {
     $(mode).innerHTML = icon(mode === 'arpeggio' ? 'AudioLines' : 'Play') + `<span>${audioLabels[mode]}</span>`;
     $(mode).removeAttribute('aria-label');
   }
@@ -60,7 +60,8 @@ async function play(mode, selection) {
   if (mode === 'together' || mode === 'arpeggio') {
     stopLoop();
   }
-  const toggle = mode !== 'note' && playback?.mode === mode;
+  const preview = mode === 'songChord';
+  const toggle = mode !== 'note' && !preview && playback?.mode === mode;
   stop();
   if (toggle) {
     return;
@@ -80,7 +81,7 @@ async function play(mode, selection) {
   } else if (mode === 'note') {
     sequence = [selection];
   } else {
-    sequence = shape.flatMap((f, i) => (f < 0 ? [] : [{ i, f }]));
+    sequence = (preview ? selection : shape).flatMap((f, i) => (f < 0 ? [] : [{ i, f }]));
   }
   if (!sequence.length) {
     return;
@@ -95,7 +96,7 @@ async function play(mode, selection) {
     output.connect(context.destination);
     const start = context.currentTime + 0.045;
     const spacing = ordered ? 30 / tempo : mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
-    if (mode !== 'note') {
+    if (mode !== 'note' && !preview) {
       $(mode).innerHTML = icon('Square') + '<span>Stop</span>';
       $(mode).setAttribute(
         'aria-label',
@@ -114,12 +115,12 @@ async function play(mode, selection) {
           source.connect(output);
           source.start(at);
         } else {
-          source = pluck(context, output, tuning[i] + f, at, i);
+          source = pluck(context, output, (preview ? tunings.Standard : tuning)[i] + f, at, i);
           buffers.set(key, source.buffer);
         }
         run.sources.push(source);
       }
-      if (mode === 'runScale' || (f < 0 && mode !== 'previewOrder')) {
+      if (preview || mode === 'runScale' || (f < 0 && mode !== 'previewOrder')) {
         return;
       }
       const cell = mode === 'previewOrder' ? $('pickList').children[n] : $(`s${i}f${f}`);

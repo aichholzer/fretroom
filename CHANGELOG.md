@@ -7,6 +7,8 @@
 - Play online at [fretroom.randombits.cc](https://fretroom.randombits.cc/).
 - Save named picking patterns locally and reuse them as a progression default or on individual chords.
 - Preview, replace, or delete saved patterns. Each progression keeps its assigned names and string orders, including in exported JSON files.
+- Browse 20 traditional songs and standards, hear their chords, and play along with a full loop or one section at a chosen tempo.
+- Follow a one-bar count-in, section names, and bar numbers in Practice. Edit a song as a progression and save a personal copy.
 
 ## 1.1.0 (2026-12-18)
 

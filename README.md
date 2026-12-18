@@ -9,6 +9,15 @@ A six-string guitar chord finder, scale explorer, and practice looper. [Open Fre
 - **Build a progression.** Add the current chord or use the plus beside a scale chord. Drag a step or use its arrows to reorder it. Set a length per chord, or set all steps together. One bar follows the selected time signature. Fixed counts use its denominator, with tempo measured in quarter notes per minute.
 - **Practise.** Pick one voicing per step, including repeated chords. Choose Strum or Arpeggio, set the tempo, and play the loop. Practice shows just the selected diagrams, with the current chord highlighted.
 
+## Play along with a song
+
+Open **Songs** to browse 20 simplified guitar accompaniments in standard tuning. Search by title or filter for **2 or 3 chords**. Choose a section, change the tempo, and tap a diagram to hear a chord.
+
+- **Play along** opens Practice. A one-bar count-in leads into the loop. The section, bar, and active chord follow playback.
+- **Load song** opens the same loop in the progression editor. Change the voicings, durations, or picking patterns, then save a personal copy.
+
+Both actions replace the progression in the editor. **Save it first** keeps the current work. The built-in songs stay unchanged. See [song sources](SONGS.md) for the historical tunes behind the arrangements.
+
 ## Mix strums and picking
 
 1. Choose **Strum** or **Arpeggio** as the progression default. For arpeggios, choose **Up and down**, **Ascending**, **Descending**, or **Travis picking**. The presets follow each voicing and skip muted strings.

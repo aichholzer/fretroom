@@ -1,0 +1,311 @@
+.identity {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+#songs {
+  gap: 6px;
+  color: var(--accent-deep);
+  border-radius: var(--tiny);
+  background: var(--tint);
+  padding: 0 12px;
+}
+#songs:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#songs .icon {
+  width: 17px;
+}
+#songDialog {
+  width: min(920px, 96vw);
+  max-width: calc(100vw - 16px);
+  max-height: 94dvh;
+  padding: 0;
+}
+body:has(#songDialog[open]) {
+  overflow: hidden;
+}
+#songDialog .board-bar {
+  padding: 15px 26px;
+  border-bottom: 1px solid var(--line);
+}
+.book-layout {
+  display: grid;
+  grid-template-columns: 37% minmax(0, 1fr);
+}
+.book-index {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  min-width: 0;
+  padding: 18px 12px 10px;
+}
+.book-filters,
+.book-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.book-filters {
+  padding: 0 4px 12px;
+}
+#songDialog select,
+#songTempo,
+.book-search {
+  width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  font-size: 15px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 580;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+}
+.book-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.book-search .icon {
+  width: 17px;
+  color: var(--muted);
+}
+.book-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+#songSearch {
+  width: 100%;
+  outline: none;
+  font-size: 16px;
+}
+#songDialog #songFilter {
+  max-width: 112px;
+  padding-inline: 6px;
+  font-size: 14px;
+}
+#songList {
+  position: relative;
+  flex: 1 1 0;
+  min-height: min(375px, 49dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#songList button {
+  display: block;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 16px;
+  white-space: normal;
+  border-radius: var(--tiny);
+  width: 100%;
+  outline-offset: -3px;
+}
+#songList span {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 510;
+  color: var(--muted);
+}
+#songList button:hover,
+#songShapes button:hover {
+  background: var(--soft);
+}
+#songList button[aria-pressed='true'] {
+  color: var(--accent-deep);
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+#songList button[aria-pressed='true'] span {
+  color: inherit;
+}
+#noSongs {
+  padding: 28px;
+  text-align: center;
+}
+#songDetails {
+  padding: 26px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+#songCredit {
+  color: var(--accent-deep);
+  font-size: 14px;
+  font-weight: 700;
+}
+#songTitle {
+  margin: 3px 0 5px;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+#songMeta {
+  font-weight: 580;
+}
+.book-options {
+  grid-template-columns: minmax(0, 1fr) 112px;
+}
+.book-options label {
+  min-width: 0;
+  color: var(--muted);
+  font-weight: 640;
+  font-size: 14px;
+}
+.book-options select,
+#songTempo {
+  display: block;
+  margin-top: 5px;
+}
+#songShapes {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+}
+#songShapes button {
+  min-width: 58px;
+  flex: 1 0 58px;
+  max-width: 96px;
+  flex-direction: column;
+  padding: 6px 0 9px;
+  border-radius: var(--tiny);
+  border: 1px solid var(--line);
+  outline-offset: -3px;
+  font-size: 17px;
+  font-weight: 740;
+}
+#songShapes .diagram {
+  width: 100%;
+}
+#songTip {
+  color: var(--ink);
+  min-height: 2.8em;
+  line-height: 1.4;
+}
+.book-actions {
+  margin-top: auto;
+}
+.book-actions > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.book-actions .action {
+  padding-inline: 9px;
+}
+.book-actions p {
+  font-size: 14px;
+  line-height: 1.35;
+  margin-top: 12px;
+}
+#songWarning {
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+#saveFirst {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 741px) and (max-width: 1023px) {
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+  }
+  #songs {
+    padding-inline: 8px;
+  }
+  .book-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  #songDetails {
+    padding-inline: 21px;
+  }
+}
+@media (max-width: 740px) {
+  .identity {
+    display: contents;
+  }
+  .topbar {
+    grid-template-columns: 1fr auto auto;
+  }
+  .tools {
+    grid-column: 2/-1;
+    grid-row: 1;
+  }
+  #searchForm {
+    grid-column: 1/3;
+  }
+  #songs {
+    grid-column: 3;
+    grid-row: 2;
+    min-height: 44px;
+  }
+  #songDialog .board-bar {
+    padding: 8px 18px;
+  }
+  .book-layout {
+    display: block;
+  }
+  .book-index {
+    padding: 9px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .book-filters {
+    padding-bottom: 6px;
+  }
+  #songList {
+    min-height: 0;
+    flex: 0 0 auto;
+    max-height: clamp(90px, 18dvh, 160px);
+  }
+  #songList button {
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+  #songShapes {
+    flex-wrap: wrap;
+  }
+  #songShapes button {
+    flex-basis: 46px;
+    min-width: 46px;
+    gap: 5px;
+    font-size: 16px;
+  }
+  #songShapes:has(button:nth-child(7)) button {
+    flex-basis: 22%;
+  }
+  #songList span {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  #songDetails {
+    padding: 16px;
+    gap: 12px;
+  }
+  .book-options {
+    grid-template-columns: minmax(0, 1fr) 92px;
+  }
+  #songDialog select,
+  #songTempo {
+    font-size: 16px;
+    padding-inline: 6px;
+  }
+  .book-actions .action {
+    font-size: 15px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 353px) {
+  #songShapes:has(button:nth-child(6)):not(:has(button:nth-child(7))) button {
+    flex-basis: 30%;
+  }
+  #songDialog #songPart {
+    font-size: 14px;
+  }
+}

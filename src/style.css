@@ -193,6 +193,7 @@ header {
   background: var(--surface);
 }
 #search {
+  text-overflow: ellipsis;
   flex: 1;
   height: 100%;
   color: var(--ink);

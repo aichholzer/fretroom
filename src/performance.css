@@ -75,6 +75,9 @@
 }
 #steps {
   min-width: 0;
+  position: relative;
+  max-height: 219px;
+  overflow-y: auto;
 }
 #openStage {
   flex-shrink: 0;
@@ -117,6 +120,9 @@
   }
 }
 @media (max-width: 640px) {
+  #steps {
+    max-height: 202px;
+  }
   .add-tools {
     grid-column: 1/-1;
   }
@@ -182,6 +188,17 @@ body:has(#stage[open]) {
 .stage-header {
   justify-content: space-between;
   gap: 20px;
+}
+.stage-heading {
+  min-width: 0;
+}
+#sectionCue {
+  color: var(--accent-deep);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 #stageTitle {
   overflow: hidden;

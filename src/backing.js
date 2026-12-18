@@ -1,4 +1,15 @@
-function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, style = 'bounce', order = []) {
+function startBacking(
+  context,
+  steps,
+  tuning,
+  bpm,
+  signature,
+  arpeggio,
+  onBeat,
+  style = 'bounce',
+  order = [],
+  onCount = null
+) {
   const [meter, unit] = signature.split('/').map(Number);
   const compound = unit === 8 && meter > 3 && meter % 3 === 0;
   const parts = 8 / unit;
@@ -43,10 +54,27 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
   const voices = new Set();
   const cues = [];
   let period = 30 / bpm;
-  let origin = context.currentTime + 0.08;
-  let index = 0;
+  // Negative subdivisions are the optional lead-in. The repeating sequence begins at zero.
+  let index = onCount ? -meter * parts : 0;
+  let origin = context.currentTime + 0.08 - index * period;
 
   function play(time, number) {
+    if (number < 0) {
+      if (number % parts === 0) {
+        const count = meter + number / parts + 1;
+        const click = context.createOscillator();
+        const channel = context.createGain();
+        click.frequency.value = count === 1 ? 1100 : 800;
+        channel.gain.setValueAtTime(0.13, time);
+        channel.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+        click.connect(channel);
+        channel.connect(bus);
+        click.start(time);
+        click.stop(time + 0.06);
+        cues.push({ time, count });
+      }
+      return;
+    }
     // The bar keeps running even when the chord sequence ends mid-bar.
     const written = Math.floor(number / parts);
     const barBeat = written % meter;
@@ -117,8 +145,12 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
       play(time, index++);
     }
     while (cues.length && cues[0].time <= now - (context.outputLatency || 0)) {
-      const { step, beat, barBeat } = cues.shift();
-      onBeat(step, beat, barBeat);
+      const { step, beat, barBeat, count } = cues.shift();
+      if (count) {
+        onCount(count);
+      } else {
+        onBeat(step, beat, barBeat);
+      }
     }
   }
 
