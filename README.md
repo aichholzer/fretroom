@@ -1,6 +1,6 @@
 # Fretroom
 
-A six-string guitar chord finder, scale explorer, and practice looper. Download [Fretroom.html](https://github.com/aichholzer/fretroom/releases/latest/download/Fretroom.html) and open it in a browser. In a checkout, open [index.html](index.html). The page includes the sound engine, typeface, icons, and fretboard texture. It works offline.
+A six-string guitar chord finder, scale explorer, and practice looper. [Open Fretroom online](https://fretroom.randombits.cc/) or download [Fretroom.html](https://github.com/aichholzer/fretroom/releases/latest/download/Fretroom.html) for offline use. In a checkout, open [index.html](index.html). The page includes the sound engine, typeface, icons, and fretboard texture.
 
 ## Play
 
@@ -29,7 +29,7 @@ The library lives in this browser. Progression files include a copy of each assi
 
 ## Keep your progressions
 
-Save and Load use local browser storage. Use **Save to file** to keep a JSON backup. If you move the HTML file or switch browsers, open your previous copy, export your progressions, then use **Load → Open a file** and save them in the new copy.
+Save and Load use local browser storage. The online and downloaded copies have separate libraries. Use **Save to file** to back up your progressions before switching copies, moving the HTML file, or changing browsers. In the new copy, choose **Load → Open a file** and save your progressions.
 
 ## Develop
 

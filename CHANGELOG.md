@@ -4,6 +4,7 @@
 
 ### Added
 
+- Play online at [fretroom.randombits.cc](https://fretroom.randombits.cc/).
 - Save named picking patterns locally and reuse them as a progression default or on individual chords.
 - Preview, replace, or delete saved patterns. Each progression keeps its assigned names and string orders, including in exported JSON files.
 
