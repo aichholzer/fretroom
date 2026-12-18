@@ -8,7 +8,7 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.7.0](CHANGELOG.md) includes all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
+[Version 1.8.0](CHANGELOG.md) includes the chord wheel, all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
 
 ## Choose a language
 
@@ -92,6 +92,18 @@ The same editor works in chord and scale views. Add a chord more than once to gi
 | Voicings | Choose **Progression** for one row per step or **Current chord** to compare a single chord’s shapes. |
 | Play loop | Adjust tempo, voicings, and picking during playback. Practise a scale over the backing. |
 | Practice | See the selected shapes side by side. The highlight follows the current chord. A progress bar shows when to change. |
+
+## Try a change on the chord wheel
+
+Open **Chord wheel** beside **Scales**. Tap a major chord on the outer ring or its relative minor on the inner ring. Tap the centre to hear it again. **Before** and **After** play suggestions in context. Tap a playing suggestion again to stop.
+
+1. Start with an empty progression. Choose **C** on the wheel, then **Add C**. Under **After C**, tap **+** beside **Dm**.
+2. Select the numbered **C** at the top. Compare **Direct** with **C → C♯°7 → Dm** and **C → A7 → Dm**. Listen for the bass rising from C through C♯ to D.
+3. Tap **+** beside the change you like. The passing chord adds one beat. Both original chords keep their duration, voicing, and picking pattern.
+
+In **Songwriter**, tick a chord before opening the wheel or choose its numbered position in the open section. With two adjacent chords ticked, the wheel starts on the first. The next chord is the destination. At the end of a section, choose a destination to preview. Only the chord beside **+** is inserted.
+
+Tapping either ring returns to exploring chords. In this mode **+** appends one chord to the open section or progression.
 
 ## Arrange a song
 

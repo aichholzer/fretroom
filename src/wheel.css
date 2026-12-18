@@ -1,0 +1,296 @@
+#wheelDialog {
+  width: min(850px, 95vw);
+  max-width: calc(100% - 12px);
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  padding: 19px 24px;
+}
+.wheel-song,
+#wheelSteps,
+#wheelSteps button,
+.wheel-trio {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.wheel-song {
+  border-block: 1px solid var(--line);
+  padding-block: 10px;
+  margin: 11px 0 20px;
+  gap: 14px;
+}
+.wheel-song strong {
+  max-width: 30%;
+  font-size: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#wheelSteps {
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#wheelSteps button,
+#wheelAppend,
+#betweenTitle select {
+  font-size: 15px;
+  min-height: 38px;
+  padding: 0 10px;
+  background: var(--soft);
+  border-radius: var(--tiny);
+  border: 1px solid transparent;
+  font-weight: 720;
+}
+#wheelSteps button {
+  flex: none;
+  outline-offset: -3px;
+}
+#wheelSteps button:hover,
+#wheelAppend:hover {
+  border-color: var(--accent);
+}
+#wheelSteps span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+#wheelSteps button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+#wheelSteps button[aria-pressed='true'],
+#wheelAppend,
+#wheelCentre:hover {
+  background: var(--tint);
+  color: var(--accent-deep);
+}
+#wheelAppend {
+  gap: 5px;
+  max-width: 40%;
+}
+#wheelAppend span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#wheelAppend .icon {
+  width: 16px;
+  height: 16px;
+}
+.wheel-body {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(334px, 1fr);
+  gap: 26px;
+}
+.wheel-dial {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  overflow: clip;
+}
+#wheelRings button {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  font-size: 5.4cqi;
+  font-weight: 730;
+  background: var(--soft);
+}
+#wheelRings .wheel-minor {
+  background: var(--line);
+  font-size: 4.55cqi;
+  font-weight: 660;
+}
+#wheelRings button:hover {
+  color: var(--accent-deep);
+  background: var(--tint);
+}
+#wheelRings button[aria-pressed='true'] {
+  background: var(--key);
+  color: var(--key-ink);
+}
+#wheelRings button.related:not(:hover, :focus-visible) {
+  background: var(--tint);
+  color: var(--accent-deep);
+}
+#wheelRings button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  top: 65%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#wheelRings button:focus-visible {
+  background: var(--ink);
+  color: var(--surface);
+}
+#wheelCentre {
+  position: absolute;
+  inset: 33.5%;
+  border-radius: 50%;
+  flex-direction: column;
+  gap: 1cqi;
+}
+#wheelCentre strong {
+  font-size: var(--chord-size);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  max-width: 95%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#wheelCentre span {
+  font-size: 3.7cqi;
+  font-weight: 550;
+  color: var(--muted);
+  max-width: 95%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#wheelCentre .icon {
+  width: 4.6cqi;
+  height: 4.6cqi;
+  color: var(--accent-deep);
+}
+.wheel-choices {
+  display: grid;
+  gap: 17px;
+  min-width: 0;
+}
+.wheel-choices h3 {
+  margin: 0 0 7px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.wheel-between {
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+#betweenTitle select {
+  min-height: 32px;
+  padding-inline: 8px;
+}
+#wheelRoutes {
+  display: grid;
+  gap: 6px;
+}
+.wheel-choices .chord-slot {
+  min-width: 0;
+}
+.wheel-choices .chord-option {
+  min-width: 0;
+  min-height: 40px;
+}
+.wheel-choices .chord-option .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--accent-deep);
+}
+.wheel-choices .add-step {
+  min-width: 35px;
+}
+#wheelRoutes .chord-option {
+  padding-inline: 11px;
+  font-size: 15px;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#wheelRoutes .chord-option:only-child {
+  border-radius: 8px;
+}
+#wheelRoutes .chord-option span {
+  margin-left: auto;
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 38%;
+  font-size: 13px;
+}
+#wheelHint,
+#wheelNotice {
+  margin-top: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#wheelNotice {
+  margin-top: 5px;
+  color: var(--accent-deep);
+}
+#wheelNotice:empty {
+  display: none;
+}
+@media (max-width: 720px) {
+  #wheelDialog {
+    width: min(460px, 96vw);
+    padding: 13px 16px 17px;
+  }
+  .wheel-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .wheel-dial {
+    max-width: 310px;
+    justify-self: center;
+  }
+  .wheel-choices {
+    gap: 12px;
+  }
+  .wheel-song {
+    flex-wrap: wrap;
+    margin: 6px 0 13px;
+    padding-block: 7px;
+    gap: 5px 10px;
+  }
+  .wheel-song strong {
+    max-width: 50%;
+  }
+  #wheelAppend {
+    margin-left: auto;
+    max-width: 46%;
+  }
+  #wheelSteps {
+    order: 1;
+    flex-basis: 100%;
+  }
+  #wheelSteps:empty {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  #wheelSteps button,
+  #wheelAppend,
+  #betweenTitle select,
+  .wheel-choices .chord-option {
+    min-height: 44px;
+  }
+  .wheel-choices .add-step {
+    min-width: 41px;
+  }
+}
+@media (max-width: 400px) {
+  #wheelDialog {
+    padding-inline: 11px;
+  }
+  .wheel-trio {
+    gap: 4px;
+  }
+  .wheel-trio .chord-option .i-Play {
+    display: none;
+  }
+  .wheel-trio .chord-option {
+    padding-inline: 2px;
+    font-size: 14px;
+    gap: 2px;
+  }
+  #wheelRoutes .chord-option {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  #wheelRoutes .chord-option span {
+    font-size: 12px;
+  }
+}

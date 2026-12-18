@@ -92,6 +92,7 @@
         <div class="board-label">
           <h2 id="fretTitle">Fretboard</h2>
           <button id="scales" aria-expanded="false" aria-controls="scaleBar" class="text-button">{{Layers}}Scales</button>
+          <button id="openWheel" class="text-button" aria-haspopup="dialog">{{Wheel}}Chord wheel</button>
         </div>
         <div role="status" id="fit" hidden></div>
         <div class="actions">
@@ -359,6 +360,43 @@
     </div>
     <p id="inputStatus" role="status"></p>
   </dialog>
+  <dialog id="wheelDialog" aria-labelledby="wheelTitle">
+    <div class="board-bar">
+      <h2 id="wheelTitle">Chord wheel</h2>
+      <button class="icon-btn" aria-label="Close chord wheel" data-dismiss autofocus>{{X}}</button>
+    </div>
+    <div class="wheel-song">
+      <strong id="wheelSection"></strong>
+      <div id="wheelSteps" role="group" aria-labelledby="wheelSection"></div>
+      <button class="text-button" id="wheelAppend">{{Plus}}<span></span></button>
+    </div>
+    <div class="wheel-body">
+      <div class="wheel-dial" role="group" aria-label="Circle of fifths">
+        <div id="wheelRings"></div>
+        <button id="wheelCentre">
+          <strong></strong>
+          <span></span>
+          {{Play}}
+        </button>
+      </div>
+      <div class="wheel-choices">
+        <div>
+          <h3 id="beforeTitle"></h3>
+          <div class="wheel-trio" id="wheelBefore" role="group" aria-labelledby="beforeTitle"></div>
+        </div>
+        <div>
+          <h3 id="afterTitle"></h3>
+          <div class="wheel-trio" id="wheelAfter" role="group" aria-labelledby="afterTitle"></div>
+        </div>
+        <div class="wheel-between">
+          <h3 id="betweenTitle"></h3>
+          <div id="wheelRoutes" role="group" aria-labelledby="betweenTitle"></div>
+        </div>
+      </div>
+    </div>
+    <p id="wheelHint"></p>
+    <p id="wheelNotice" role="status"></p>
+  </dialog>
   <dialog id="orderDialog" aria-labelledby="orderTitle">
     <div class="board-bar">
       <h2 id="orderTitle">Edit arpeggio order</h2>
@@ -508,6 +546,8 @@
     <h3>Loop a progression</h3>
     <p>Search or build a chord on the fretboard, then use Add to keep that fingering. In Scales you can also use + beside any scale chord. Drag it or use its arrows to move it. Choose a length on each chord or use Set all. A one-bar chord follows the time signature. A fixed beat count stays the same when the time signature changes.</p>
     <p>BPM counts quarter notes. In 6/8 each beat on a chord is an eighth note, and six fill a bar. Strum plays each beat. Arpeggio picks individual eighth notes. Tap frets or practise a scale over the loop. Press Esc to stop.</p>
+    <h3>Chord wheel</h3>
+    <p>On the chord wheel, choose a major chord on the outer ring or a minor chord on the inner ring. Tap a suggestion to hear the change. Choose a chord in the progression to insert around it with +. In Songwriter, tick a chord before opening the wheel to start there.</p>
     <h3>Write a song</h3>
     <p>Open Songwriter to turn the progression into the first section. Type any section name, then choose Add section. Tap a section to edit its chords. All in section sets the length of each chord there. Use the arrows beside the name to move the whole section. Play loop and Practice follow the song in order.</p>
     <p>Tick one or more chords to copy them. Paste adds them at the end of the open section or after the last ticked chord. Split after starts a new section with the remaining chords. With no chords ticked, Copy section and Paste section repeat a whole section. Each copy can change independently.</p>

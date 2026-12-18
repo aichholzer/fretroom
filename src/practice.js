@@ -178,6 +178,28 @@ function markBeat(index, beat, barBeat) {
   }
 }
 
+function playSteps(entries, onBeat, onCount = null, onEnd = null) {
+  const sequence = entries.map((entry) => ({
+    shape: entry.shapes[entry.voice],
+    beats: stepLength(entry),
+    picking: entry.picking
+  }));
+  return startBacking(
+    context,
+    sequence,
+    tuning,
+    tempo,
+    $('meter').value,
+    arpeggioMode,
+    onBeat,
+    picking.style,
+    picking.order,
+    onCount,
+    guitarOutput(),
+    onEnd
+  );
+}
+
 async function playLoop(countIn = false) {
   stopLoop();
   if (!progression.length) {
@@ -198,49 +220,39 @@ async function playLoop(countIn = false) {
     if (run !== backing) {
       return;
     }
-    const sequence = progression.map((entry) => ({
-      shape: entry.shapes[entry.voice],
-      beats: stepLength(entry),
-      picking: entry.picking
-    }));
-    run.engine = startBacking(
-      context,
-      sequence,
-      tuning,
-      tempo,
-      $('meter').value,
-      arpeggioMode,
-      markBeat,
-      picking.style,
-      picking.order,
-      countIn
-        ? (count) => {
-            $('sectionCue').textContent = tr('Count in · {0} of {1}', count, barLength());
-          }
-        : null,
-      guitarOutput()
-    );
+    const count = (beat) => {
+      $('sectionCue').textContent = tr('Count in · {0} of {1}', beat, barLength());
+    };
+    run.engine = playSteps(progression, markBeat, countIn ? count : null);
   } catch {
     stopLoop();
     error('Could not play the progression. Check that your browser allows audio.');
   }
 }
 
-function addStep(c) {
-  error('');
+function makeStep(c, beats = defaultBeats) {
   const useCurrent = current?.symbol === c.symbol && (!manual || current === c);
   const shapes = useCurrent ? [...voicings] : shapesFor(c, true);
   const voice = useCurrent ? Math.max(0, shapes.indexOf(shape)) : 0;
-  const item = { chord: c, shapes, voice, tuning, beats: defaultBeats, picking: null };
+  return { chord: c, shapes, voice, tuning, beats, picking: null };
+}
+
+function insertStep(item, anchor, before = false) {
+  error('');
   if (!updateStepVoicings(item)) {
     return;
   }
   const section = writing ? arrangement.current : arrangement.sections.at(-1);
-  section.steps.push(item);
+  const index = arrangement.place(item, section, anchor, before);
   byStep = true;
-  const position = writing ? arrangement.start + section.steps.length : progression.length + 1;
-  renderSteps(tr('{0} added at position {1}.', pretty(c.symbol), position));
-  $('steps').scrollTop = $('steps').scrollHeight;
+  renderSteps(tr('{0} added at position {1}.', pretty(item.chord.symbol), index + 1));
+  return index;
+}
+
+function addStep(c) {
+  if (insertStep(makeStep(c)) !== undefined) {
+    $('steps').scrollTop = $('steps').scrollHeight;
+  }
 }
 
 function moveStep(from, to) {

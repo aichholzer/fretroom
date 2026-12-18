@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 (2026-12-18)
+
+### Added
+
+- Explore major and minor chords on the chord wheel. Hear suggestions before or after a chord, and compare a direct change with a passing chord.
+- Select a step in the progression or the open Songwriter section to audition a change with the existing guitar voicings and picking patterns. Use + to insert one chord. Passing chords add one beat.
+
 ## 1.7.0 (2026-12-18)
 
 ### Added

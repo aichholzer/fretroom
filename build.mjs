@@ -42,6 +42,7 @@ const styles = [
   'style',
   'map',
   'scale-chords',
+  'wheel',
   'practice',
   'library',
   'rows',
@@ -53,6 +54,7 @@ const styles = [
 ];
 const scripts = [
   'harmony',
+  'wheel-chords',
   'shapes',
   'scales',
   'pluck',
@@ -65,6 +67,7 @@ const scripts = [
   'arrangement',
   'practice',
   'songwriter',
+  'wheel',
   'rows',
   'library',
   'performance',

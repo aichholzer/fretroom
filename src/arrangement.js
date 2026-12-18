@@ -26,6 +26,20 @@ class Arrangement {
     }
   }
 
+  // An insertion beside a step belongs to that step's section, even at a boundary.
+  place(step, appendTo, anchor, before = false) {
+    let start = 0;
+    for (const section of this.sections) {
+      const index = anchor ? section.steps.indexOf(anchor) : section.steps.length;
+      if (anchor ? index >= 0 : section === appendTo) {
+        const offset = index + Number(!!anchor && !before);
+        section.steps.splice(offset, 0, step);
+        return start + offset;
+      }
+      start += section.steps.length;
+    }
+  }
+
   moveStep(from, to) {
     const source = this.locate(from);
     const target = this.locate(to);

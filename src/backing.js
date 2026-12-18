@@ -9,13 +9,15 @@ function startBacking(
   style = 'bounce',
   order = [],
   onCount = null,
-  output = context.destination
+  output = context.destination,
+  onEnd = null
 ) {
   const [meter, unit] = signature.split('/').map(Number);
   const compound = unit === 8 && meter > 3 && meter % 3 === 0;
   const parts = 8 / unit;
   const fallback = arpeggio ? { style, order } : { style: 'strum' };
   const loopBeats = steps.reduce((total, step) => total + step.beats, 0);
+  const limit = onEnd ? loopBeats * parts : Infinity;
 
   function arrange({ shape, picking }, previous) {
     const { style, order = [] } = picking ?? fallback;
@@ -57,7 +59,7 @@ function startBacking(
   const voices = new Set();
   const cues = [];
   let period = 30 / bpm;
-  // Negative subdivisions are the optional lead-in. The repeating sequence begins at zero.
+  // Negative subdivisions are the optional lead-in. The sequence begins at zero.
   let index = onCount ? -meter * parts : 0;
   let origin = context.currentTime + 0.08 - index * period;
 
@@ -144,10 +146,11 @@ function startBacking(
     const now = context.currentTime;
     index = Math.max(index, Math.ceil((now - origin) / period));
     const time = origin + index * period;
-    if (time < now + 0.12) {
+    if (index < limit && time < now + 0.12) {
       play(time, index++);
     }
-    while (cues.length && cues[0].time <= now - (context.outputLatency || 0)) {
+    const audible = now - (context.outputLatency || 0);
+    while (cues.length && cues[0].time <= audible) {
       const { step, beat, barBeat, count } = cues.shift();
       if (count) {
         onCount(count);
@@ -155,11 +158,13 @@ function startBacking(
         onBeat(step, beat, barBeat);
       }
     }
+    if (timer !== null && origin + limit * period <= audible) {
+      player.stop();
+      onEnd();
+    }
   }
 
-  let timer = setInterval(tick, 20);
-  tick();
-  return {
+  const player = {
     setShape(stepIndex, shape) {
       edit(stepIndex, { shape });
     },
@@ -195,4 +200,7 @@ function startBacking(
       cache.clear();
     }
   };
+  let timer = setInterval(tick, 20);
+  tick();
+  return player;
 }

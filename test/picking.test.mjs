@@ -15,7 +15,7 @@ const step = (shape, beats, picking) => ({ shape, beats, picking });
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, actual + ' ≠ ' + expected);
 
 // Run the page's scheduler and synthesiser with a controllable audio clock.
-function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = true, onCount, output } = {}) {
+function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = true, onCount, output, onEnd } = {}) {
   const notes = [];
   const clicks = [];
   const cues = [];
@@ -97,11 +97,12 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
     style,
     order,
     onCount,
-    output
+    output,
+    onEnd
   );
-  function advance(until) {
+  function advance(until, interval = 0.02) {
     while (context.currentTime < until) {
-      context.currentTime = Math.min(until, context.currentTime + 0.02);
+      context.currentTime = Math.min(until, context.currentTime + interval);
       for (const source of ringing) {
         if (source.endAt <= context.currentTime) {
           ringing.delete(source);
@@ -113,6 +114,38 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
   }
   return { player, cues, notes, clicks, advance, strings: () => notes.map((source) => source.buffer.string) };
 }
+
+test('A preview plays once and waits for the final rest before releasing its strings', () => {
+  let ends = 0;
+  const song = play([step(C, 1), step(D, 1, { style: 'custom', order: [4, 6] })], { onEnd: () => ends++ });
+  song.advance(1.08);
+  assert.equal(ends, 0);
+  assert.deepEqual(song.strings(), [5, 4, 4]);
+  assert.deepEqual(song.cues, [[0, 0, 0], [1, 0, 1]]);
+  song.advance(1.1);
+  assert.equal(ends, 1);
+  near(song.notes.at(-1).endAt, 1.115);
+  song.advance(3);
+  assert.equal(ends, 1);
+  assert.equal(song.notes.length, 3);
+});
+
+test('A delayed timer cannot skip past the end of a preview and queue a repeat', () => {
+  let ends = 0;
+  const song = play([step(E, 1)], { signature: '6/8', onEnd: () => ends++ });
+  song.advance(0.8, 0.8);
+  assert.equal(ends, 1);
+  assert.deepEqual(song.strings(), [6]);
+  assert.deepEqual(song.cues, [[0, 0, 0]]);
+});
+
+test('Stopping a preview during its last beat cancels the completion callback', () => {
+  const song = play([step(C, 1)], { onEnd: () => assert.fail('Cancelled preview ended naturally') });
+  song.advance(0.5);
+  song.player.stop();
+  song.advance(1);
+  assert.deepEqual(song.strings(), [5, 4]);
+});
 
 test('Only guitar voices reach the amp during a counted loop, including cached plucks', () => {
   const output = {};

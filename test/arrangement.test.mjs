@@ -23,6 +23,31 @@ const step = (symbol, beats = 0) => ({
 
 const symbols = (song) => song.sections.map(({ steps }) => steps.map((s) => s.chord.symbol));
 
+test('the wheel inserts around the selected occurrence without changing its neighbours or their sections', () => {
+  const anchor = step('C', 2);
+  anchor.picking = { style: 'custom', order: [5, 3, 2, 3] };
+  const verse = { name: 'Verse', steps: [anchor, step('Dm')] };
+  const end = { name: 'Outro', steps: [step('C')] };
+  const song = new Arrangement([{ name: 'Intro', steps: [step('C')] }, verse, end]);
+  const original = structuredClone(verse.steps);
+  const passing = step('C#dim7', 1);
+  assert.equal(song.place(passing, end, anchor), 2);
+  assert.equal(song.place(step('G7'), end, anchor, true), 1);
+  assert.equal(song.place(step('G'), end, verse.steps.at(-1)), 5);
+  assert.deepEqual(symbols(song), [['C'], ['G7', 'C', 'C#dim7', 'Dm', 'G'], ['C']]);
+  assert.equal(verse.steps[2].beats, 1);
+  assert.deepEqual([verse.steps[1], verse.steps[3]], original);
+  assert.deepEqual(song.layout().map(({ length }) => length), [1, 5, 1]);
+});
+
+test('adding an unanchored chord uses the open empty section or the end of the full progression', () => {
+  const song = new Arrangement([{ name: 'Intro', steps: [step('C')] }, { name: 'Verse', steps: [step('Dm')] }]);
+  song.insert('Break');
+  assert.equal(song.place(step('G7'), song.current), 1);
+  assert.equal(song.place(step('F'), song.sections.at(-1)), 3);
+  assert.deepEqual(symbols(song), [['C'], ['G7'], ['Dm', 'F']]);
+});
+
 test('a single chord can be pasted repeatedly with its voicing, duration, and picking intact', () => {
   const chord = step('C', 3);
   chord.picking = { name: 'Reverse', style: 'custom', order: [1, 2, 3, 2] };
