@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 (2026-12-18)
+
+### Added
+
+- Play through Clean, Crunch, or High gain amp models. Combine auto-wah, grunge, flanger, and tremolo, or bypass the chain during playback.
+- Connect a guitar interface or microphone, select an input channel, and monitor through the amp with independent volume. Keep the backing dry while playing along.
+
 ## 1.3.1 (2026-12-18)
 
 ### Added

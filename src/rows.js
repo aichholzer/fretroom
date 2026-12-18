@@ -17,7 +17,7 @@ function setLoopButtons(playing) {
   const label = playing ? 'Stop loop' : 'Play loop';
   const symbol = icon(playing ? 'Square' : 'Repeat2');
   $('rowLoop').setAttribute('aria-label', label + ' in voicings');
-  for (const id of ['loop', 'rowLoop', 'stageLoop']) {
+  for (const id of ['loop', 'rowLoop', 'stageLoop', 'ampLoop']) {
     $(id).innerHTML = symbol + `<span>${label}</span>`;
   }
 }

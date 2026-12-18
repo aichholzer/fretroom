@@ -1,0 +1,402 @@
+#openAmp,
+#stageAmp {
+  min-width: 0;
+  flex: none;
+  gap: 7px;
+  padding-inline: 15px;
+}
+#stageAmp {
+  min-height: 42px;
+}
+.amp-button.active,
+#ampBypass[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-deep);
+  border-color: var(--accent);
+}
+.input-strip,
+.input-strip span,
+.amp-row,
+.input-selects,
+.input-route {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.input-strip {
+  justify-content: flex-end;
+  margin: -14px 0 12px;
+  color: var(--accent-deep);
+  font-size: 14px;
+}
+.input-strip span::before,
+#pedals button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+[data-unplug] .icon {
+  width: 12px;
+}
+#ampDialog {
+  width: min(574px, calc(100vw - 20px));
+  max-width: none;
+  max-height: 96dvh;
+  padding: 20px 24px 22px;
+  overscroll-behavior: contain;
+}
+#ampBypass {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+  padding: 0 12px;
+  font-size: 14px;
+}
+#ampSettings {
+  min-width: 0;
+  margin: 15px 0 0;
+  padding: 0;
+  border: 0;
+}
+.amp-face {
+  border-radius: 13px;
+  background: linear-gradient(#363634, #222220);
+  color: #fffdf4;
+  box-shadow:
+    inset 0 1px 2px #ffffff30,
+    0 2px 3px #17161414;
+  padding: 15px 18px 0;
+  --rail: #66645e;
+  --slider: #ff8550;
+}
+.amp-face::after {
+  content: '';
+  display: block;
+  margin: 3px -18px 0;
+  height: 16px;
+  border-radius: 0 0 13px 13px;
+  border-top: 2px solid #121210;
+  background:
+    radial-gradient(#151512 1.4px, transparent 1.6px) 0 0 / 5px 5px,
+    #49463f;
+  box-shadow: inset 0 3px 6px #0008;
+}
+#ampModels,
+#pedals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#ampModels {
+  gap: 3px;
+  background: #161615;
+  border: 1px solid #44443f;
+  border-radius: 10px;
+  padding: 3px;
+}
+#ampModels button {
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: 15px;
+  color: #e4e4de;
+}
+#ampModels button[aria-pressed='true'] {
+  background: var(--key);
+  color: var(--key-ink);
+  box-shadow: inset 0 1px 0 #ffffff57;
+}
+.amp-dials {
+  display: flex;
+  gap: 28px;
+  margin-top: 14px;
+}
+.amp-dials label,
+#ampDialog .level {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-weight: 650;
+  font-size: 14px;
+}
+.amp-dials label:has(:disabled) {
+  color: #b8b8b2;
+  --slider: #aaa9a2;
+}
+#ampDialog label span,
+#pedals span {
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+#ampDialog input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 32px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--slider, var(--accent)) var(--amount), var(--rail, var(--border)) 0)
+    center / 100% 4px no-repeat;
+  appearance: none;
+  touch-action: pan-y;
+}
+#ampDialog input[type='range']:disabled {
+  cursor: default;
+}
+#ampDialog:has(#ampBypass[aria-pressed='true']) #ampSettings {
+  filter: grayscale(1);
+}
+#ampDialog input[type='range']:focus-visible {
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+#ampDialog input[type='range']::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  appearance: none;
+  background: var(--slider, var(--accent));
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0004;
+}
+#ampDialog input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--slider, var(--accent));
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0004;
+}
+#pedals {
+  margin-top: 14px;
+}
+#pedals > div {
+  --pedal: #087862;
+  --slider: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--paper);
+  text-align: center;
+  padding: 0 12px 3px;
+}
+#pedals > div:nth-child(2) {
+  --pedal: #b44014;
+}
+#pedals > div:nth-child(3) {
+  --pedal: #5656bd;
+}
+#pedals > div:nth-child(4) {
+  --pedal: #9b426c;
+}
+#pedals button {
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+  min-height: 42px;
+  gap: 7px;
+  color: var(--ink);
+  border-radius: 10px;
+  font-size: 15px;
+}
+#pedals span {
+  display: block;
+  color: var(--muted);
+}
+#pedals button::before {
+  background: var(--border);
+  box-shadow: inset 0 1px 2px #0003;
+}
+#pedals > div:has([aria-pressed='true']) {
+  --slider: var(--pedal);
+  background: color-mix(in srgb, var(--pedal) 10%, var(--surface));
+  border-color: var(--pedal);
+}
+#pedals button[aria-pressed='true'] {
+  color: var(--pedal);
+}
+#pedals button[aria-pressed='true']::before {
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  #pedals > div {
+    --pedal: #6ce0c0;
+  }
+  #pedals > div:nth-child(2) {
+    --pedal: #ff996f;
+  }
+  #pedals > div:nth-child(3) {
+    --pedal: #b9b5ff;
+  }
+  #pedals > div:nth-child(4) {
+    --pedal: #f7a5cd;
+  }
+}
+#ampDialog .action {
+  font-size: 15px;
+  padding-inline: 15px;
+  min-height: 42px;
+  border-radius: 10px;
+}
+.amp-row {
+  margin-top: 16px;
+}
+#ampDialog .level {
+  margin-right: 10px;
+}
+#ampDialog .level span {
+  color: var(--muted);
+}
+.live-row {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  justify-content: space-between;
+}
+.live-row h3 {
+  font-size: 18px;
+  margin: 0;
+}
+#inputHint,
+#inputStatus,
+#ampError {
+  font-size: 14px;
+  margin-top: 8px;
+}
+#inputStatus:empty {
+  display: none;
+}
+#inputStatus,
+#ampError {
+  color: var(--accent-deep);
+}
+.input-selects {
+  margin-top: 14px;
+}
+.input-selects select {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+  background-color: var(--surface);
+  text-overflow: ellipsis;
+}
+#inputDevice {
+  flex: 1;
+}
+#inputMeter {
+  display: block;
+  width: 100%;
+  height: 13px;
+  margin-top: 4px;
+}
+.input-route {
+  min-height: 32px;
+  gap: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 5px;
+}
+.input-route input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--press);
+}
+@media (hover: hover) and (pointer: fine) {
+  #ampModels button:hover:not([aria-pressed='true']) {
+    background: #393936;
+  }
+  #pedals button:hover,
+  #ampBypass:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+}
+@media (max-width: 900px) {
+  #openAmp {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 500px) {
+  .listen button {
+    min-width: 0;
+    padding-inline: 7px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  #ampDialog {
+    padding: 14px;
+  }
+  .amp-face {
+    padding: 9px 10px 0;
+  }
+  .amp-face::after {
+    margin-inline: -10px;
+  }
+  #ampModels button {
+    font-size: 13px;
+  }
+  #pedals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  #pedals > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-bottom: 0;
+  }
+  #pedals button {
+    justify-content: flex-start;
+    margin: 0 0 0 -12px;
+    width: auto;
+    padding-left: 12px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  #pedals input[type='range'] {
+    margin-top: -5px;
+  }
+  .amp-row:not(.live-row) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+    margin-top: 10px;
+  }
+  #ampDialog .level,
+  #monitorInput {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+  #ampDialog .action {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .input-selects {
+    gap: 6px;
+  }
+  .input-selects select {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 355px) {
+  .listen .icon {
+    display: none;
+  }
+  #pedals > div {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 570px) {
+  #stageAmp {
+    min-height: 34px;
+  }
+}
+@media (forced-colors: active) {
+  #ampDialog input[type='range'] {
+    appearance: auto;
+  }
+  #ampDialog button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}

@@ -105,7 +105,7 @@ $('stageLoop').onclick = () => {
   }
 };
 stage.onkeydown = (e) => {
-  if (e.code === 'Space') {
+  if (e.code === 'Space' && !e.target.closest('#stageAmp, [data-unplug]')) {
     e.preventDefault();
     if (!e.repeat) {
       $('stageLoop').click();

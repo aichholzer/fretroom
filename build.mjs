@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { songbook, songIndex } from './src/catalogue.mjs';
 
@@ -8,7 +9,47 @@ if (!version) {
   throw new Error('Missing release version in CHANGELOG.md');
 }
 
-const styles = ['style', 'map', 'scale-chords', 'practice', 'library', 'rows', 'performance', 'order', 'songbook'];
+// Only changes to the signal processor need a Rust toolchain.
+if (process.argv.includes('--wasm')) {
+  const compiled = execFileSync(
+    'rustc',
+    [
+      '--edition=2021',
+      '--crate-type=cdylib',
+      '--target=wasm32-unknown-unknown',
+      '-C',
+      'opt-level=3',
+      '-C',
+      'panic=abort',
+      '-C',
+      'strip=symbols',
+      'amp.rs',
+      '-o',
+      '-'
+    ],
+    { cwd: new URL('./src/', import.meta.url) }
+  );
+  if (process.argv.includes('--check')) {
+    if (!compiled.equals(read('assets/amp.wasm', null))) {
+      throw new Error('Run node build.mjs --wasm to update the amp');
+    }
+  } else {
+    writeFileSync(new URL('./src/assets/amp.wasm', import.meta.url), compiled);
+  }
+}
+
+const styles = [
+  'style',
+  'map',
+  'scale-chords',
+  'practice',
+  'library',
+  'rows',
+  'performance',
+  'order',
+  'songbook',
+  'amp'
+];
 const scripts = [
   'harmony',
   'shapes',
@@ -27,6 +68,8 @@ const scripts = [
   'patterns',
   'songs',
   'songbook',
+  'amp',
+  'input',
   'controls'
 ];
 
@@ -37,7 +80,12 @@ const css = styles
   .replace('@GRAIN@', read('assets/grain.webp', 'base64'));
 // Embed the same catalogue for the hosted page and the standalone download.
 const data = JSON.stringify(songbook).replaceAll('<', '\\u003c');
-const js = 'const songbook = ' + data + ';\n' + scripts.map((name) => read(name + '.js')).join('\n');
+const js = [
+  'const songbook = ' + data + ';',
+  "const ampBytes = '" + read('assets/amp.wasm', 'base64') + "';",
+  "const ampWorklet = 'data:text/javascript;base64," + read('amp-worklet.js', 'base64') + "';",
+  ...scripts.map((name) => read(name + '.js'))
+].join('\n');
 const icons = read('assets/icons.svg').trim();
 const notices = ['Lucide', 'Hanken-Grotesk'].map((name) => read('assets/' + name + '-LICENSE.txt')).join('\n');
 const page = read('page.html')

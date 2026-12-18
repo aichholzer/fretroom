@@ -8,7 +8,8 @@ function startBacking(
   onBeat,
   style = 'bounce',
   order = [],
-  onCount = null
+  onCount = null,
+  output = context.destination
 ) {
   const [meter, unit] = signature.split('/').map(Number);
   const compound = unit === 8 && meter > 3 && meter % 3 === 0;
@@ -49,7 +50,9 @@ function startBacking(
   }
 
   const bus = context.createGain();
-  bus.connect(context.destination);
+  bus.connect(output);
+  const clicks = context.createGain();
+  clicks.connect(context.destination);
   const cache = new Map();
   const voices = new Set();
   const cues = [];
@@ -68,7 +71,7 @@ function startBacking(
         channel.gain.setValueAtTime(0.13, time);
         channel.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
         click.connect(channel);
-        channel.connect(bus);
+        channel.connect(clicks);
         click.start(time);
         click.stop(time + 0.06);
         cues.push({ time, count });
@@ -181,8 +184,10 @@ function startBacking(
       clearInterval(timer);
       timer = null;
       const now = context.currentTime;
-      bus.gain.setValueAtTime(1, now);
-      bus.gain.linearRampToValueAtTime(0, now + 0.015);
+      for (const node of [bus, clicks]) {
+        node.gain.setValueAtTime(1, now);
+        node.gain.linearRampToValueAtTime(0, now + 0.015);
+      }
       for (const { source } of voices) {
         source.stop(now + 0.015);
       }
