@@ -1,16 +1,16 @@
-function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat) {
+function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, style = 'bounce', order = []) {
   const [meter, unit] = signature.split('/').map(Number);
   const compound = unit === 8 && meter > 3 && meter % 3 === 0;
   const parts = arpeggio ? 8 / unit : 1;
   const loopBeats = steps.reduce((total, step) => total + step.beats, 0);
 
   function makePattern(shape) {
-    const notes = shape.flatMap((fret, string) => (fret < 0 ? [] : [{ string, pitch: tuning[string] + fret }]));
-    if (arpeggio) {
-      notes.sort((a, b) => a.pitch - b.pitch);
-      return notes.concat(notes.slice(1, -1).reverse());
-    }
-    return notes;
+    const strings = arpeggio ? pickingOrder(shape, tuning, style, order) : [6, 5, 4, 3, 2, 1];
+    return strings.map((number) => {
+      const string = 6 - number;
+      const fret = shape[string];
+      return { string, pitch: fret >= 0 ? tuning[string] + fret : null };
+    });
   }
   const patterns = steps.map(({ shape }) => makePattern(shape));
 
@@ -56,6 +56,10 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat) 
       voice.released = true;
     }
     for (const { string, pitch } of notes) {
+      // Muted picks occupy their slot in a custom sequence.
+      if (pitch === null) {
+        continue;
+      }
       const channel = context.createGain();
       channel.gain.value = arpeggio ? level * 1.25 : level;
       channel.connect(bus);

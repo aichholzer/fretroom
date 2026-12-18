@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 const icon = (name) => `<svg class="icon i-${name}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const setPressed = (button, value) => button.setAttribute('aria-pressed', String(value));
 const strings = [5, 4, 3, 2, 1, 0];
+const stringWeights = [4.5, 3.8, 3.2, 2.35, 1.8, 1.3];
 let tuning = tunings.Standard;
 let current = null;
 let shape = Array(6).fill(-1);
@@ -34,7 +35,7 @@ function buildNeck() {
     const row = document.createElement('div');
     row.id = `string${i}`;
     row.className = i < 3 ? 'course wound' : 'course';
-    row.style.setProperty('--weight', [4.5, 3.8, 3.2, 2.35, 1.8, 1.3][i] + 'px');
+    row.style.setProperty('--weight', stringWeights[i] + 'px');
     $('frets').append(row);
     for (let fret = 0; fret <= scaleLimit; fret++) {
       const button = fret === 0 ? head : document.createElement('button');
@@ -211,6 +212,9 @@ function render() {
     })
   );
   renderNeck();
+  if (arpeggioMode) {
+    showPickingOrder();
+  }
   $('arpeggio').disabled = $('together').disabled = !sounding.length;
   $('clear').disabled = !sounding.length;
   [...$('choices').children].forEach((b, i) => setPressed(b, voicings[i] === shape));

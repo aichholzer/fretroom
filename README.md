@@ -1,6 +1,6 @@
 # Fretroom
 
-A six-string guitar chord finder, scale explorer, and practice looper. Open [index.html](index.html) in a browser. The page includes the sound engine, typeface, icons, and fretboard texture. It works offline.
+A six-string guitar chord finder, scale explorer, and practice looper. Download [Fretroom.html](https://github.com/aichholzer/fretroom/releases/latest/download/Fretroom.html) and open it in a browser. In a checkout, open [index.html](index.html). The page includes the sound engine, typeface, icons, and fretboard texture. It works offline.
 
 ## Play
 
@@ -8,6 +8,14 @@ A six-string guitar chord finder, scale explorer, and practice looper. Open [ind
 - **Explore a scale.** Select Scales, choose a key and scale, then try the triads, sevenths, or full chord list. Aqua notes belong to both the chord and scale. Choose a fret range to play a complete octave there.
 - **Build a progression.** Add the current chord or use the plus beside a scale chord. Drag a step or use its arrows to reorder it. Set a length per chord, or set all steps together. One bar follows the selected time signature. Fixed counts use its denominator, with tempo measured in quarter notes per minute.
 - **Practise.** Pick one voicing per step, including repeated chords. Choose Strum or Arpeggio, set the tempo, and play the loop. Practice shows just the selected diagrams, with the current chord highlighted.
+
+## Fingerpicking
+
+1. Select **Arpeggio** in the progression controls. Choose **Up and down**, **Ascending**, **Descending**, or **Travis picking**. The presets follow each voicing and skip muted strings.
+2. Select **Custom** for a new order, or **Edit arpeggio order** to adapt the current one. Tap the strings in order. String 6 is the thickest. Tap a string as many times as you want it picked.
+3. Try **5 3 4 2 5 1 4 2** on an open C chord. Tap a numbered pick to remove it. Use **Preview on** to check each chord, then **Apply order** to use those string numbers throughout the progression.
+
+Each pick takes an eighth note. The pattern repeats until the chord changes, then starts again. A muted string in a custom pattern takes up its time slot without sounding. Save the progression to keep the style and custom order.
 
 ## Keep your progressions
 

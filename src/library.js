@@ -17,6 +17,9 @@ function snapshot(name) {
     tempo,
     meter: $('meter').value,
     arpeggio: arpeggioMode,
+    ...(picking.style !== 'bounce' || picking.order.length
+      ? { picking: { style: picking.style, order: [...picking.order] } }
+      : {}),
     defaultBeats,
     overlay: $('overlay').checked,
     intervals,
@@ -52,6 +55,7 @@ function validSong(song) {
     !integer(song.tempo, 30, 240) ||
     !signatures.includes(song.meter) ||
     typeof song.arpeggio !== 'boolean' ||
+    (song.picking !== undefined && !validPicking(song.picking)) ||
     !integer(song.defaultBeats, 0, 64) ||
     !six(song.tuning, 28, 76) ||
     typeof song.overlay !== 'boolean' ||
@@ -153,6 +157,7 @@ function restore(song) {
   board.classList.toggle('scale-only', !!scale && !song.overlay);
   intervals = song.intervals;
   $('meter').value = song.meter;
+  setPicking(song.picking?.style ?? 'bounce', song.picking?.order ?? []);
   setPattern(song.arpeggio);
   setTempo(song.tempo);
   defaultBeats = song.defaultBeats;
@@ -182,7 +187,7 @@ function describeSong(song, element) {
     ' BPM, ' +
     song.meter +
     ', ' +
-    (song.arpeggio ? 'arpeggio' : 'strum') +
+    (song.arpeggio ? pickingLabel(song.picking?.style ?? 'bounce') : 'strum') +
     ', ' +
     tuningName(song.tuning);
   const line = document.createElement('span');

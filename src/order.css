@@ -1,0 +1,309 @@
+/* Picking pattern for the progression */
+#pickingTools,
+.style-picker,
+#pickSummary,
+.order-head,
+#pickList {
+  display: flex;
+  align-items: center;
+}
+#pickingTools {
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+  margin-top: 11px;
+  gap: 18px;
+}
+.style-picker {
+  gap: 10px;
+  font-weight: 650;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.style-picker .duration,
+.order-head .duration {
+  height: 35px;
+}
+.style-picker select {
+  min-width: 155px;
+}
+#pickSummary {
+  min-width: 0;
+  flex: 1;
+  gap: 12px;
+  font-size: 14px;
+}
+#pickSummary strong {
+  font-weight: 720;
+}
+#pickSummary span {
+  color: var(--muted);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-spacing: 7px;
+}
+#editOrder {
+  font-size: 14px;
+  gap: 7px;
+}
+#editOrder .icon {
+  width: 16px;
+  height: 16px;
+}
+#orderDialog {
+  width: min(560px, 94vw);
+  max-height: 93dvh;
+  padding: 23px 26px;
+}
+#orderDialog h2 {
+  font-size: 23px;
+}
+#orderDialog p {
+  font-size: 15px;
+  margin-top: 5px;
+}
+.order-head {
+  margin: 15px 0 9px;
+  gap: 16px;
+}
+.order-head label,
+.order-head h3 {
+  font-size: 15px;
+  margin: 0;
+  font-weight: 700;
+  margin-right: auto;
+}
+.order-head .text-button {
+  min-height: 30px;
+  font-size: 14px;
+}
+#sampleShape {
+  max-width: 195px;
+  min-width: 114px;
+}
+#pickStrings {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 12px #2315059c;
+}
+.pick-string {
+  color: #fffaf4;
+  height: 42px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px 26px 1fr 49px;
+  gap: 7px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.pick-string > span:first-child {
+  background: #23181394;
+  border-radius: 50%;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+}
+.pick-string > span:last-child {
+  font-size: 14px;
+}
+.pick-string.muted > span:last-child {
+  font-size: 12px;
+  color: #ffdecc;
+}
+.pick-string:hover,
+.pick-string:focus-visible,
+.pick-string.vibrating {
+  outline-offset: -3px;
+  background: #ffb47835;
+}
+#pickStrings .pick-string:active {
+  transform: none;
+  background: #ff83515e;
+}
+.pick-line {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.pick-line::before {
+  left: 0;
+}
+.pick-string.vibrating .pick-line::before,
+.pick-string:active .pick-line::before {
+  background: #ffc38c;
+}
+.pick-line i {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff9ed;
+  box-shadow: 0 1px 2px #24120490;
+  transform: translate(-50%, -50%);
+}
+.pick-string.muted .pick-line i {
+  background: #442c20;
+  border: 2px solid #ffbe9e;
+}
+.pick-string .pick-line i.playing {
+  background: var(--key);
+}
+#pickList {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px;
+  gap: 7px;
+  background: var(--paper);
+  overflow-x: auto;
+  min-height: 56px;
+  scrollbar-width: thin;
+  color: var(--muted);
+  font-size: 14px;
+}
+#pickList button {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-weight: 730;
+  font-size: 16px;
+  position: relative;
+  transition: none;
+}
+#pickList button.rest {
+  color: var(--muted);
+  border-style: dashed;
+  text-decoration: line-through;
+}
+#pickList button:hover {
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+#pickList button.playing {
+  background: var(--key);
+  color: var(--key-ink);
+  border-color: var(--key);
+}
+#orderDialog #pickHelp {
+  font-size: 13px;
+  margin-top: 11px;
+}
+#orderDialog .dialog-actions {
+  gap: 16px;
+  padding-top: 15px;
+  margin-top: 17px;
+}
+#previewOrder {
+  margin-right: auto;
+  min-width: 85px;
+  justify-content: flex-start;
+}
+#previewOrder .icon {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 700px) {
+  #pickingTools {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #pickSummary {
+    flex-basis: 100%;
+    order: 3;
+  }
+  #editOrder {
+    margin-left: auto;
+  }
+}
+@media (max-width: 640px) {
+  #pickingTools {
+    grid-column: 1/-1;
+    margin-top: 2px;
+    padding-top: 8px;
+  }
+  #pickingTools .style-picker {
+    display: contents;
+  }
+  #pickingTools {
+    font-size: 13px;
+    font-weight: 620;
+  }
+  #pickingTools #pickStyle {
+    font-size: 14px;
+    min-width: 0;
+  }
+  #pickSummary {
+    font-size: 13px;
+    flex-basis: 43%;
+    order: 0;
+  }
+  #editOrder {
+    font-size: 13px;
+    min-height: 32px;
+  }
+  #orderDialog {
+    padding: 17px;
+  }
+  #orderDialog .dialog-actions {
+    gap: 10px;
+  }
+  #orderDialog h2 {
+    font-size: 20px;
+  }
+  #orderDialog .dialog-actions button {
+    font-size: 14px;
+  }
+  #orderDialog .action {
+    min-width: 0;
+    padding: 0 11px;
+  }
+  #pickList {
+    gap: 5px;
+    padding: 6px;
+    min-height: 48px;
+  }
+  #pickList button {
+    min-width: 31px;
+    height: 34px;
+  }
+  .pick-string {
+    grid-template-columns: 20px 22px 1fr 42px;
+    padding: 0 7px;
+    gap: 5px;
+    height: 40px;
+  }
+  .pick-line i {
+    width: 11px;
+    height: 11px;
+  }
+}
+@media (max-height: 660px) {
+  #orderDialog {
+    padding-block: 13px;
+  }
+  #orderDialog .order-head {
+    margin: 8px 0 5px;
+  }
+  .pick-string {
+    height: 34px;
+  }
+}
+@media (max-width: 370px) {
+  #previewOrder {
+    min-width: 64px;
+  }
+  #previewOrder .icon {
+    display: none;
+  }
+  #orderDialog .dialog-actions {
+    gap: 6px;
+  }
+}

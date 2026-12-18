@@ -1,6 +1,6 @@
 let context;
 let playback = null;
-const audioLabels = { together: 'Play chord', arpeggio: 'Arpeggiate', runScale: 'Play scale' };
+const audioLabels = { together: 'Play chord', arpeggio: 'Arpeggiate', runScale: 'Play scale', previewOrder: 'Preview' };
 
 function stop() {
   if (!playback) {
@@ -66,7 +66,12 @@ async function play(mode, single) {
     return;
   }
   let sequence;
-  if (mode === 'runScale') {
+  const ordered = mode === 'previewOrder' || (mode === 'arpeggio' && arpeggioMode);
+  if (mode === 'previewOrder') {
+    sequence = single;
+  } else if (ordered) {
+    sequence = pickingOrder(shape, tuning, picking.style, picking.order).map((n) => ({ i: 6 - n, f: shape[6 - n] }));
+  } else if (mode === 'runScale') {
     const position = scale.range || scale.ranges[0];
     focusRange(position);
     document.querySelector('.instrument').scrollIntoView({ block: 'nearest' });
@@ -88,36 +93,65 @@ async function play(mode, single) {
     const output = (run.output = context.createGain());
     output.connect(context.destination);
     const start = context.currentTime + 0.045;
-    const spacing = mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
+    const spacing = ordered ? 30 / tempo : mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
     if (mode !== 'note') {
       $(mode).innerHTML = icon('Square') + '<span>Stop</span>';
       $(mode).setAttribute(
         'aria-label',
-        mode === 'runScale' ? 'Stop scale' : mode === 'arpeggio' ? 'Stop arpeggio' : 'Stop chord'
+        mode === 'runScale' ? 'Stop scale' : ordered || mode === 'arpeggio' ? 'Stop arpeggio' : 'Stop chord'
       );
     }
+    const buffers = new Map();
     sequence.forEach(({ i, f }, n) => {
       const at = start + n * spacing;
-      const source = pluck(context, output, tuning[i] + f, at, i);
-      run.sources.push(source);
-      if (mode === 'runScale') {
+      if (f >= 0) {
+        const key = i + 6 * f;
+        let source;
+        if (buffers.has(key)) {
+          source = context.createBufferSource();
+          source.buffer = buffers.get(key);
+          source.connect(output);
+          source.start(at);
+        } else {
+          source = pluck(context, output, tuning[i] + f, at, i);
+          buffers.set(key, source.buffer);
+        }
+        run.sources.push(source);
+      }
+      if (mode === 'runScale' || (f < 0 && mode !== 'previewOrder')) {
         return;
       }
-      const cell = $(`s${i}f${f}`);
-      const wire = $(`string${i}`);
+      const cell = mode === 'previewOrder' ? $('pickList').children[n] : $(`s${i}f${f}`);
+      const wire = mode === 'previewOrder' ? $('wire' + i) : $(`string${i}`);
       const delay = (at - context.currentTime) * 1000;
       const light = (on) => {
         cell.classList.toggle('playing', on);
+        if (mode === 'previewOrder') {
+          lightPick(n, on);
+        }
         wire.classList.toggle('vibrating', on);
       };
       run.timers.push(
         setTimeout(() => light(true), delay),
-        setTimeout(() => light(false), delay + 420)
+        setTimeout(() => light(false), delay + (ordered ? spacing * 900 : 420))
       );
     });
     if (mode === 'runScale') {
       board.classList.add('playing-scale');
       followScale(run, sequence, start, spacing);
+    }
+    if (ordered) {
+      run.timers.push(
+        setTimeout(
+          () => {
+            if (playback === run) {
+              stop();
+            }
+          },
+          (start - context.currentTime + sequence.length * spacing + 0.32) * 1000
+        )
+      );
+      return;
     }
     run.sources.at(-1).onended = () => {
       output.disconnect();

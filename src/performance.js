@@ -33,7 +33,8 @@ function openStage() {
   stop();
   error('');
   $('stageTitle').textContent = songName || 'Practice';
-  $('stageInfo').textContent = `${tempo} BPM · ${$('meter').value} · ${arpeggioMode ? 'Arpeggio' : 'Strum'}`;
+  $('stageInfo').textContent =
+    `${tempo} BPM · ${$('meter').value} · ${arpeggioMode ? pickingLabel(picking.style) : 'Strum'}`;
   chart.replaceChildren(
     ...progression.map((entry, index) => {
       const chordName = pretty(entry.chord.symbol);

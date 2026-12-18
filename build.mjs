@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = (name, encoding = 'utf8') => readFileSync(new URL('./src/' + name, import.meta.url), encoding);
-const styles = ['style', 'map', 'scale-chords', 'practice', 'library', 'rows', 'performance'];
+const styles = ['style', 'map', 'scale-chords', 'practice', 'library', 'rows', 'performance', 'order'];
 const scripts = [
   'harmony',
   'shapes',
@@ -10,11 +10,13 @@ const scripts = [
   'app',
   'scale-chords',
   'map',
+  'picking',
   'backing',
   'practice',
   'rows',
   'library',
   'performance',
+  'order',
   'controls'
 ];
 

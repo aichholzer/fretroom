@@ -640,8 +640,11 @@ h1.small {
   inset: 0;
   pointer-events: none;
 }
-#wood {
+#wood,
+#pickStrings {
   background: #533524 url(data:image/webp;base64,@GRAIN@) center/100% 100%;
+}
+#wood {
   box-shadow:
     inset 0 1px 0 #2b1b12cc,
     inset 0 3px 2px #ffeed945,
@@ -706,7 +709,8 @@ h1.small {
   height: var(--string);
   isolation: isolate;
 }
-.course:before {
+.course:before,
+.pick-line::before {
   content: '';
   inset: -1px 0 0 -9px;
   position: absolute;
@@ -718,7 +722,8 @@ h1.small {
     0 3px 3px #180f0bbf;
   pointer-events: none;
 }
-.course.wound:before {
+.course.wound:before,
+.pick-line.wound::before {
   background:
     repeating-linear-gradient(102deg, #38281945 0 0.6px, transparent 1px 2px),
     linear-gradient(#cead88, #fff0cf 25%, #cfac87 62%, #825d40 95%);

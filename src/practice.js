@@ -58,6 +58,10 @@ function setPattern(arpeggio) {
   arpeggioMode = arpeggio;
   setPressed($('strum'), !arpeggio);
   setPressed($('pick'), arpeggio);
+  $('pickingTools').hidden = !arpeggio;
+  if (arpeggio) {
+    showPickingOrder();
+  }
 }
 
 function showMeter() {
@@ -169,7 +173,17 @@ async function playLoop() {
       return;
     }
     const sequence = progression.map((entry) => ({ shape: entry.shapes[entry.voice], beats: stepLength(entry) }));
-    run.engine = startBacking(context, sequence, tuning, tempo, $('meter').value, arpeggioMode, markBeat);
+    run.engine = startBacking(
+      context,
+      sequence,
+      tuning,
+      tempo,
+      $('meter').value,
+      arpeggioMode,
+      markBeat,
+      picking.style,
+      picking.order
+    );
   } catch {
     stopLoop();
     error('Could not play the progression. Check that your browser allows audio.');
