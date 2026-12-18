@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Look up guitar chords, identify a fingering, and play each shape in standard or custom tuning.">
+  <title>Fretroom | Guitar chords and scales</title>
+  <link rel="icon" href="data:,">
+  <style>
+/*STYLE*/
+  </style>
+</head>
+<body>
+  <!--ICONS-->
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <svg viewBox="0 0 42 46" width="39" height="43" aria-hidden="true">
+          <path fill="currentColor" d="M21 1C12.6 1 4.2 3.2 1.9 9.1c-3.1 8.1 6 27.5 15.2 34.2 2.5 1.8 5.3 1.8 7.8 0C34.1 36.6 43.2 17.2 40.1 9.1 37.8 3.2 29.4 1 21 1Z"/>
+          <path stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M11 17v5m5-10v14m5-10v15m5-21v15m5-10v5"/>
+        </svg>Fretroom
+      </div>
+      <form id="searchForm" role="search" autocomplete="off">
+        <div class="searchbox">
+          {{Search}}
+          <input type="text" id="search" spellcheck="false" maxlength="42" autocapitalize="off" autocorrect="off"
+            aria-label="Find a guitar chord" placeholder="Find a chord, e.g. Am7 or D/F#" role="combobox"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
+          <kbd aria-hidden="true">/</kbd>
+          <button class="search-go" aria-label="Find chord" type="submit">{{ArrowRight}}</button>
+        </div>
+        <div class="popover searchmenu" id="searchMenu" hidden>
+          <div id="searchHint"></div>
+          <div role="listbox" aria-label="Chord suggestions" id="suggestions"></div>
+        </div>
+      </form>
+      <div class="tools">
+        <div id="tuningArea">
+          <button id="tuning" class="text-button" aria-expanded="false" aria-controls="tuningMenu">
+            {{SlidersHorizontal}}<span id="tuningName">Standard tuning</span>{{ChevronDown}}
+          </button>
+          <div class="popover tuning-menu" id="tuningMenu" hidden>
+            <h2>Tuning</h2>
+            <div id="presets"></div>
+            <form id="customForm">
+              <div class="custom-title"><strong>Custom tuning</strong><span>Low to high</span></div>
+              <div id="strings"></div>
+              <button type="submit" class="action primary">Apply tuning</button>
+            </form>
+          </div>
+        </div>
+        <span class="divider"></span>
+        <button class="icon-btn" id="help" aria-label="How to use Fretroom" title="How to use Fretroom">{{CircleHelp}}</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="overview" aria-label="Current chord">
+      <div id="result" aria-live="polite" aria-atomic="true">
+        <h1 id="name"></h1>
+        <div class="summary">
+          <div id="fullName"></div>
+          <div id="tones"></div>
+        </div>
+      </div>
+      <div class="listen">
+        <button type="button" id="together" class="action primary">{{Play}}<span>Play chord</span></button>
+        <button type="button" id="arpeggio" class="action secondary">{{AudioLines}}<span>Arpeggiate</span></button>
+      </div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <section class="board" aria-labelledby="fretTitle">
+      <div class="board-bar">
+        <div class="board-label">
+          <h2 id="fretTitle">Fretboard</h2>
+          <button id="scales" aria-expanded="false" aria-controls="scaleBar" class="text-button">{{Layers}}Scales</button>
+        </div>
+        <div role="status" id="fit" hidden></div>
+        <div class="actions">
+          <div class="switch" role="group" aria-label="Fret labels">
+            <button id="showNotes" aria-pressed="true">Notes</button>
+            <button id="showDegrees" aria-pressed="false">Intervals</button>
+          </div>
+          <span class="divider"></span>
+          <button id="editMap" class="text-button" aria-pressed="false" title="Edit a chord on the scale map" hidden>{{Pencil}}Edit</button>
+          <button id="clear" class="text-button" aria-label="Clear fretboard">{{Eraser}}Clear</button>
+        </div>
+      </div>
+      <div id="scaleBar" hidden>
+        <div class="scale-settings">
+          <div class="scale-selects">
+            <label><select id="tonic" aria-label="Scale root"></select>{{ChevronDown}}</label>
+            <label><select id="family" aria-label="Scale type"></select>{{ChevronDown}}</label>
+          </div>
+          <div id="scaleNotes" aria-label="Scale notes" role="group"></div>
+          <button id="runScale" class="action secondary">{{Play}}<span>Play scale</span></button>
+        </div>
+        <div id="customSteps" role="group" aria-label="Intervals in the custom scale" hidden></div>
+        <div id="chordPicker">
+          <div class="chord-tools">
+            <h3 id="chordHeading">Scale chords</h3>
+            <div id="chordTabs" class="switch" role="group" aria-label="Chord types">
+              <button data-tab="triads">Triads</button>
+              <button data-tab="sevenths">Sevenths</button>
+              <button data-tab="all">All <span id="chordCount"></span></button>
+            </div>
+            <div class="scale-selects" id="filterWrap" hidden>
+              <label><select id="chordFilter" aria-label="Filter chords by root"></select>{{ChevronDown}}</label>
+            </div>
+          </div>
+          <div id="scaleChords" role="group" aria-labelledby="chordHeading"></div>
+        </div>
+      </div>
+      <section id="practice" aria-labelledby="loopTitle">
+          <div class="loop-header">
+            <div class="loop-library">
+              <h3 id="loopTitle">Progression</h3>
+              <button class="text-button" id="saveLoop" aria-label="Save progression" disabled>{{Save}}Save</button>
+              <button class="text-button" id="loadLoop" aria-label="Load progression">{{FolderOpen}}Load</button>
+              <button class="text-button" id="rowShortcut" aria-controls="progressionRows" hidden>Voicings{{ChevronDown}}</button>
+            </div>
+            <button id="openStage" class="text-button open-stage" aria-haspopup="dialog" hidden>{{Maximize2}}Practice</button>
+          <div class="loop-controls">
+            <div class="tempo" title="Tempo in quarter notes per minute">
+              <button id="slower" aria-label="Decrease tempo">{{Minus}}</button>
+              <label><input id="tempo" type="number" inputmode="numeric" min="30" max="240" value="90" aria-label="Tempo in beats per minute"> BPM</label>
+              <button id="faster" aria-label="Increase tempo">{{Plus}}</button>
+            </div>
+            <label class="duration meter">
+              <select id="meter" aria-label="Time signature" title="Time signature"></select>{{ChevronDown}}
+            </label>
+            <div class="switch" id="pattern" role="group" aria-label="Progression playback">
+              <button id="strum" aria-pressed="true">Strum</button>
+              <button id="pick" aria-pressed="false">Arpeggio</button>
+            </div>
+            <button class="action primary" id="loop" disabled>{{Repeat2}}<span>Play loop</span></button>
+          </div>
+          </div>
+          <div class="sequence">
+            <div class="add-tools">
+              <button class="text-button" id="addCurrent">{{Plus}}<span>Add chord</span></button>
+              <span id="addHint"></span>
+            </div>
+            <ol id="steps" aria-label="Chord order"></ol>
+            <div class="sequence-tools">
+              <div id="barPulse" aria-hidden="true"></div>
+              <label class="bulk-duration">Set all
+                <span class="duration">
+                  <select id="beats" aria-label="Set beats for all chords" title="Set the length of every chord"></select>{{ChevronDown}}
+                </span>
+              </label>
+              <button id="emptyLoop" aria-label="Clear progression" title="Clear progression" hidden>{{Trash2}}</button>
+            </div>
+          </div>
+          <span class="sr-only" role="status" id="stepNotice"></span>
+      </section>
+      <div class="instrument">
+        <div id="heads"></div>
+        <div class="viewport" id="scroll">
+          <div id="neck">
+            <div id="wood" aria-hidden="true"></div>
+            <div id="wires" aria-hidden="true"></div>
+            <div id="frets"></div>
+            <div id="numbers" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <div class="below" id="chordLegend">
+        <div class="legend">
+          <span><i class="key root"></i>Root</span>
+          <span><i class="key tone"></i>Chord tone</span>
+          <span><i class="key open"></i>Open</span>
+          <span>{{X}}Muted</span>
+        </div>
+        <div class="tip">{{MousePointerClick}}<span>Click a fret to edit, or a string name to open or mute</span></div>
+      </div>
+      <div id="scaleDetails" hidden>
+        <div class="below">
+          <div class="legend">
+            <span><i class="key root"></i>Tonic</span>
+            <span><i class="key scale-key"></i>Scale note</span>
+            <span class="overlay-key"><i class="key shared-key"></i>Chord tone</span>
+            <span class="overlay-key"><i class="key selected-key"></i>Fingering</span>
+
+          </div>
+          <label class="overlay-toggle"><input type="checkbox" id="overlay" checked aria-label="Show chord" aria-describedby="overlayHelp"><span class="sr-only" id="overlayHelp">Highlight the current chord tones that belong to this scale.</span><span>Show chord</span></label>
+        </div>
+        <div class="locations">
+          <h3 id="positionTitle">Scale positions</h3>
+          <div role="group" id="positions" aria-labelledby="positionTitle"></div>
+        </div>
+      </div>
+    </section>
+    <section class="voicings" aria-labelledby="shapesTitle">
+      <div class="shapes-bar">
+        <div class="voice-heading">
+          <h2 id="shapesTitle" tabindex="-1">Voicings</h2>
+          <div class="switch" id="voiceViews" role="group" aria-label="Voicings to display" hidden>
+            <button id="byStep" aria-pressed="true">Progression</button>
+            <button id="byChord" aria-pressed="false">Current chord</button>
+          </div>
+        </div>
+        <div class="row-playback" hidden>
+          <button id="rowStage" class="text-button open-stage" aria-haspopup="dialog">{{Maximize2}}Practice</button>
+          <button class="action primary" id="rowLoop" aria-label="Play loop in voicings" hidden>{{Repeat2}}<span>Play loop</span></button>
+        </div>
+        <div class="stepper">
+          <button class="step" id="prev" aria-label="Previous voicing">{{ChevronLeft}}</button>
+          <button class="step" id="next" aria-label="Next voicing">{{ChevronRight}}</button>
+        </div>
+      </div>
+      <div id="progressionRows" role="list" aria-label="Voicings in progression order" hidden></div>
+      <div id="choices"></div>
+      <p class="hint" id="empty" hidden></p>
+    </section>
+  </main>
+  <dialog id="stage" aria-labelledby="stageTitle">
+    <div class="stage-header">
+      <h2 id="stageTitle">Practice</h2>
+      <button id="exitStage" class="action secondary" data-dismiss>{{X}}Exit practice</button>
+    </div>
+    <ol id="chart" tabindex="0" aria-label="Selected chord voicings"></ol>
+    <div class="stage-footer">
+      <span id="stageInfo"></span>
+      <button id="stageLoop" class="action primary" autofocus>{{Repeat2}}<span>Play loop</span></button>
+      <div id="stageError" role="alert" hidden></div>
+    </div>
+  </dialog>
+  <dialog id="saveDialog" class="library-dialog" aria-labelledby="saveTitle">
+    <form id="saveForm">
+      <div class="board-bar">
+        <h2 id="saveTitle">Save progression</h2>
+        <button type="button" class="icon-btn" aria-label="Close save dialog" data-dismiss>{{X}}</button>
+      </div>
+      <label class="name-label" for="songName">Name</label>
+      <input type="text" id="songName" required maxlength="80" placeholder="Give this progression a name" autocomplete="off" autofocus>
+      <div id="savePreview" class="loop-summary"></div>
+      <p class="notice" id="saveNotice" role="status"></p>
+      <div class="dialog-actions">
+        <button type="button" class="text-button" id="downloadLoop">{{Download}}Save to file</button>
+        <button class="action primary" id="confirmSave" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="loadDialog" class="library-dialog" aria-labelledby="loadTitle">
+    <div class="board-bar">
+      <h2 id="loadTitle">Saved progressions</h2>
+      <button type="button" class="icon-btn" aria-label="Close saved progressions" data-dismiss autofocus>{{X}}</button>
+    </div>
+    <div id="savedList"></div>
+    <p id="loadNotice" role="status" class="notice"></p>
+    <div class="dialog-actions">
+      <button class="text-button" id="importLoop">{{Upload}}Open a file</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="board-bar">
+      <h2 id="guideTitle">How to use Fretroom</h2>
+      <button class="icon-btn" id="closeGuide" aria-label="Close guide" autofocus>{{X}}</button>
+    </div>
+    <h3>Find a shape</h3>
+    <p>Enter a chord like <b>G</b>, <b>F#m7</b>, <b>B♭maj9</b>, or <b>D/F#</b>. Pick a voicing to see another way to play it. Each diagram reads from low E on the left to high E on the right in standard tuning.</p>
+    <h3>Name a chord</h3>
+    <p>Clear the board, then tap a fret on each string you want to play. Tap the same fret again to mute it. On the left, tap a string name to play it open or mute it. The thinnest string is at the top.</p>
+    <h3>Compare a chord with a scale</h3>
+    <p>Searching for a chord sets the scale to its root. Choose chords from the list to keep the scale fixed. Show chord colours shared notes aqua. Rings mark the current fingering. Tap any fret to play it, or choose Edit to change the shape.</p>
+    <h3>Hear the chords in a scale</h3>
+    <p>Tap a chord to see its fingering and hear it. Triads and Sevenths follow the scale degrees. All lists every matching chord in the library, including extensions. Filter by root to narrow the list. Every chord tone must belong to the scale, even if the fingering omits it.</p>
+    <h3>Loop a progression</h3>
+    <p>Search or build a chord on the fretboard, then use Add to keep that fingering. In Scales you can also use + beside any scale chord. Drag it or use its arrows to move it. Choose a length on each chord or use Set all. A one-bar chord follows the time signature. A fixed beat count stays the same when the time signature changes.</p>
+    <p>BPM counts quarter notes. In 6/8 each beat on a chord is an eighth note, and six fill a bar. Strum plays each beat. Arpeggio picks individual eighth notes. Tap frets or practise a scale over the loop. Press Esc to stop.</p>
+    <h3>Choose a voicing for each chord</h3>
+    <p>Open Voicings in the progression. Each row is a separate step, even when the same chord repeats. Tap a diagram to select and hear it. During playback the highlighted row follows the loop, and changes take effect without restarting. Save to keep your choices.</p>
+    <h3>Follow the loop</h3>
+    <p>Practice shows the selected shapes side by side. Press Space to play or stop. Esc returns to the editor. The loop keeps its place as you switch views.</p>
+    <h3>Save your practice</h3>
+    <p>Save keeps a named progression in this browser. Load restores the chords, voicings, rhythm, tuning, and any saved scale and position. Use Save to file for a portable backup and Open a file to restore it.</p>
+    <h3>Practise a position</h3>
+    <p>Choose a fret range to focus on that part of the neck. Play scale walks up one octave there. Tap a note in the scale row to hear it. Custom lets you choose the intervals.</p>
+    <h3>Change the tuning</h3>
+    <p>Choose a preset or set all six pitches. A chord you looked up gets new voicings. A shape you edited stays in place and gets a new name.</p>
+    <h3>Listen</h3>
+    <p>Play all the strings together or arpeggiate from the sixth string to the first. Press the same button again to stop.</p>
+    <p class="shortcuts"><kbd>/</kbd> Search <kbd>Space</kbd> Play <kbd>Esc</kbd> Stop</p>
+  </dialog>
+  <script>
+  'use strict';
+/*SCRIPT*/
+  </script>
+<!--LICENSES-->
+</body>
+</html>

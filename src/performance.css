@@ -1,0 +1,408 @@
+/* Shared progression editor */
+.add-tools,
+.row-playback,
+.stage-header,
+.stage-footer,
+.chart-meta {
+  display: flex;
+  align-items: center;
+}
+.add-tools {
+  gap: 12px;
+  min-width: 0;
+}
+@media (min-width: 1111px) {
+  .sequence,
+  .sequence-tools {
+    gap: 8px;
+  }
+  #steps {
+    gap: 6px;
+  }
+  .loop-item .step-length {
+    width: 81px;
+    padding-left: 5px;
+  }
+  .loop-item .step-chord {
+    min-width: 23px;
+  }
+  .loop-item .remove-step {
+    min-width: 24px;
+  }
+}
+#addCurrent {
+  max-width: 100%;
+  flex: none;
+  color: var(--accent-deep);
+  background: var(--tint);
+  padding: 0 10px;
+  font-size: 14px;
+  gap: 5px;
+  min-height: 35px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+#addCurrent span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#addCurrent .icon,
+.open-stage .icon {
+  width: 16px;
+  height: 16px;
+}
+#addCurrent:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.loop-library {
+  flex: 1;
+}
+.open-stage {
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  gap: 7px;
+  font-size: 14px;
+  min-height: 38px;
+}
+.open-stage:hover {
+  border-color: var(--accent);
+}
+.row-playback {
+  gap: 10px;
+}
+#steps {
+  min-width: 0;
+}
+#openStage {
+  flex-shrink: 0;
+}
+#practice:has(#openStage:not([hidden])) .loop-library {
+  flex-basis: auto;
+}
+@media (max-width: 1110px) {
+  .loop-header {
+    flex-wrap: wrap;
+  }
+  .loop-library {
+    flex: auto;
+  }
+  #loopTitle {
+    margin-right: auto;
+  }
+  .loop-controls {
+    width: 100%;
+  }
+  #loop {
+    margin-left: auto;
+  }
+  .sequence {
+    flex-wrap: wrap;
+  }
+  .sequence-tools {
+    margin-left: auto;
+  }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  #practice .loop-library {
+    flex: 1 1 0;
+  }
+  #steps {
+    flex: 1 1 70%;
+  }
+  #practice:has(.loop-item) .sequence-tools {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .add-tools {
+    grid-column: 1/-1;
+  }
+  #practice #openStage {
+    grid-column: 3;
+    grid-row: 4;
+    padding: 0 6px;
+    font-size: 13px;
+    gap: 5px;
+    min-height: 35px;
+  }
+  #practice:has(.loop-item) .add-tools {
+    grid-row: 4;
+    grid-column: 1/3;
+  }
+  .row-playback {
+    gap: 6px;
+  }
+  .row-playback .open-stage {
+    font-size: 13px;
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 385px) {
+  #practice #openStage .icon,
+  .row-playback .open-stage .icon {
+    display: none;
+  }
+  #addCurrent {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+  #addHint {
+    font-size: 12px;
+  }
+}
+
+/* The practice chart uses the editor's audio clock and one diagram per step. */
+body:has(#stage[open]) {
+  overflow: hidden;
+}
+#stage {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  padding: clamp(18px, 4.5dvh, 52px) clamp(16px, 4vw, 84px);
+  background: var(--paper);
+}
+#stage[open] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3dvh, 38px);
+}
+#stage::backdrop {
+  background: var(--paper);
+}
+.stage-header {
+  justify-content: space-between;
+  gap: 20px;
+}
+#stageTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(23px, 2.35vw, 36px);
+}
+#exitStage {
+  min-height: 42px;
+  padding-inline: 14px;
+  font-size: 15px;
+}
+#exitStage .icon {
+  height: 17px;
+  width: 17px;
+}
+#chart {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 4px 0 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(10px, 1.3vw, 24px);
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.chart-card {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex: 1 0 clamp(178px, 16.5vw, 275px);
+  max-width: clamp(265px, 34vw, 440px);
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(14px, 3dvh, 32px) 0;
+  gap: clamp(10px, 2.5dvh, 28px);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border: 2px solid var(--line);
+  border-radius: 22px;
+}
+.chart-card:first-child {
+  margin-left: auto;
+}
+.chart-card:last-child {
+  margin-right: auto;
+}
+.chart-meta {
+  width: 85%;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: clamp(14px, 6cqi, 21px);
+  font-weight: 610;
+}
+.chart-meta span:first-child {
+  display: grid;
+  place-items: center;
+  min-width: 1.9em;
+  padding-inline: 0.3em;
+  height: 1.9em;
+  border-radius: 50%;
+  font-weight: 730;
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.chart-card strong {
+  display: grid;
+  place-items: center;
+  height: min(28cqi, 12dvh);
+  line-height: 1.3;
+  font-weight: 790;
+  letter-spacing: -0.055em;
+  text-align: center;
+  width: 96%;
+  font-size: min(var(--symbol-size), 9dvh);
+  white-space: nowrap;
+}
+.chart-card .diagram {
+  display: block;
+  width: 80%;
+  height: auto;
+  max-height: 31dvh;
+}
+.chart-frets {
+  font-size: clamp(13px, 7.2cqi, 26px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  word-spacing: 0.19em;
+  white-space: pre;
+  padding-bottom: 8px;
+  color: var(--muted);
+}
+.chart-card[aria-current] {
+  background: var(--tint);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.chart-card[aria-current] :is(strong, .chart-meta, .chart-frets) {
+  color: var(--accent-deep);
+}
+.chart-card[aria-current] .chart-meta span:first-child {
+  color: white;
+  background: var(--press);
+}
+.chart-card[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 10px;
+  left: 6%;
+  width: calc(88% * var(--fraction));
+  height: 6px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.stage-footer {
+  align-self: center;
+  margin-bottom: auto;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+#stageInfo {
+  font-size: 17px;
+  font-weight: 610;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#stageLoop {
+  min-width: 156px;
+  min-height: 52px;
+  font-size: 17px;
+}
+#stageError {
+  color: var(--accent-deep);
+  flex-basis: 100%;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .chart-card {
+    flex-basis: calc((100% - 10px) / 2);
+    border-radius: 16px;
+  }
+  .chart-card .diagram {
+    width: 90%;
+  }
+  .chart-card strong {
+    font-size: min(var(--symbol-size), 8dvh);
+  }
+  .chart-frets {
+    word-spacing: 0.1em;
+  }
+  .chart-card[aria-current]::after {
+    height: 4px;
+  }
+  #exitStage {
+    padding-inline: 9px;
+    min-height: 38px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  #stageInfo {
+    font-size: 14px;
+  }
+  .stage-footer {
+    gap: 12px;
+  }
+  #stageLoop {
+    min-width: 119px;
+    padding-inline: 12px;
+    min-height: 45px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 570px) {
+  #stage {
+    padding: 10px 16px;
+  }
+  #stage[open] {
+    gap: 6px;
+  }
+  #chart {
+    padding: 0;
+    gap: 9px;
+  }
+  .chart-card {
+    flex-basis: 150px;
+    padding: 7px 0 12px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+  .chart-card .diagram {
+    max-height: 29dvh;
+  }
+  .chart-card strong {
+    font-size: min(var(--symbol-size), 7dvh);
+    height: 9.5dvh;
+  }
+  .chart-meta,
+  .chart-frets {
+    font-size: 13px;
+    padding: 0;
+  }
+  .chart-card[aria-current]::after {
+    bottom: 4px;
+    height: 4px;
+  }
+  #stageTitle {
+    font-size: 19px;
+  }
+  #stageLoop,
+  #exitStage {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+  #stageInfo {
+    font-size: 14px;
+  }
+}

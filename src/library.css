@@ -1,0 +1,485 @@
+/* Progression rhythm and local library */
+.loop-header,
+.loop-library,
+.sequence-tools,
+.bulk-duration,
+#barPulse,
+.dialog-actions,
+.saved-song {
+  display: flex;
+  align-items: center;
+}
+.loop-header,
+.dialog-actions {
+  justify-content: space-between;
+  gap: 16px;
+}
+.loop-library {
+  gap: 15px;
+  min-width: 0;
+}
+#loopTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+}
+.loop-library .text-button {
+  font-size: 14px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.loop-library .icon,
+.dialog-actions .icon,
+.song-remove .icon {
+  width: 16px;
+  height: 16px;
+}
+#pattern {
+  background: var(--line);
+}
+#pattern button {
+  padding: 0 12px;
+  height: 32px;
+}
+#pattern button[aria-pressed='false'] {
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+}
+.sequence-tools {
+  flex-shrink: 0;
+  gap: 14px;
+  margin-left: auto;
+}
+.bulk-duration {
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bulk-duration .duration {
+  height: 35px;
+}
+.bulk-duration select {
+  color: var(--ink);
+  font-size: 13px;
+}
+#barPulse {
+  gap: 4px;
+}
+#barPulse i {
+  height: 10px;
+  width: 5px;
+  border-radius: 2px;
+  background: var(--border);
+}
+#barPulse i:first-child,
+#barPulse .group {
+  height: 16px;
+}
+#barPulse .group {
+  margin-left: 3px;
+}
+#barPulse .now {
+  background: var(--press);
+}
+#barPulse .now:first-child {
+  background: var(--ink);
+}
+#meter {
+  width: 78px;
+  font-weight: 690;
+  text-align: center;
+}
+#steps {
+  flex: 1;
+}
+.loop-item .duration {
+  background: none;
+  border: 0;
+  height: 34px;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+}
+.loop-item .step-length {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 20px 0 7px;
+  width: 87px;
+  border-radius: 4px;
+  font-weight: 620;
+}
+.loop-item .duration .icon {
+  right: 5px;
+  width: 13px;
+  height: 13px;
+}
+.loop-item[aria-current] .step-length {
+  color: var(--accent-deep);
+}
+#steps .duration:hover {
+  background: var(--soft);
+}
+.loop-item .remove-step {
+  min-width: 27px;
+}
+#emptyLoop {
+  flex: none;
+}
+dialog.library-dialog {
+  width: min(468px, 92vw);
+  padding: 24px;
+}
+.library-dialog h2 {
+  font-size: 22px;
+}
+.name-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  margin: 16px 0 7px;
+}
+#songName {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+}
+#songName:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--tint);
+  border-color: var(--accent);
+}
+#songName::placeholder {
+  color: var(--muted);
+}
+.loop-summary,
+#savedList {
+  margin-top: 15px;
+}
+.song-info,
+.song-notes {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.song-notes {
+  color: var(--ink);
+  font-weight: 700;
+  word-spacing: 5px;
+  margin-top: 7px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#savedList {
+  overflow: auto;
+  max-height: 48dvh;
+  overscroll-behavior: contain;
+}
+.saved-song {
+  gap: 12px;
+  border-radius: 10px;
+  padding-right: 6px;
+}
+.saved-song:hover {
+  background: var(--paper);
+}
+.saved-song + .saved-song {
+  border-top: 1px solid var(--line);
+}
+.song-open {
+  flex: 1;
+  text-align: left;
+  white-space: normal;
+  display: block;
+  padding: 11px;
+  border-radius: 10px;
+  overflow: hidden;
+  outline-offset: -3px;
+}
+.song-open strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.song-remove {
+  min-width: 34px;
+  height: 34px;
+  color: var(--muted);
+  font-size: 14px;
+  border-radius: 7px;
+}
+.song-remove:hover,
+.song-remove[data-confirm] {
+  color: var(--accent-deep);
+  background: var(--tint);
+  padding-inline: 6px;
+}
+.dialog-actions {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.dialog-actions .text-button {
+  font-size: 14px;
+}
+.dialog-actions .action {
+  min-height: 40px;
+  font-size: 15px;
+  min-width: 92px;
+  border-radius: var(--tiny);
+}
+.notice {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (max-width: 1050px) {
+  .loop-header {
+    gap: 9px;
+  }
+  .loop-library {
+    gap: 10px;
+  }
+  .loop-controls {
+    gap: 6px;
+  }
+  #pattern button {
+    padding-inline: 9px;
+  }
+  .sequence {
+    align-items: flex-start;
+  }
+  .sequence-tools {
+    gap: 9px;
+  }
+}
+@media (max-width: 900px) {
+  .loop-header {
+    flex-wrap: wrap;
+  }
+  .loop-library {
+    flex: 1 1 100%;
+  }
+  #loopTitle {
+    margin-right: auto;
+  }
+  .loop-controls {
+    width: 100%;
+  }
+  #loop {
+    margin-left: auto;
+  }
+  .sequence {
+    flex-wrap: wrap;
+  }
+  #steps {
+    flex-basis: 100%;
+  }
+  .sequence-tools {
+    flex: 1;
+  }
+  #barPulse {
+    margin-right: auto;
+  }
+  #practice {
+    padding: 11px;
+  }
+  .loop-library .text-button {
+    min-height: 29px;
+  }
+}
+@media (max-width: 640px) {
+  .tempo,
+  #pattern {
+    justify-content: center;
+  }
+  #pattern button {
+    flex: 1;
+    font-size: 13px;
+    height: 27px;
+  }
+  #loop {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 6px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  #meter {
+    width: 100%;
+    padding: 0 22px 0 5px;
+  }
+  .meter .icon {
+    right: 6px;
+  }
+  .loop-controls,
+  .loop-header,
+  .sequence,
+  .sequence-tools {
+    display: contents;
+  }
+  #practice {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: auto minmax(55px, 1fr) minmax(85px, 1.3fr);
+    gap: 9px 6px;
+    align-items: center;
+  }
+  .loop-library {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .tempo {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .meter {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  #loop {
+    grid-row: 2;
+    grid-column: 3;
+  }
+  #pattern {
+    grid-row: 3;
+    grid-column: 1 / 3;
+  }
+  #barPulse {
+    grid-row: 3;
+    grid-column: 3;
+    justify-self: center;
+    justify-content: center;
+    width: 100%;
+    gap: 3px;
+  }
+  #barPulse i {
+    width: 4px;
+  }
+  #steps,
+  #addHint {
+    grid-column: 1 / -1;
+  }
+  #steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .loop-item {
+    display: grid;
+    grid-template-columns: 25px minmax(0, 1fr) 25px 26px;
+  }
+  .loop-item .step-chord {
+    overflow: hidden;
+    font-size: 15px;
+  }
+  .loop-item .duration {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 29px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .loop-item .step-length {
+    text-align: center;
+    width: 100%;
+    padding: 0 17px 0 6px;
+  }
+  .loop-item .duration .icon {
+    top: 8px;
+    right: 10px;
+  }
+  .bulk-duration {
+    grid-column: 1 / 3;
+  }
+  #emptyLoop {
+    grid-column: 3;
+    justify-self: end;
+  }
+  #addHint {
+    font-size: 13px;
+  }
+  .mapping .instrument {
+    margin-top: 14px;
+  }
+  .loop-library .text-button {
+    gap: 4px;
+  }
+  #loopTitle {
+    font-size: 15px;
+  }
+  .tempo button {
+    width: 25px;
+  }
+  #editMap {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 520px) {
+  .loop-item.wide {
+    grid-column: 1 / -1;
+    grid-template-columns: 25px 1fr 25px 90px 26px;
+  }
+  .loop-item.wide .duration {
+    grid-column: 4;
+    grid-row: 1;
+    height: 34px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .loop-item.wide .duration .icon {
+    right: 5px;
+    top: 11px;
+  }
+}
+@media (max-width: 385px) {
+  .tempo button {
+    width: 21px;
+  }
+  .tempo label {
+    gap: 1px;
+    font-size: 11px;
+    padding: 0;
+  }
+  #editMap .icon,
+  #loop .icon {
+    display: none;
+  }
+  #loop {
+    font-size: 13px;
+  }
+  #practice {
+    padding: 8px;
+    grid-template-columns: auto minmax(50px, 1fr) minmax(75px, 1.3fr);
+  }
+  #meter {
+    font-size: 13px;
+    padding-right: 15px;
+    padding-left: 0;
+  }
+  .meter .icon {
+    width: 12px;
+    right: 3px;
+  }
+  #pattern button {
+    padding-inline: 6px;
+  }
+  .loop-item {
+    grid-template-columns: 20px minmax(0, 1fr) 20px 25px;
+  }
+  .loop-item .step-chord {
+    font-size: 14px;
+  }
+  dialog.library-dialog {
+    padding: 16px;
+  }
+}

@@ -1,0 +1,491 @@
+/* Scale controls and position map */
+.board-label,
+.scale-settings,
+.scale-selects,
+#scaleNotes,
+#positions,
+.locations,
+#customSteps {
+  display: flex;
+  align-items: center;
+}
+.board-label {
+  gap: 16px;
+}
+#scales {
+  gap: 7px;
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  font-size: 14px;
+  border-radius: var(--tiny);
+}
+#scales .icon {
+  width: 17px;
+  height: 17px;
+}
+#scales[aria-expanded='true'] {
+  background: var(--tint);
+  color: var(--accent-deep);
+  border-color: transparent;
+}
+#scales:hover {
+  border-color: var(--accent);
+}
+#fit {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  font-weight: 640;
+  flex: 1;
+}
+#fit.foreign {
+  color: #ac2946;
+}
+@media (prefers-color-scheme: dark) {
+  #fit.foreign {
+    color: #ffa5b8;
+  }
+}
+.scale-settings {
+  padding-top: 19px;
+  gap: 20px;
+}
+.scale-selects {
+  gap: 8px;
+}
+.scale-selects label {
+  position: relative;
+}
+.scale-selects select {
+  border-radius: var(--tiny);
+  appearance: none;
+  padding: 0 33px 0 12px;
+  height: 38px;
+  border: 1px solid var(--border);
+  font-weight: 650;
+  font-size: 15px;
+  width: 100%;
+}
+.scale-selects select:hover {
+  border-color: var(--muted);
+}
+.scale-selects svg {
+  position: absolute;
+  right: 11px;
+  top: 11px;
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+#scaleNotes {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#scaleNotes button {
+  font-size: 14px;
+  border: 1px solid var(--line);
+  height: 31px;
+  min-width: 31px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--muted);
+  font-weight: 700;
+}
+#scaleNotes button.tonic {
+  background: var(--key);
+  color: var(--key-ink);
+  border-color: transparent;
+}
+.board:not(.playing-scale) #scaleNotes button:hover,
+#scaleNotes [aria-current] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#runScale {
+  min-height: 38px;
+  min-width: 123px;
+  font-size: 14px;
+  padding: 0 14px;
+  border-radius: var(--tiny);
+  margin-left: auto;
+}
+#runScale .icon {
+  width: 15px;
+  height: 15px;
+}
+#customSteps {
+  margin-top: 12px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#customSteps button {
+  min-width: 36px;
+  font-size: 14px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#customSteps button[aria-pressed='true'] {
+  color: var(--accent-deep);
+  background: var(--tint);
+}
+#customSteps button:disabled {
+  opacity: 1;
+}
+.board:not(.extended) :is(.cell, .fret-wire, #numbers span):nth-child(n + 13) {
+  display: none;
+}
+.board:not(.extended) .fret-wire:nth-child(12):after {
+  right: 0;
+  border-radius: 0 4px 4px 0;
+}
+.extended #neck {
+  min-width: 985px;
+}
+.extended :is(#wires, #numbers, .course) {
+  grid-template-columns: repeat(24, 1fr);
+}
+.extended .fret-wire:after {
+  width: 4px;
+}
+.extended .inlay {
+  width: 11px;
+  height: 11px;
+  opacity: 0.67;
+}
+.extended .marker,
+.mapping .head[data-fret] .indicator {
+  height: 27px;
+  width: 27px;
+  font-size: 14px;
+  margin: 0;
+}
+.extended .compact,
+.mapping .head .indicator.compact {
+  font-size: 11px;
+}
+.mapping .head .indicator:empty {
+  display: block;
+  box-shadow: none;
+}
+.mapping [data-kind='scale'] :is(.marker, .indicator) {
+  background: #392d26;
+  color: #fbf7ef;
+  box-shadow: inset 0 0 0 1px #d4c6b8;
+  font-weight: 610;
+}
+.mapping [data-kind='tonic'] :is(.marker, .indicator) {
+  background: var(--key);
+  color: var(--key-ink);
+  box-shadow: inset 0 -1px 0 #7e25092b;
+}
+.mapping [data-kind='foreign'] :is(.marker, .indicator) {
+  background: #ffafbf;
+  color: #5c0c21;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.mapping .away:not(.playing, :hover) .marker:not(:empty) {
+  opacity: 0.19;
+}
+.mapping .head.away:not(.playing, :hover) .indicator {
+  background: none;
+  color: var(--muted);
+  box-shadow: none;
+}
+.mapping .cell.playing .marker:empty {
+  opacity: 1;
+}
+.mapping .cell.playing .marker:empty:before {
+  content: attr(data-preview);
+}
+.mapping #numbers .emphasis {
+  color: var(--accent-deep);
+  font-weight: 800;
+  background: var(--tint);
+}
+.mapping #numbers {
+  padding: 8px 0 0;
+}
+.mapping #numbers span {
+  padding: 4px 0;
+}
+.scale-only #scaleDetails .overlay-key {
+  visibility: hidden;
+}
+#scaleDetails .below {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.overlay-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 640;
+}
+#overlay {
+  margin: 0;
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 20px;
+  background: var(--muted);
+  cursor: pointer;
+}
+#overlay:checked {
+  background: var(--press);
+}
+#overlay:before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+}
+#overlay:checked:before {
+  transform: translateX(14px);
+}
+.mapping:not(.scale-only) .voiced :is(.marker, .indicator),
+.mapping.editing .voiced :is(.marker, .indicator) {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.mapping .instrument .head.voiced .indicator {
+  outline-color: var(--ink);
+}
+.mapping .playing :is(.marker, .indicator),
+.mapping .head.playing .indicator {
+  outline-color: #ffba62;
+  box-shadow: 0 0 0 4px #ffbe5899;
+}
+.mapping .playing .marker {
+  transform: scale(1.13);
+}
+.mapping .head {
+  padding-right: 9px;
+}
+.mapping .head .label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.mapping .head[data-fret] .indicator {
+  margin: 0;
+}
+.mapping .head[data-kind=''] .indicator {
+  box-shadow: none;
+}
+.key.scale-key {
+  background: #392d26;
+  border: 1px solid #d4c6b8;
+}
+.key.selected-key {
+  background: var(--surface);
+  border: 2px solid var(--muted);
+}
+.key.shared-key {
+  background: var(--chord-tone);
+  border: 1px solid #238276;
+}
+#scaleDetails .legend {
+  flex-wrap: wrap;
+  max-width: none;
+}
+.locations {
+  gap: 17px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.locations h3 {
+  flex-shrink: 0;
+}
+#positions {
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#positions button {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  flex: auto;
+  border-radius: 8px;
+  min-height: 33px;
+  padding: 0 8px;
+  color: var(--muted);
+  background: var(--paper);
+}
+#positions button:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+#positions button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+@media (max-width: 1050px) {
+  #scaleDetails .legend {
+    width: auto;
+  }
+  .scale-settings {
+    gap: 12px;
+  }
+  #scaleNotes {
+    gap: 5px;
+  }
+  #positions button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .locations {
+    display: block;
+  }
+  #positions {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 880px) {
+  .mapping .board-bar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  #fit {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .scale-settings {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-top: 12px;
+  }
+  #scaleNotes {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  #scaleDetails .legend {
+    justify-content: flex-start;
+    gap: 9px 18px;
+  }
+  .mapping #heads {
+    width: 65px;
+  }
+}
+@media (max-width: 580px) {
+  #fretTitle {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #scales {
+    padding: 0 9px;
+    gap: 5px;
+  }
+  #fit {
+    font-size: 14px;
+  }
+  #scaleDetails .legend {
+    font-size: 12px;
+    gap: 8px 12px;
+  }
+  .locations {
+    margin-top: 13px;
+    padding-top: 12px;
+  }
+  .locations h3 {
+    font-size: 15px;
+  }
+  #positions {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #positions button {
+    font-size: 13px;
+    min-height: 32px;
+  }
+  #positions button:first-child {
+    grid-column: span 2;
+  }
+  .scale-settings {
+    gap: 8px;
+  }
+  .scale-selects {
+    gap: 5px;
+    min-width: 0;
+  }
+  .scale-selects label {
+    min-width: 0;
+  }
+  .scale-selects label:first-child {
+    flex-shrink: 0;
+  }
+  .scale-selects select {
+    font-size: 16px;
+    padding: 0 22px 0 8px;
+  }
+  .scale-selects label:nth-child(2) {
+    flex: 1;
+  }
+  .scale-selects svg {
+    right: 6px;
+  }
+  #scaleNotes button {
+    min-width: 29px;
+    height: 29px;
+    padding-inline: 6px;
+  }
+  #runScale {
+    min-width: 96px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  #runScale span {
+    font-size: 13px;
+  }
+  .mapping #heads {
+    width: 55px;
+  }
+  .mapping .head {
+    padding-right: 7px;
+  }
+  .mapping .head .label {
+    font-size: 13px;
+  }
+  .mapping .head[data-fret] .indicator {
+    width: 23px;
+    height: 23px;
+    font-size: 13px;
+  }
+  .mapping .head .indicator.compact {
+    font-size: 10px;
+  }
+}
+@media (max-width: 385px) {
+  #scales {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  #scales .icon {
+    width: 14px;
+  }
+  #runScale {
+    min-width: 38px;
+  }
+  #runScale span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #positions {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

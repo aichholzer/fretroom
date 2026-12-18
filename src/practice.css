@@ -1,0 +1,276 @@
+/* A chord overlay changes colours independently of playing and editing. */
+.board {
+  --chord-tone: #5ce9cf;
+  --chord-ink: #093d35;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+#editMap {
+  gap: 7px;
+  font-size: 14px;
+}
+#editMap .icon {
+  width: 17px;
+  height: 17px;
+}
+#editMap[aria-pressed='true'] {
+  color: var(--accent-deep);
+}
+.mapping:not(.scale-only, .playing-scale) .instrument .shared :is(.marker, .indicator),
+.mapping:not(.scale-only, .playing-scale) #scaleNotes button.shared {
+  background: var(--chord-tone);
+  color: var(--chord-ink);
+  font-weight: 800;
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px #162d2540,
+    inset 0 -2px 0 #12493829;
+}
+.mapping:not(.scale-only, .playing-scale) .instrument [data-kind='tonic'].shared :is(.marker, .indicator),
+.mapping:not(.scale-only, .playing-scale) #scaleNotes button.shared.tonic {
+  box-shadow:
+    inset 0 0 0 2px var(--key),
+    0 1px 2px #162d2540;
+}
+.mapping:not(.scale-only, .playing-scale) .instrument .voiced .marker {
+  opacity: 1;
+}
+.mapping:not(.playing-scale) .instrument .playing :is(.marker, .indicator) {
+  background: var(--key);
+  color: var(--key-ink);
+  box-shadow: 0 0 0 3px #ffba62;
+  outline: 2px solid #fffcf2;
+  outline-offset: 2px;
+}
+.mapping:not(.scale-only) #overlay:checked {
+  background: #117161;
+}
+.mapping .overlay-toggle {
+  min-height: 25px;
+}
+.mapping #scaleDetails .below {
+  margin-top: 14px;
+}
+.mapping .locations {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+/* Backing progression */
+.sequence,
+.loop-controls,
+.loop-item,
+#steps,
+.tempo,
+.tempo label {
+  display: flex;
+  align-items: center;
+}
+#practice {
+  margin-top: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  border-radius: 13px;
+}
+.sequence {
+  min-width: 0;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 11px;
+}
+#loopTitle {
+  font-size: 15px;
+  font-weight: 700;
+}
+#addHint {
+  font-size: 14px;
+  color: var(--muted);
+}
+#steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#steps:empty {
+  display: none;
+}
+.loop-item {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  position: relative;
+}
+.loop-item button {
+  height: 34px;
+  min-width: 20px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.loop-item button:hover:not(:disabled),
+#emptyLoop:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+.loop-item button:disabled {
+  opacity: 0.3;
+}
+.loop-item .step-chord {
+  color: var(--ink);
+  font-weight: 750;
+  padding: 0 3px;
+  min-width: 26px;
+  font-size: 15px;
+  cursor: grab;
+}
+.loop-item .step-chord:active {
+  cursor: grabbing;
+}
+.loop-item .remove-step {
+  border-radius: 0 7px 7px 0;
+  min-width: 25px;
+  border-left: 1px solid var(--line);
+}
+.loop-item .icon,
+.tempo .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.1;
+}
+.loop-item.target {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+.loop-item[aria-current] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.loop-item[aria-current] .step-chord {
+  color: var(--accent-deep);
+}
+.loop-item[aria-current]:after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: 0;
+  width: calc((100% - 8px) * var(--fraction));
+  height: 3px;
+  background: var(--accent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+#emptyLoop {
+  flex: none;
+  border-radius: 7px;
+  min-height: 32px;
+  width: 26px;
+  color: var(--muted);
+}
+#emptyLoop .icon {
+  width: 16px;
+  height: 16px;
+}
+.loop-controls {
+  gap: 9px;
+  flex-shrink: 0;
+}
+.tempo,
+.duration {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  height: 38px;
+}
+.tempo label {
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 650;
+  padding-right: 4px;
+}
+.tempo button {
+  width: 30px;
+  height: 100%;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.tempo button:not(:disabled):hover {
+  color: var(--accent-deep);
+}
+#tempo {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  width: 33px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 720;
+}
+#tempo::-webkit-outer-spin-button,
+#tempo::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.duration {
+  position: relative;
+}
+.duration select {
+  padding: 0 27px 0 10px;
+  height: 100%;
+  appearance: none;
+  font-size: 14px;
+  font-weight: 650;
+  border-radius: 8px;
+}
+.duration .icon {
+  pointer-events: none;
+  width: 15px;
+  height: 15px;
+  position: absolute;
+  right: 9px;
+  top: 11px;
+}
+#loop {
+  min-height: 38px;
+  min-width: 118px;
+  padding: 0 13px;
+  font-size: 14px;
+  border-radius: 9px;
+  gap: 7px;
+}
+#loop:disabled {
+  background: var(--ink);
+  color: var(--surface);
+  opacity: 0.48;
+  box-shadow: none;
+}
+#loop .icon {
+  width: 17px;
+  height: 17px;
+}
+#loop .i-Square {
+  width: 13px;
+  height: 13px;
+}
+.mapping .instrument {
+  margin-top: 17px;
+}
+@media (min-width: 1141px) and (max-width: 1240px) {
+  #scaleChords .chord-option:has(span) {
+    flex-direction: column;
+    gap: 0;
+    padding-inline: 4px;
+  }
+}

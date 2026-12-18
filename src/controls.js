@@ -1,0 +1,369 @@
+let context;
+let playback = null;
+const audioLabels = { together: 'Play chord', arpeggio: 'Arpeggiate', runScale: 'Play scale' };
+
+function stop() {
+  if (!playback) {
+    return;
+  }
+  const { timers, output, sources, mode } = playback;
+  if (mode === 'runScale') {
+    cancelAnimationFrame(playback.frame);
+    board.classList.remove('playing-scale');
+    $('scaleNotes').querySelector('[aria-current]')?.removeAttribute('aria-current');
+  }
+  playback = null;
+  timers.forEach(clearTimeout);
+  document.querySelectorAll('.playing,.vibrating').forEach((node) => node.classList.remove('playing', 'vibrating'));
+  if (output) {
+    output.gain.setTargetAtTime(0, context.currentTime, 0.007);
+    sources.forEach((s) => s.stop(context.currentTime + 0.04));
+  }
+  if (mode !== 'note') {
+    $(mode).innerHTML = icon(mode === 'arpeggio' ? 'AudioLines' : 'Play') + `<span>${audioLabels[mode]}</span>`;
+    $(mode).removeAttribute('aria-label');
+  }
+}
+
+// The Web Audio clock decides which one fret is sounding, even after a delayed frame.
+function followScale(run, sequence, start, spacing) {
+  if (run !== playback) {
+    return;
+  }
+  const elapsed = context.currentTime - start;
+  if (elapsed >= (sequence.length + 1) * spacing) {
+    stop();
+    return;
+  }
+  const index = Math.min(sequence.length - 1, Math.floor(elapsed / spacing));
+  if (index >= 0 && index !== run.step) {
+    const { i, f } = sequence[index];
+    run.picked?.classList.remove('playing');
+    run.picked = $(`s${i}f${f}`);
+    run.picked.classList.add('playing');
+    run.step = index;
+    const strip = $('scaleNotes');
+    strip.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    strip.children[index % strip.children.length].setAttribute('aria-current', 'step');
+  }
+  run.frame = requestAnimationFrame(() => followScale(run, sequence, start, spacing));
+}
+
+async function audioReady() {
+  context ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (context.state !== 'running') {
+    await context.resume();
+  }
+}
+
+async function play(mode, single) {
+  if (mode === 'together' || mode === 'arpeggio') {
+    stopLoop();
+  }
+  const toggle = mode !== 'note' && playback?.mode === mode;
+  stop();
+  if (toggle) {
+    return;
+  }
+  let sequence;
+  if (mode === 'runScale') {
+    const position = scale.range || scale.ranges[0];
+    focusRange(position);
+    document.querySelector('.instrument').scrollIntoView({ block: 'nearest' });
+    sequence = position.steps;
+  } else if (mode === 'note') {
+    sequence = [single];
+  } else {
+    sequence = shape.flatMap((f, i) => (f < 0 ? [] : [{ i, f }]));
+  }
+  if (!sequence.length) {
+    return;
+  }
+  const run = (playback = { mode, timers: [], sources: [] });
+  try {
+    await audioReady();
+    if (run !== playback) {
+      return;
+    }
+    const output = (run.output = context.createGain());
+    output.connect(context.destination);
+    const start = context.currentTime + 0.045;
+    const spacing = mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
+    if (mode !== 'note') {
+      $(mode).innerHTML = icon('Square') + '<span>Stop</span>';
+      $(mode).setAttribute(
+        'aria-label',
+        mode === 'runScale' ? 'Stop scale' : mode === 'arpeggio' ? 'Stop arpeggio' : 'Stop chord'
+      );
+    }
+    sequence.forEach(({ i, f }, n) => {
+      const at = start + n * spacing;
+      const source = pluck(context, output, tuning[i] + f, at, i);
+      run.sources.push(source);
+      if (mode === 'runScale') {
+        return;
+      }
+      const cell = $(`s${i}f${f}`);
+      const wire = $(`string${i}`);
+      const delay = (at - context.currentTime) * 1000;
+      const light = (on) => {
+        cell.classList.toggle('playing', on);
+        wire.classList.toggle('vibrating', on);
+      };
+      run.timers.push(
+        setTimeout(() => light(true), delay),
+        setTimeout(() => light(false), delay + 420)
+      );
+    });
+    if (mode === 'runScale') {
+      board.classList.add('playing-scale');
+      followScale(run, sequence, start, spacing);
+    }
+    run.sources.at(-1).onended = () => {
+      output.disconnect();
+      if (playback === run) {
+        stop();
+      }
+    };
+  } catch {
+    stop();
+    error('Audio is unavailable. Open this page in a browser with Web Audio enabled.');
+  }
+}
+$('together').onclick = () => play('together');
+$('arpeggio').onclick = () => play('arpeggio');
+
+function closeMenus() {
+  $('tuningMenu').hidden = $('searchMenu').hidden = true;
+  $('tuning').setAttribute('aria-expanded', 'false');
+  $('search').setAttribute('aria-expanded', 'false');
+  $('search').removeAttribute('aria-activedescendant');
+}
+
+function tuningName(values) {
+  const preset = Object.keys(tunings).find((key) => tunings[key].every((n, i) => n === values[i]));
+  return preset === 'Standard' ? 'Standard tuning' : preset || 'Custom tuning';
+}
+
+function applyTuning(values) {
+  stopLoop();
+  stop();
+  error('');
+  tuning = values;
+  if (manual || !current) {
+    readShape();
+  } else if (!lookup(current)) {
+    const previous = pretty(current.symbol);
+    readShape();
+    error(`No shape found for ${previous} in this tuning. Kept your fingering and updated the notes.`);
+  }
+  if (scale) {
+    updateScale(true);
+  }
+  renderProgressionRows();
+  $('tuningName').textContent = tuningName(tuning);
+  closeMenus();
+  $('tuning').focus();
+}
+for (const [name, values] of Object.entries(tunings)) {
+  const b = document.createElement('button');
+  b.className = 'option';
+  b.innerHTML = `${name}<span>${values.map((_, i) => stringName(values, i)).join(' ')}</span>${icon('Check')}`;
+  b.onclick = () => applyTuning(values);
+  $('presets').append(b);
+}
+for (let i = 0; i < 6; i++) {
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', `String ${6 - i} pitch`);
+  for (let n = 28; n <= 76; n++) {
+    select.add(new Option(pretty(noteName(n)) + (Math.floor(n / 12) - 1), n));
+  }
+  $('strings').append(select);
+}
+$('customForm').onsubmit = (e) => {
+  e.preventDefault();
+  applyTuning([...$('strings').children].map((select) => Number(select.value)));
+};
+$('tuning').onclick = () => {
+  const open = $('tuningMenu').hidden;
+  closeMenus();
+  if (!open) {
+    return;
+  }
+  $('tuningMenu').hidden = false;
+  $('tuningMenu').scrollTop = 0;
+  $('tuning').setAttribute('aria-expanded', 'true');
+  [...$('strings').children].forEach((select, i) => {
+    select.value = tuning[i];
+    for (const option of select.options) {
+      const midi = Number(option.value);
+      const note = midi === tuning[i] ? stringName(tuning, i) : pretty(noteName(midi));
+      option.text = note + (Math.floor(midi / 12) - 1);
+    }
+  });
+  [...$('presets').children].forEach((b, i) =>
+    setPressed(
+      b,
+      Object.values(tunings)[i].every((n, j) => n === tuning[j])
+    )
+  );
+};
+$('help').onclick = () => {
+  closeMenus();
+  $('guide').showModal();
+};
+$('closeGuide').onclick = () => $('guide').close();
+$('guide').onclick = (e) => {
+  const rect = $('guide').getBoundingClientRect();
+  if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+    $('guide').close();
+  }
+};
+
+const input = $('search');
+let results = [],
+  highlight = -1;
+function activate(index) {
+  highlight = index;
+  [...$('suggestions').children].forEach((b, i) => b.setAttribute('aria-selected', String(i === highlight)));
+  if (index >= 0) {
+    input.setAttribute('aria-activedescendant', `option${index}`);
+    $('suggestions').children[index].scrollIntoView({ block: 'nearest' });
+  } else {
+    input.removeAttribute('aria-activedescendant');
+  }
+}
+
+function suggest() {
+  closeMenus();
+  const value = input.value.trim();
+  const exact = parse(value);
+  const root = value.match(/^([a-gA-G])([#b♯♭]?)/);
+  results = [];
+  if (!value) {
+    results = ['C', 'Am', 'G', 'D', 'Em7', 'Fmaj7'].map(parse);
+  } else if (root) {
+    const tonic = root[1].toUpperCase() + root[2].replace('♭', 'b').replace('♯', '#');
+    const search = value
+      .slice(root[0].length)
+      .toLowerCase()
+      .replaceAll(' ', '')
+      .replaceAll('♯', '#')
+      .replaceAll('♭', 'b');
+    if (exact) {
+      results.push(exact);
+    }
+    for (const q of ['', 'm', '7', 'maj7', 'm7', 'sus4', 'add9', ...Object.keys(qualities)]) {
+      if (results.length >= 6) {
+        break;
+      }
+      if (search === 'm') {
+        const family = exact?.suffix === 'm' ? 'minor' : 'major';
+        if (!qualities[q][0].startsWith(family)) {
+          continue;
+        }
+      } else if (!q.toLowerCase().startsWith(search) && !qualities[q][0].replaceAll(' ', '').startsWith(search)) {
+        continue;
+      }
+      if (!results.some((r) => r.suffix === q)) {
+        results.push(chord(tonic, q));
+      }
+    }
+  }
+  $('suggestions').replaceChildren();
+  $('searchHint').textContent = !results.length
+    ? 'Try C, F#m7, B♭maj9, or D/F#'
+    : !value
+      ? 'Common chords'
+      : 'Matching chords';
+  results.forEach((c, i) => {
+    const b = document.createElement('div');
+    b.className = 'option';
+    b.setAttribute('role', 'option');
+    b.id = `option${i}`;
+    b.innerHTML = `<strong></strong><span></span>${icon('CornerDownLeft')}`;
+    b.firstElementChild.textContent = pretty(c.symbol);
+    b.children[1].textContent = pretty(c.name);
+    b.onmousedown = (e) => e.preventDefault();
+    b.onclick = () => submit(c);
+    $('suggestions').append(b);
+  });
+  $('searchMenu').hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+  activate(exact ? 0 : -1);
+}
+
+function submit(c) {
+  if (!c) {
+    suggest();
+    $('searchHint').textContent = 'Choose a suggestion or try a chord like F#m7 or C/E.';
+    input.focus();
+    return;
+  }
+  closeMenus();
+  input.blur();
+  if (lookup(c)) {
+    input.value = '';
+    if (scale) {
+      selectScaleForChord(c);
+      updateScale();
+      showShape();
+    }
+  }
+}
+$('searchForm').onsubmit = (e) => {
+  e.preventDefault();
+  submit(results[highlight] || parse(input.value));
+};
+input.onfocus = input.oninput = suggest;
+input.onclick = () => {
+  if ($('searchMenu').hidden) {
+    suggest();
+  }
+};
+input.onkeydown = (e) => {
+  if (['ArrowDown', 'ArrowUp'].includes(e.key) && results.length) {
+    e.preventDefault();
+    activate(
+      e.key === 'ArrowDown' ? (highlight + 1) % results.length : highlight <= 0 ? results.length - 1 : highlight - 1
+    );
+  }
+};
+function outside(e) {
+  if (!$('searchForm').contains(e.target) && !$('tuningArea').contains(e.target)) {
+    closeMenus();
+  }
+}
+document.addEventListener('pointerdown', outside);
+document.addEventListener('focusin', outside);
+document.addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]') || e.altKey || e.metaKey || e.ctrlKey) {
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (!$('tuningMenu').hidden) {
+      $('tuning').focus();
+    }
+    closeMenus();
+    stopLoop();
+    stop();
+    input.blur();
+  }
+  if (e.target.matches('input,select')) {
+    return;
+  }
+  if (e.key === '/') {
+    e.preventDefault();
+    input.focus();
+    input.select();
+  }
+  if (e.code === 'Space' && !e.target.closest('button')) {
+    e.preventDefault();
+    if (!e.repeat) {
+      play('together');
+    }
+  }
+});
+
+buildNeck();
+lookup(parse('Cadd9'));
