@@ -1,53 +1,96 @@
+<p align="center">
+  <a href="header.png"><img src="header.png" width="520" alt="Fretroom showing Cadd9 on the fretboard and a loop of Cadd9, G, and D at 90 BPM with a choice of voicings for each chord"></a>
+</p>
+
 # Fretroom
 
-A six-string guitar chord finder, scale explorer, and practice looper. [Open Fretroom online](https://fretroom.randombits.cc/) or download [Fretroom.html](https://github.com/aichholzer/fretroom/releases/latest/download/Fretroom.html) for offline use. In a checkout, open [index.html](index.html). The page includes the sound engine, typeface, icons, and fretboard texture.
+[Open Fretroom](https://fretroom.randombits.cc/) · [Play a song](https://fretroom.randombits.cc/#songs) · [Download Fretroom.html](https://github.com/aichholzer/fretroom/releases/latest/download/Fretroom.html)
 
-## Play
+Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, or loop a progression and play along.
 
-- **Find a chord.** Enter a symbol such as `Am7`, `B♭maj9`, or `D/F#`. Select a voicing to move it along the neck. Clear the fretboard to identify a shape by ear or by hand. Tap a string name for an open string and tap the same note again to mute it.
-- **Explore a scale.** Select Scales, choose a key and scale, then try the triads, sevenths, or full chord list. Aqua notes belong to both the chord and scale. Choose a fret range to play a complete octave there.
-- **Build a progression.** Add the current chord or use the plus beside a scale chord. Drag a step or use its arrows to reorder it. Set a length per chord, or set all steps together. One bar follows the selected time signature. Fixed counts use its denominator, with tempo measured in quarter notes per minute.
-- **Practise.** Pick one voicing per step, including repeated chords. Choose Strum or Arpeggio, set the tempo, and play the loop. Practice shows just the selected diagrams, with the current chord highlighted.
+[Version 1.3.0](https://github.com/aichholzer/fretroom/releases/tag/v1.3.0) is live on Cloudflare. The website and download use the same HTML file. Open it in a browser to practise offline. The sound engine, diagrams, and all 22 catalogue entries are built in. [Release history](CHANGELOG.md)
 
-## Play along with a song
+## Try the loop in the screenshot
 
-[Open Songs online](https://fretroom.randombits.cc/#songs) or [browse the catalogue on GitHub](songs/README.md). Choose any title or section to start in Fretroom. Set the tempo, tap a diagram to hear a chord, and use **Copy link** to share that song, section, and tempo.
+1. In standard tuning, search for `Cadd9` and choose **Add Cadd9**. Repeat for `G` and `D`.
+2. Set **90 BPM**, **4/4**, and **Set all** to **1 bar**.
+3. Open **Voicings**. Keep the first Cadd9 shape. In the G and D rows, tap the third diagram to hear each chord around fret 10.
+4. Choose **Arpeggio**, then **Custom** under Cadd9. Tap strings `5 4 4 3 1 2 2 3`, starting on the A string. Choose **Preview**, then **Apply order**.
+5. Open **Practice** and press **Space**. Follow the highlighted diagram as the loop repeats.
 
-- [The Wild Rover](https://fretroom.randombits.cc/#songs/the-wild-rover) uses G, C, and D. Try the [chorus at 90 BPM](https://fretroom.randombits.cc/#songs/the-wild-rover?part=Chorus&bpm=90).
-- [Hallelujah](https://fretroom.randombits.cc/#songs/hallelujah) pairs an original 6/8 chord drill with links to Leonard Cohen’s official audio and the licensed Musicnotes chart. The drill works offline. The full recording and chart open on their own sites.
+## Learn a song
 
-### Practice controls
+[Browse the catalogue on GitHub](songs/README.md) or open **Songs** in the app. Search by title or composer, filter by style, or choose **2 or 3 chords**. The catalogue has 21 simplified accompaniments and one chord study, with 43 sections to practise in standard tuning.
 
-- **Play along** opens Practice. A one-bar count-in leads into the loop. The section, bar, and active chord follow playback.
-- **Load song** opens the same loop in the progression editor. Change the voicings, durations, or picking patterns, then save a personal copy.
+- [The Wild Rover](https://fretroom.randombits.cc/#songs/the-wild-rover) uses G, C, and D in 3/4. Try the [chorus at 90 BPM](https://fretroom.randombits.cc/#songs/the-wild-rover?part=Chorus&bpm=90).
+- [Hallelujah](https://fretroom.randombits.cc/#songs/hallelujah) includes an original eight-bar drill in 6/8. **Official audio** opens Leonard Cohen’s recording on YouTube. **Chord chart** opens the licensed, paid Musicnotes edition. Both links need an internet connection.
 
-Both actions replace the progression in the editor. **Save it first** keeps the current work. The built-in songs stay unchanged. See [song sources](SONGS.md) for the historical tunes behind the arrangements.
+Choose a section or the full loop, adjust the tempo, and tap a chord to hear it. **Play along** opens Practice with a one-bar count-in. The section, bar number, and highlighted chord follow playback. **Load song** opens an editable copy. For a chord study, use **Play drill** or **Load drill**.
 
-## Mix strums and picking
+Both actions replace the progression in the editor. Choose **Save it first** to keep the current work. **Copy link** shares the catalogue entry, section, and tempo. To share personal edits, export the progression as a file.
 
-1. Choose **Strum** or **Arpeggio** as the progression default. For arpeggios, choose **Up and down**, **Ascending**, **Descending**, or **Travis picking**. The presets follow each voicing and skip muted strings.
-2. Use the selector under a chord to give just that step a strum, a preset, or a custom order. A repeated chord can have a different pattern each time. Choose **Default** to follow the progression controls again.
-3. Choose **Custom** or click the pencil to edit a single step. Tap the strings in order, including repeats. String 6 is the thickest. Tap a numbered pick to remove it. Click **Preview**, then **Apply order**.
+## Find or identify a chord
 
-Try C, G, Am, C. Strum the first C, use Travis picking for G, pick Am from low to high, and use **5 3 4 2 5 1 4 2** for the final C. Practice shows the technique for each step in a mixed progression.
+Search by name or symbol. Try `F sharp minor seventh`, `B♭maj9`, `G7(b9,#11)`, or `D/F#`. Fretroom recognises 69 chord qualities plus alterations. Compare up to six voicings, switch between **Notes** and **Intervals**, then choose **Play chord** or **Arpeggiate**.
 
-The loop strums once per written beat and picks one string per eighth note. The picking pattern repeats until the chord changes, then starts again. A muted string in a custom order leaves a gap. **Edit arpeggio order** sets the pattern for steps using the progression default. Save to keep the defaults and individual choices.
+To identify a shape, choose **Clear** and tap a fret on each string. Tap the same fret again to mute it. Tap a string name to play it open or mute it. The thinnest string runs across the top of the fretboard. Diagrams read from string 6 to string 1, left to right. A `0` means open and an `x` means muted.
 
-## Reuse a picking pattern
+The tuning menu offers 11 presets, including Drop D, DADGAD, and open tunings. **Custom tuning** sets each string independently from E1 to E5. After a tuning change, Fretroom finds new voicings for a searched chord. For a shape entered by hand, it keeps the frets and identifies the new chord.
 
-1. Open **Edit arpeggio order** or use the pencil on a chord. Tap the strings, enter a pattern name, and choose **Save pattern**. Use **Apply order** to assign it to the chord or progression you’re editing.
-2. In another progression, look for **Saved patterns** in the default picking menu or the selector under a chord. You can also load a pattern inside the editor and preview it with different voicings.
-3. To make a variation, change the order and save it under a new name. Replacing or deleting a library pattern leaves existing chords and saved progressions intact.
+## Explore a scale
 
-The library lives in this browser. Progression files include a copy of each assigned pattern. To add one to another browser’s library, open the progression file, edit the pattern, and choose **Save pattern**.
+Open **Scales** and choose a root and one of 21 scales, or build a **Custom** scale from intervals. Searching for a chord also selects a scale on its root. For example, searching for `F` selects F major. Pick chords from the scale list to keep that key and scale fixed.
 
-## Keep your progressions
+- **Triads** and **Sevenths** follow the scale degrees. **All** includes every matching chord in the library, with a filter by root. Tap a chord to see and hear it, or use **+** to add it to the progression.
+- **Show chord** highlights shared notes in aqua. Rings mark the selected fingering. The fretboard also lists any chord tones outside the scale.
+- Under **Scale positions**, choose a fret range on the 24-fret neck. **Play scale** ascends one octave there and highlights only the note being picked. Tap individual notes to practise over a running loop. **Edit** stops the loop and lets you change the fingering.
 
-Save and Load use local browser storage. The online and downloaded copies have separate libraries. Use **Save to file** to back up your progressions before switching copies, moving the HTML file, or changing browsers. In the new copy, choose **Load → Open a file** and save your progressions.
+## Build a progression
 
-## Develop
+The same editor works in chord and scale views. Add a chord more than once to give each occurrence a different shape, duration, or picking pattern.
 
-Edit the template, styles, scripts, and assets in [src](src). Each entry in [songs](songs/) has one JSON file. The filename gives it a stable link. Node.js 22 or newer can rebuild the standalone page and run the tests. There are no packages to install.
+| Control | What it does |
+| --- | --- |
+| Chord name | Tap to hear the step. Drag it or use its arrows to reorder it. |
+| Duration | Set 1 to 64 beats per step, or use **Set all**. **1 bar** follows the time signature. Fixed beat counts stay the same when the metre changes. |
+| Tempo and metre | Choose 30 to 240 BPM and one of 24 time signatures. BPM counts quarter notes. In 6/8, six eighth notes fill a bar. |
+| Voicings | Choose **Progression** for one row per step or **Current chord** to compare a single chord’s shapes. |
+| Play loop | Adjust tempo, voicings, and picking during playback. Practise a scale over the backing. |
+| Practice | See the selected shapes side by side. The highlight follows the current chord. A progress bar shows when to change. |
+
+## Mix strumming and fingerpicking
+
+Choose **Strum** or **Arpeggio** for the whole progression. The selector beneath each chord can override that choice. Select **Default** to follow the progression again.
+
+Strums sound once per written beat. Arpeggios pick one string per eighth note and restart at each step. **Ascending**, **Descending**, and **Up and down** follow pitch. **Travis picking** alternates bass and treble notes. Presets skip muted strings.
+
+1. Open **Edit arpeggio order** for the default pattern or use a chord’s pencil for one step.
+2. Tap the strings in order. A pattern can have up to 256 picks, including repeats. String 6 is the thickest. A muted string in a custom order leaves a rest. Tap a numbered pick to remove it, or use **Undo** or **Clear**.
+3. **Preview** plays the order against the selected voicing. Give it a name and choose **Save pattern** to reuse it. **Apply order** assigns it to the progression or step.
+4. Choose a saved order under **Saved patterns** in another progression or on any chord. Replacing or deleting a library pattern leaves existing assignments intact.
+
+## Save and move practice material
+
+**Save** stores a named progression in this browser. **Load** restores the chord order, voicings, durations, picking patterns, tuning, tempo, time signature, scale, and fret position. Save under a different name to keep a variation, or confirm **Replace** to update an existing entry.
+
+The website and downloaded copies have separate browser libraries. Before changing browsers or moving the HTML file, use **Save to file** to export a progression as JSON. In the new copy, choose **Load → Open a file**, then **Save**.
+
+Each export includes the names and string orders of the patterns assigned to that progression. To add one to the new browser’s pattern library, open it in the picking editor and choose **Save pattern**.
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `/` | Focus chord search. Use ↑ and ↓ to browse suggestions and Enter to select. |
+| Arrow keys | Move across frets and strings. On a focused progression chord, ← and → move the step. |
+| Space | Play or stop the chord in the editor, or toggle the loop in Practice. |
+| Esc | Leave Practice while the loop continues. In the editor, stop playback. |
+
+## Build and contribute
+
+Open [index.html](index.html) directly in a browser. To rebuild, use Node.js 22 or newer. There are no packages to install.
+
+Edit the app in [src](src/). Each catalogue entry has a JSON file in [songs](songs/). Its filename determines the public link. See [song sources and contribution notes](SONGS.md) for the format and rights information.
 
 ```sh
 node build.mjs
@@ -55,7 +98,7 @@ node build.mjs --check
 node --test
 ```
 
-Commit the regenerated `index.html` and `songs/README.md` with source changes. The hosted app and release download use the same HTML file.
+Commit the regenerated `index.html` and `songs/README.md` with source changes.
 
 ## Licence
 
