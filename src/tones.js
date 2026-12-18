@@ -110,6 +110,7 @@ function readTones() {
         Object.keys(initialTone).every((key) => Number.isFinite(values[key])) &&
         ampVoices[values.model] &&
         cabinets[values.cab] &&
+        (values.routing === undefined || validRoute(values.routing)) &&
         (values.ir === undefined || (values.cab === 1 && validCapture(values.ir)))
     )
   ) {

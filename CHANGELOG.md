@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0 (2026-12-18)
+
+### Added
+
+- Open the pedalboard to drag any pedal or the amp and cabinet together. The patch cables follow the jacks. Drag between jacks to change a connection.
+- Route the signal through a series chain or two parallel paths with shared input and output effects. Listen to A or B, adjust the blend, and save the routing with a tone.
+
 ## 1.9.0 (2026-12-18)
 
 ### Added

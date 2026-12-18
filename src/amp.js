@@ -1,5 +1,6 @@
 const ampDialog = $('ampDialog');
 const drySettings = toneParameters(initialTone);
+let pedalRoute = standardRoute();
 let bypass = false;
 let ampModule;
 let ampLoading;
@@ -28,9 +29,10 @@ function createAmp() {
     channelCount: 1,
     channelCountMode: 'explicit',
     outputChannelCount: [2],
-    processorOptions: { module: ampModule, settings: ampSettings(), impulse }
+    processorOptions: { module: ampModule, settings: ampSettings(), impulse, routing: routeBytes(pedalRoute) }
   });
   nodeImpulses.set(node, impulse);
+  nodeRoutes.set(node, pedalRoute);
   node.onprocessorerror = ampUnavailable;
   return node;
 }
@@ -93,6 +95,7 @@ function currentTone() {
     tone.cab = 1;
     tone.ir = $('ampCab').value === 'custom' ? customIR : $('ampMic').value;
   }
+  tone.routing = pedalRoute;
   return tone;
 }
 
@@ -141,8 +144,9 @@ function updateAmp() {
   const settings = bypass ? drySettings : toneParameters(tone);
   const impulse = bypass ? null : cabinetImpulse(tone.ir);
   const dry = $('dryPlayback').checked;
-  sendTone(playbackAmp, dry ? drySettings : settings, dry ? null : impulse);
-  sendTone(liveInput?.amp, settings, impulse);
+  sendTone(playbackAmp, dry ? drySettings : settings, dry ? null : impulse, pedalRoute);
+  sendTone(liveInput?.amp, settings, impulse, pedalRoute);
+  syncPedalboard(tone);
 }
 
 function showPedalGroup(index) {
@@ -252,6 +256,7 @@ function selectTone(index) {
   const length = factoryTones.length + savedTones.length;
   toneIndex = (index + length) % length;
   const { values } = factoryTones[toneIndex] ?? ownTone();
+  pedalRoute = values.routing ?? standardRoute();
   for (const [key, control] of Object.entries(toneControls)) {
     control.value = values[key];
     if (control.type === 'range') {
@@ -334,11 +339,12 @@ $('deleteTone').onclick = () => {
 function translateAmp() {
   labelPedals();
   labelTones();
+  labelPedalboard();
   updateAmp();
   if ($('saveTone').disabled) {
     toneStorageError();
   }
-  for (const slider of ampDialog.querySelectorAll('input[type="range"]')) {
+  for (const slider of ampDialog.querySelectorAll('input[type="range"]:not(#pedalboard *)')) {
     showLevel(slider);
   }
   if (!$('ampError').hidden) {
@@ -367,11 +373,11 @@ try {
 }
 labelTones();
 
-for (const slider of ampDialog.querySelectorAll('input[type="range"]')) {
+for (const slider of ampDialog.querySelectorAll('input[type="range"]:not(#pedalboard *)')) {
   showLevel(slider);
 }
 ampDialog.addEventListener('input', ({ target }) => {
-  if (target.type === 'range') {
+  if (target.type === 'range' && !target.closest('#pedalboard')) {
     showLevel(target);
   }
   if (target === $('irFile')) {
@@ -381,17 +387,20 @@ ampDialog.addEventListener('input', ({ target }) => {
     showCaptures();
   }
   if (target.closest('.amp-face, #pedals, #echoControls')) {
-    cancelIRLoad();
-    toneMenu.value = 'custom';
-    $('deleteTone').hidden = true;
-    $('resetTone').hidden = false;
-    if (!$('saveTone').disabled) {
-      $('toneNotice').textContent = '';
-    }
-    bypass = false;
-    updateAmp();
+    editSound();
   }
 });
+function editSound() {
+  cancelIRLoad();
+  toneMenu.value = 'custom';
+  $('deleteTone').hidden = true;
+  $('resetTone').hidden = false;
+  if (!$('saveTone').disabled) {
+    $('toneNotice').textContent = '';
+  }
+  bypass = false;
+  updateAmp();
+}
 $('ampBypass').onclick = () => {
   cancelIRLoad();
   bypass = !bypass;
@@ -409,6 +418,9 @@ $('stageAmp').onclick = $('openAmp').onclick = async () => {
   $('ampPreview').disabled = $('together').disabled;
   $('ampLoop').disabled = !progression.length;
   ampDialog.showModal();
+  if (!$('pedalboard').hidden) {
+    syncPedalboard(currentTone());
+  }
   showInputLevel();
   try {
     await audioReady();
@@ -425,6 +437,8 @@ ampDialog.onclose = () => {
   }
   cancelIRLoad();
   editToneName(false);
+  cancelPatchDrag();
+  drawnRoute = null;
   if (playback?.mode === 'ampRiff') {
     stop();
   }

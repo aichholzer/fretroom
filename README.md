@@ -8,7 +8,7 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.9.0](CHANGELOG.md) includes the chord wheel, all seven languages, Songwriter, the amp and cabinet recordings, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
+[Version 1.10.0](CHANGELOG.md) includes the pedalboard, amp and cabinet recordings, chord wheel, Songwriter, all seven languages, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
 
 The fretboard sits directly below the current chord, with the progression editor underneath. On screens wider than 1280 pixels, compare voicings alongside the editor. At 1280 pixels and below, scroll down to **Voicings** or use the shortcut in a progression.
 
@@ -36,7 +36,7 @@ Choose **Direct** to skip the amp, or pick Clean, Crunch, High gain, Jazz, Tweed
 
 Tap a pedal name to switch it on or off. Drag the slider to set the amount. The number beside each group shows how many pedals are on. All four groups play together.
 
-| Signal order | Pedals |
+| Default signal order | Pedals |
 | --- | --- |
 | Dynamics | Noise gate, compressor, auto-wah, octave up |
 | Drive | Boost, overdrive, grunge, fuzz |
@@ -45,6 +45,20 @@ Tap a pedal name to switch it on or off. Drag the slider to set the amount. The 
 | Ambience | Slapback, stereo delay with adjustable time and feedback, room reverb, hall reverb |
 
 Choose **Save tone** and enter a name to keep a sound under **My tones** in this browser. Use **Replace** to update an existing name. **Reset tone** discards edits and restores the selected preset. Presets leave the playback level, live input, and monitoring settings alone. **Playback** sets Fretroom’s guitar volume. The count-in stays dry.
+
+### Wire the pedalboard
+
+Open **Amp**, select **British rock**, and choose **Play riff**. Open **Pedalboard** and follow the arrows from Input to Output. The guitar runs through each row in turn. A lit footswitch means the pedal is on.
+
+1. Select a pedal and adjust its amount with the slider below the board. Tap its metal footswitch to toggle it. The amp and cabinet move as one unit. Its footswitch opens **Amp controls**.
+2. Drag a pedal by its body. Both cables follow it. Release at the yellow mark to change the order. Try moving Boost from before the amp to after it.
+3. To patch directly, drag from an output jack to a highlighted input, or tap the two jacks in turn. Fretroom connects the pair and closes the gap in the old chain. Press Esc to cancel a move.
+4. Choose **Parallel**. The white cable feeds the split. Orange follows path A and aqua follows path B. Both feed the mixer and the white return cable. Drag pedals between paths or into the shared sections before the split and after the mix.
+5. Tap **A** or **B** to hear that path alone. Tap it again for an equal mix, or drag the blend slider. An empty path passes the signal from the split straight to the mixer.
+
+With a pedal focused, use ← and → to change its order and ↑ and ↓ to change paths. The arrows and path selector below the board offer the same moves. **Series** plays the shared input, A, B, and the shared return in sequence. **Reset order** restores the original routing and keeps the sound controls. **Save tone** stores the order, paths, and blend in this browser. Older tones open in the original series order.
+
+Rewiring during playback crossfades into a fresh chain over 12 ms. Previous echoes and reverb fade out with the old route. Adjusting the blend alone keeps both paths running.
 
 ### Compare cabinet recordings
 
@@ -185,7 +199,7 @@ The English text in the page, scripts, and song catalogue supplies the keys in [
 
 ### Rebuild the amp
 
-The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs), [cabinet.rs](src/cabinet.rs), or [space.rs](src/space.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
+The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs), [routing.rs](src/routing.rs), [cabinet.rs](src/cabinet.rs), or [space.rs](src/space.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
 
 ```sh
 rustup target add wasm32-unknown-unknown

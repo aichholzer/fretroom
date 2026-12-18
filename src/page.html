@@ -293,6 +293,12 @@
   <dialog id="ampDialog" aria-labelledby="ampTitle">
     <div class="board-bar">
       <h2 id="ampTitle">Amp &amp; effects</h2>
+      <button id="boardToggle" class="text-button" aria-expanded="false" aria-controls="pedalboard">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="5" width="7" height="14" rx="2"/><rect x="15" y="5" width="7" height="14" rx="2"/>
+          <path d="M9 12c3 0 3 6 6 0M5.5 9v1M18.5 9v1M5.5 15h.01M18.5 15h.01"/>
+        </svg><span>Pedalboard</span>
+      </button>
       <button id="ampBypass" class="text-button" aria-pressed="false" disabled>Bypass</button>
       <button class="icon-btn" aria-label="Close amp and effects" data-dismiss>{{X}}</button>
     </div>
@@ -315,6 +321,38 @@
         <button type="button" id="cancelTone" class="text-button">Cancel</button>
       </form>
       <p id="toneNotice" role="status"></p>
+      <section id="pedalboard" aria-label="Pedalboard" hidden>
+        <div class="patch-tools">
+          <div class="switch" role="group" aria-label="Signal routing">
+            <button id="patchSeries" aria-pressed="true">Series</button>
+            <button id="patchParallel" aria-pressed="false">Parallel</button>
+          </div>
+          <div id="patchBlendWrap" hidden>
+            <button id="patchA" title="Path A"></button>
+            <input id="patchBlend" type="range" aria-label="Parallel blend" value="50">
+            <button id="patchB" title="Path B"></button>
+          </div>
+          <button id="patchDefault" class="text-button">Reset order</button>
+        </div>
+        <div id="patchSurface" role="group" aria-label="Pedal order" aria-describedby="patchTip">
+          <svg class="patch-cords" id="patchCords" aria-hidden="true"></svg>
+          <div id="patchMarker" hidden></div>
+          <svg class="patch-cords" id="patchLead" aria-hidden="true"></svg>
+        </div>
+        <div class="patch-inspector" role="group" aria-label="Pedal settings">
+          <strong id="patchSelection"></strong>
+          <label id="patchAmount"><span></span><input type="range" id="patchLevel" value="0"></label>
+          <button class="text-button" id="patchAmpSettings" hidden>Amp controls</button>
+          <div class="patch-moves">
+            <select id="patchPath" aria-label="Move to path" hidden></select>
+            <button id="patchEarlier" aria-label="Move earlier" title="Move earlier">{{ChevronLeft}}</button>
+            <button id="patchLater" aria-label="Move later" title="Move later">{{ChevronRight}}</button>
+          </div>
+        </div>
+        <p id="patchTip">Drag a pedal or a jack. Tap the footswitch to turn a pedal on or off.</p>
+        <span class="sr-only" id="moveHint">Drag to reorder. Use left and right arrows to change order, up and down arrows to change paths.</span>
+        <span class="sr-only" id="patchNotice" role="status"></span>
+      </section>
       <div class="amp-face">
         <div class="amp-selects">
           <label>Amp<select id="ampModel" aria-label="Amp model"></select></label>
@@ -591,6 +629,11 @@
     <h3>Listen</h3>
     <p>Play all the strings together or arpeggiate from the sixth string to the first. Arpeggiate uses the chosen step’s picking style when available. Press the same button again to stop.</p>
     <h3>Shape your sound</h3>
+    <h3>Pedalboard</h3>
+    <p>Drag a pedal to move it. Drag a cable between jacks to connect two pedals.</p>
+    <p>Select a pedal to adjust it. Use the arrow buttons to move it, or choose a path.</p>
+    <p>Parallel routing sends a copy to A and B, then blends the two paths. Empty paths pass the signal through.</p>
+    <p>Pedalboard routing is included when you save a tone.</p>
     <p>Choose a tone and play the E minor riff to compare sounds. Change the amp, cabinet, or EQ while it plays. Save tone keeps a named copy in this browser.</p>
     <p>Choose a measured cabinet and use the arrows to compare microphone captures. Load IR opens a cabinet response from a WAV file on your device. Save tone keeps a local copy with your settings.</p>
     <p>Open a pedal group to adjust its effects. Tap a pedal name to switch it on or off. Effects in other groups keep playing.</p>

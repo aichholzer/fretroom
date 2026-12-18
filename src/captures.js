@@ -45,6 +45,7 @@ let customIR;
 let irRequest = 0;
 let cachedIR;
 const nodeImpulses = new WeakMap();
+const nodeRoutes = new WeakMap();
 
 function validCapture(ir) {
   if (typeof ir === 'string') {
@@ -65,15 +66,22 @@ function cabinetImpulse(ir) {
 }
 
 // Only a cabinet change requires copying taps and rebuilding the filter.
-function sendTone(node, settings, impulse) {
+function sendTone(node, settings, impulse, routing) {
   if (!node) {
     return;
   }
-  if (nodeImpulses.get(node) === impulse) {
+  const changedIR = nodeImpulses.get(node) !== impulse;
+  const changedRoute = routing && nodeRoutes.get(node) !== routing;
+  if (!changedIR && !changedRoute) {
     node.port.postMessage(settings);
   } else {
-    node.port.postMessage({ settings, impulse });
+    node.port.postMessage({
+      settings,
+      impulse: changedIR ? impulse : undefined,
+      routing: changedRoute ? routeBytes(routing) : undefined
+    });
     nodeImpulses.set(node, impulse);
+    nodeRoutes.set(node, routing);
   }
 }
 

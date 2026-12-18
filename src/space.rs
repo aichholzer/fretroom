@@ -1,4 +1,4 @@
-//! Stereo effects after the amp and modulation stages.
+//! Stereo ambience. Each effect keeps the dry stereo pair and feeds its wet path from the midpoint.
 use std::f32::consts::TAU;
 
 // Clearing a delay only resets the write head. Old samples stay inaccessible
@@ -186,10 +186,10 @@ impl Space {
         self.hall.clear();
     }
 
-    fn ping_pong(&mut self, x: f32, mix: f32, ms: f32, feedback: f32) -> (f32, f32) {
+    fn ping_pong(&mut self, (l, r): (f32, f32), mix: f32, ms: f32, feedback: f32) -> (f32, f32) {
         if mix == 0.0 {
             self.clear_echo();
-            return (x, x);
+            return (l, r);
         }
 
         // Crossfade two read heads during time edits to keep the pitch steady.
@@ -218,31 +218,51 @@ impl Space {
         let [left, right] = self.repeats;
         // Cap regeneration more tightly for long delays to bound the tail.
         let gain = feedback * (0.85 - 0.48 * time);
-        self.echo[0].push(x + gain * right);
+        self.echo[0].push((l + r) * 0.5 + gain * right);
         self.echo[1].push(gain * left);
-        let dry = x * (1.0 - 0.15 * mix * mix);
-        (dry + 0.65 * mix * left, dry + 0.65 * mix * right)
+        let dry = 1.0 - 0.15 * mix * mix;
+        (l * dry + 0.65 * mix * left, r * dry + 0.65 * mix * right)
     }
 
-    pub(super) fn sample(
+    pub(super) fn stage(
         &mut self,
-        mut x: f32,
+        id: u8,
+        (l, r): (f32, f32),
+        [slap, delay, room, hall, feedback]: [f32; 5],
+        delay_ms: f32,
+    ) -> (f32, f32) {
+        match id {
+            13 if slap > 0.0 => {
+                let tap = self.slap.oldest();
+                let x = (l + r) * 0.5;
+                self.bass += self.low * (x - self.bass);
+                self.treble += self.high * (x - self.bass - self.treble);
+                self.slap.push(self.treble);
+                let mix = |x| x + slap * (0.58 * tap - 0.10 * slap * x);
+                (mix(l), mix(r))
+            }
+            13 => {
+                self.clear_slap();
+                (l, r)
+            }
+            14 => self.ping_pong((l, r), delay, delay_ms, feedback),
+            15 => self.room.mix((l, r), room),
+            16 => self.hall.mix((l, r), hall),
+            _ => unreachable!(),
+        }
+    }
+
+    #[cfg(test)]
+    fn sample(
+        &mut self,
+        x: f32,
         [slap, delay, room, hall]: [f32; 4],
         delay_ms: f32,
         feedback: f32,
     ) -> (f32, f32) {
-        if slap > 0.0 {
-            let tap = self.slap.oldest();
-            self.bass += self.low * (x - self.bass);
-            self.treble += self.high * (x - self.bass - self.treble);
-            self.slap.push(self.treble);
-            x += slap * (0.58 * tap - 0.10 * slap * x);
-        } else {
-            self.clear_slap();
-        }
-        let pair = self.ping_pong(x, delay, delay_ms, feedback);
-        let pair = self.room.mix(pair, room);
-        self.hall.mix(pair, hall)
+        (13..=16).fold((x, x), |pair, id| {
+            self.stage(id, pair, [slap, delay, room, hall, feedback], delay_ms)
+        })
     }
 }
 

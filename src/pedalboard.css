@@ -1,0 +1,679 @@
+#boardToggle {
+  margin-left: auto;
+  padding-inline: 11px;
+  background: var(--tint);
+  color: var(--accent-deep);
+  gap: 7px;
+}
+#ampBypass {
+  margin-left: 0;
+}
+#ampDialog.patch-open {
+  --amp-top: 2dvh;
+  width: min(1240px, 98vw);
+  padding: 12px 18px 18px;
+}
+#ampDialog.patch-open:has(#liveControls:not([hidden])) {
+  --amp-top: 2dvh;
+}
+.patch-open #ampSettings {
+  margin-top: 9px;
+}
+.patch-open .amp-face,
+.patch-open #pedalGroups,
+.patch-open #pedals,
+.patch-open #echoControls {
+  display: none;
+}
+.patch-open .tone-picker {
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.patch-open .tone-choices {
+  max-width: 428px;
+}
+@media (min-width: 1080px) {
+  .patch-open #ampSettings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(520px, 1fr);
+    column-gap: 20px;
+  }
+  .patch-open #pedalboard {
+    display: contents;
+  }
+  .patch-open #toneForm,
+  .patch-open #toneNotice,
+  .patch-open #patchSurface,
+  .patch-open .patch-inspector,
+  .patch-open #patchTip {
+    grid-column: 1 / -1;
+  }
+  .patch-open .patch-tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .patch-open #patchBlendWrap {
+    gap: 5px;
+  }
+  .patch-open #patchBlendWrap button {
+    min-width: 54px;
+  }
+  #ampDialog #patchBlend {
+    min-width: 42px;
+  }
+}
+.patch-open .tone-choices button {
+  height: 34px;
+}
+.patch-tools,
+.patch-inspector,
+.patch-moves,
+#patchBlendWrap,
+#patchAmount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.patch-tools {
+  margin-bottom: 8px;
+}
+#patchDefault {
+  margin-left: auto;
+  color: var(--accent-deep);
+  white-space: normal;
+}
+#patchBlendWrap {
+  flex: 1;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+#patchBlendWrap button {
+  min-width: 66px;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  border-radius: 7px;
+  padding-inline: 4px;
+  height: 32px;
+}
+#patchA[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-deep);
+}
+#patchB[aria-pressed='true'] {
+  background: #cdf5ee;
+  color: #0a615a;
+}
+#patchSurface[data-solo='A'] [data-lane='2'],
+#patchSurface[data-solo='B'] [data-lane='1'] {
+  filter: saturate(0.4) brightness(0.77);
+}
+#ampDialog #patchBlend {
+  max-width: 210px;
+  --slider: var(--ink);
+  background: linear-gradient(90deg, #f98040, #259f99) center / 100% 5px no-repeat;
+}
+.patch-inspector {
+  margin-block: 10px 5px;
+}
+#patchSelection {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+#patchAmount {
+  width: min(240px, 30%);
+  min-width: 100px;
+  flex-direction: row-reverse;
+  font-variant-numeric: tabular-nums;
+}
+#patchAmount input {
+  min-width: 0;
+  flex: 1;
+}
+#patchAmount span {
+  width: 44px;
+  text-align: end;
+}
+.patch-moves {
+  margin-left: auto;
+  gap: 6px;
+}
+.patch-moves button,
+#patchPath {
+  height: 36px;
+  border-radius: var(--tiny);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.patch-moves button {
+  width: 36px;
+}
+#patchPath {
+  padding-inline: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+#patchTip {
+  color: var(--muted);
+  font-size: 14px;
+}
+.patch-open .amp-transport {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.patch-open .live-row {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+/* Rubber backing and recessed rails. All coordinates share the surface origin. */
+#patchSurface {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  border-radius: 15px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background:
+    repeating-linear-gradient(107deg, #ffffff03 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 40% -35%, #414242 0, #2a2b2c 60%, #1d1e20 100%);
+  box-shadow:
+    inset 0 0 0 1px #111,
+    inset 0 0 0 4px #ffffff12,
+    inset 0 0 26px 3px #0006;
+  --wire: #ff9958;
+  --lane-a: #ff9750;
+  --lane-b: #43d4c8;
+}
+#patchSurface::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 11px 11px, #aaa 0 1px, #555 2px, #161719 3px, transparent 4px) 0 0 / calc(100% - 22px)
+      calc(100% - 22px),
+    radial-gradient(#1119 0.8px, transparent 1px) 0 0 / 5px 5px;
+}
+.patch-cords {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+.patch-cords [data-lane='1'] {
+  --wire: var(--lane-a);
+}
+.patch-cords [data-lane='2'] {
+  --wire: var(--lane-b);
+}
+#patchSurface.parallel .patch-cords g:is([data-lane='0'], [data-lane='3']) {
+  --wire: #e1ded3;
+}
+.cable-arrow {
+  fill: #161b1ddd;
+}
+.cable-shadow {
+  stroke: #08090a;
+  stroke-width: 8;
+  filter: drop-shadow(0 3px 1px #0008);
+}
+.cable-core {
+  stroke: var(--wire);
+  stroke-width: 5.5;
+}
+.cable-light {
+  stroke: #fff7;
+  stroke-width: 1.4;
+  transform: translateY(-1px);
+}
+.patch-cords .held .cable-core {
+  stroke-width: 6.5;
+}
+#patchLead {
+  z-index: 5;
+}
+#patchLead > .cable-core {
+  stroke: #ffd75b;
+}
+#patchLead > .cable-light {
+  stroke-dasharray: 4 5;
+}
+#patchMarker {
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  width: 5px;
+  height: var(--box-h);
+  background: #ffdf76;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 2px #282622,
+    0 0 16px #ffb80080;
+}
+.patch-unit,
+.patch-terminal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  color: #171915;
+  background: var(--paint);
+}
+.patch-unit {
+  width: var(--box-w);
+  height: var(--box-h);
+  border-radius: 10px;
+  background:
+    linear-gradient(115deg, #ffffff38, transparent 60%, #0001),
+    linear-gradient(to bottom, transparent 78%, #0000000d 100%), var(--paint);
+  box-shadow:
+    inset 0 1px 0 #fffd,
+    inset 0 0 0 2px #0003,
+    inset 0 -4px #0002,
+    0 0 0 1px #0c0c0c,
+    0 3px 0 #141515,
+    0 7px 9px #0008;
+  touch-action: none;
+}
+.patch-unit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at 8px 8px, #777672 0 1px, #222 1.3px, #fff8 2px, transparent 2.7px) 0 0 /
+    calc(100% - 16px) calc(100% - 16px);
+}
+.patch-unit.chosen {
+  outline: 2px solid #fff9dd;
+  outline-offset: 3px;
+  z-index: 2;
+}
+.patch-unit.lifted {
+  z-index: 6;
+  filter: drop-shadow(0 12px 10px #000c);
+  outline-color: #ffde75;
+}
+.patch-handle {
+  width: 100%;
+  height: 70%;
+  padding: 6px 12px 0;
+  border-radius: 9px;
+  flex-direction: column;
+  gap: 4px;
+  white-space: normal;
+  cursor: grab;
+  touch-action: none;
+  letter-spacing: -0.02em;
+  line-height: 1.03;
+  font-weight: 830;
+  font-size: clamp(11.5px, calc(var(--box-w) * 0.12), 14px);
+}
+.patch-name {
+  min-height: 2.06em;
+  display: grid;
+  place-items: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  max-width: 100%;
+  text-shadow: 0 1px #fff3;
+}
+.patch-dial {
+  position: relative;
+  flex: none;
+  width: calc(var(--box-h) * 0.26);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 40% 35%, #585955, #242623 52%, #151515 57%, transparent 58%),
+    repeating-conic-gradient(#272824 0deg 6deg, #101011 6deg 12deg);
+  box-shadow:
+    0 0 0 1px #161616,
+    0 0 0 3px #ffffff4d,
+    0 2px 5px #0009;
+}
+.patch-dial::before {
+  content: '';
+  position: absolute;
+  inset: 2px calc(50% - 1px) 50%;
+  border-radius: 2px;
+  background: #fdf7e9;
+}
+.patch-stomp {
+  display: flex;
+  position: relative;
+  width: 100%;
+  height: 30%;
+  padding-bottom: 6px;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+.patch-switch {
+  width: calc(var(--box-h) * 0.18);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #c9c8c3 0 37%, #93958e 40%, #efefec 49%, #565752 51% 56%, transparent 60%),
+    conic-gradient(#888, #fff, #6b6b6b, #eee, #a1a1a1, #fbfbfb, #888);
+  box-shadow:
+    0 1px #222,
+    0 2px 3px #0007,
+    0 0 0 2px #252623;
+}
+.patch-led {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: 22%;
+  border-radius: 50%;
+  background: #551d14;
+  box-shadow:
+    inset 0 1px 2px #000b,
+    0 1px #fffa;
+}
+.patch-unit.lit .patch-led {
+  background: #faffbf;
+  box-shadow:
+    0 0 0 2px #145634,
+    0 0 6px 2px #4cff9e;
+}
+.global-bypass .patch-unit.lit .patch-led {
+  background: #473e30;
+  box-shadow: 0 0 0 1px #0007;
+}
+.patch-unit[data-stage='amp'] {
+  background: linear-gradient(#454541, #191a19);
+  color: #fff1d0;
+}
+.patch-unit[data-stage='amp'] .patch-name {
+  color: #ffd292;
+}
+.patch-unit[data-stage='amp'] .patch-handle {
+  flex-direction: column-reverse;
+  gap: 0;
+}
+.patch-unit[data-stage='amp'] .patch-dial {
+  width: 82%;
+  height: 45%;
+  background:
+    radial-gradient(#131310 1px, transparent 1.5px) 0 0 / 4px 4px,
+    #877760;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 2px #121211,
+    inset 0 3px 5px #0009;
+}
+.patch-unit[data-stage='amp'] .patch-dial::before {
+  display: none;
+}
+.patch-terminal {
+  display: grid;
+  place-items: center;
+  width: 65px;
+  height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(#41403f, #282827);
+  box-shadow:
+    inset 0 1px #ffffff43,
+    0 0 0 1px #0c0c0c,
+    0 3px 5px #0008;
+  color: #fcfaf3;
+  font-weight: 760;
+  letter-spacing: -0.01em;
+  font-size: 13px;
+  text-align: center;
+  padding: 0 3px;
+  line-height: 1.07;
+  overflow-wrap: anywhere;
+}
+.patch-terminal:is([data-stage='mix'], [data-stage='split']) {
+  height: 102px;
+  font-size: 12px;
+}
+#patchSurface .patch-jack {
+  position: absolute;
+  z-index: 3;
+  width: 25px;
+  height: 32px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 7px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.patch-jack[data-pin^='in:'],
+.reverse .patch-jack[data-pin^='out:'] {
+  left: 0;
+}
+.patch-jack[data-pin^='out:'],
+.reverse .patch-jack[data-pin^='in:'] {
+  left: 100%;
+}
+.patch-jack::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 13px;
+  background:
+    linear-gradient(90deg, transparent 30%, #121312 31% 37%, transparent 38% 61%, #161716 62% 69%, transparent 70%),
+    linear-gradient(#161816, #a3a496 16%, #fff7ce 26%, #ceb078 50%, #6b5d49 72%, #111);
+  border-radius: 3px;
+  border: 1px solid #131312;
+  box-shadow: 0 1px 3px #0008;
+}
+#patchSurface .north,
+#patchSurface .south {
+  left: 50%;
+}
+#patchSurface .north {
+  top: 0;
+}
+#patchSurface .south {
+  top: 100%;
+}
+.north::before,
+.south::before {
+  rotate: 90deg;
+}
+#patchSurface .port-A {
+  top: 19%;
+}
+#patchSurface .port-B {
+  top: 81%;
+}
+.port-A::after,
+.port-B::after {
+  position: absolute;
+  content: 'A';
+  color: var(--lane-a);
+  font-size: 13px;
+  font-weight: 800;
+}
+.port-B::after {
+  content: 'B';
+  color: var(--lane-b);
+}
+[data-stage='mix'] .patch-jack::after {
+  right: 27px;
+}
+[data-stage='split'] .patch-jack::after {
+  left: 27px;
+}
+#patchSurface button:focus-visible {
+  outline: 3px solid #ffe27d;
+  outline-offset: 1px;
+}
+.patch-jack.target::before {
+  outline: 2px dashed #ffe077;
+  outline-offset: 2px;
+}
+.patch-jack:is(.hot, .waiting)::before {
+  background: #ffce50;
+  box-shadow: 0 0 9px 4px #ffbb447a;
+  outline: 2px solid white;
+}
+#patchSurface .patch-handle:active {
+  cursor: grabbing;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .patch-jack:hover::before {
+    outline: 2px solid white;
+  }
+  .patch-stomp:hover .patch-switch {
+    filter: brightness(1.14);
+  }
+  .patch-handle:hover .patch-name {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+@media (max-width: 950px) {
+  #ampDialog.patch-open {
+    padding-inline: 12px;
+  }
+  .patch-terminal {
+    width: 54px;
+    font-size: 11px;
+  }
+  .patch-terminal:is([data-stage='mix'], [data-stage='split']) {
+    font-size: 10px;
+  }
+}
+@media (max-width: 680px) {
+  #ampDialog.patch-open {
+    padding-inline: 8px;
+  }
+  #ampDialog > .board-bar {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  #ampTitle {
+    font-size: 18px;
+  }
+  #ampDialog > .board-bar .icon-btn {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  #boardToggle {
+    order: 1;
+    margin-left: 0;
+    padding-inline: 10px;
+  }
+  #ampBypass {
+    margin-left: auto;
+  }
+  .patch-open .tone-picker {
+    margin-bottom: 6px;
+  }
+  #ampDialog .patch-tools {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #patchBlendWrap {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  #patchBlendWrap button {
+    min-width: 60px;
+  }
+  #patchDefault {
+    font-size: 13px;
+  }
+  .patch-inspector {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #patchAmount {
+    flex: 1;
+  }
+  #patchSelection {
+    font-size: 14px;
+  }
+  .patch-moves {
+    justify-content: flex-end;
+  }
+  #patchPath {
+    flex: 1;
+  }
+  #patchTip {
+    font-size: 13px;
+  }
+  .patch-open .amp-row.amp-transport {
+    position: static;
+  }
+  .patch-terminal {
+    width: 35px;
+    min-height: 47px;
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+  .patch-terminal > span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .patch-terminal:is([data-stage='mix'], [data-stage='split']) {
+    height: 100px;
+  }
+  #patchSurface .patch-jack {
+    width: 22px;
+  }
+  .patch-jack::before {
+    width: 13px;
+    height: 11px;
+  }
+  .port-A::after,
+  .port-B::after {
+    font-size: 11px;
+  }
+  [data-stage='mix'] .patch-jack::after {
+    right: 22px;
+  }
+  [data-stage='split'] .patch-jack::after {
+    left: 22px;
+  }
+  .cable-shadow {
+    stroke-width: 6.5;
+  }
+  .cable-core {
+    stroke-width: 4.5;
+  }
+  .patch-handle {
+    font-size: clamp(10.5px, calc(var(--box-w) * 0.13), 12px);
+    padding-inline: 8px;
+  }
+  .patch-unit {
+    border-radius: 7px;
+  }
+}
+@media (max-width: 460px) {
+  .patch-inspector .patch-moves {
+    width: 100%;
+  }
+  .patch-open .tone-choices button {
+    width: 30px;
+  }
+  #patchDefault {
+    font-size: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .cable-core {
+    stroke: CanvasText;
+  }
+  .patch-jack::before {
+    background: ButtonText;
+  }
+  .patch-unit {
+    border: 2px solid CanvasText;
+  }
+}

@@ -50,6 +50,7 @@ const styles = [
   'order',
   'songbook',
   'amp',
+  'pedalboard',
   'songwriter'
 ];
 const scripts = [
@@ -76,10 +77,12 @@ const scripts = [
   'songs',
   'songbook',
   'tones',
+  'routing',
   'ir',
   'captures',
   'amp',
   'input',
+  'pedalboard',
   'controls'
 ];
 

@@ -1,8 +1,10 @@
-//! A mono guitar chain and stereo ambience per WebAssembly instance.
+//! Reorderable guitar effects with one parallel split and stereo output.
 mod cabinet;
+mod routing;
 mod space;
 
-use space::{Line, Space};
+use routing::{Route, Router, SERIES};
+use space::Line;
 use std::cell::RefCell;
 use std::f32::consts::{PI, TAU};
 
@@ -67,7 +69,7 @@ struct Tone {
     modulation: [f32; 8],
     space: [f32; 5],
     delay_ms: f32,
-    dry: bool,
+    active: u32,
 }
 
 impl Tone {
@@ -126,10 +128,24 @@ impl Tone {
             _ => [0., 100., 0., 1000., 0., 4400.],
         };
         let pedals = [gate, comp, wah, octave, boost, overdrive, grunge, fuzz];
-        let dry = amp == 0.0
-            && cab[0] == 0.0
-            && pedals == [0.0; 8]
-            && [chorus, flange, phaser, tremolo, slap, echo, room, hall] == [0.0; 8];
+        // Stage numbers double as bit positions for routing a dry lane.
+        let amounts = pedals.into_iter().chain([
+            amp + cab[0],
+            chorus,
+            flange,
+            phaser,
+            tremolo,
+            slap,
+            echo,
+            room,
+            hall,
+        ]);
+        let mut active = 0;
+        for (id, amount) in amounts.enumerate() {
+            if amount != 0.0 {
+                active |= 1 << id;
+            }
+        }
         Self {
             pedals,
             amp: [
@@ -158,7 +174,7 @@ impl Tone {
             ],
             space: [slap, echo, room, hall, feedback],
             delay_ms: p[22].clamp(50.0, 1000.0),
-            dry,
+            active,
         }
     }
 
@@ -174,6 +190,11 @@ impl Tone {
         adjust(&mut self.cab, &target.cab);
         adjust(&mut self.modulation, &target.modulation);
         adjust(&mut self.space, &target.space);
+        self.active = if step == 1.0 {
+            target.active
+        } else {
+            self.active | target.active
+        };
         self.delay_ms = target.delay_ms; // The delay crossfades its own taps.
     }
 }
@@ -181,6 +202,8 @@ impl Tone {
 #[derive(Default)]
 struct Pedals {
     level: f32,
+    comp_level: f32,
+    fuzz_level: f32,
     gate: f32,
     envelope: f32,
     wah: Filter,
@@ -196,58 +219,78 @@ struct Pedals {
     fuzz_tone: Filter,
 }
 
+// The standard pedal order shares the pickup envelope across dynamics and fuzz.
+// A moved pedal follows its local input, including the effects before it in its lane.
+fn follow(level: &mut f32, x: f32, g: f32) -> f32 {
+    let delta = x.abs() - *level;
+    *level += g * delta * if delta > 0.0 { 650.0 } else { 6.0 };
+    *level
+}
+
 impl Pedals {
-    fn sample(
-        &mut self,
-        mut x: f32,
-        g: f32,
-        [gate, comp, wah, octave, boost, overdrive, grunge, fuzz]: [f32; 8],
-    ) -> f32 {
-        // Follow the pick quickly. A soft knee and slower release keep the gate quiet between notes.
-        let delta = x.abs() - self.level;
-        self.level += g * delta * if delta > 0.0 { 650.0 } else { 6.0 };
-        if gate > 0.0 {
-            let threshold = gate * (0.0005 + 0.026 * gate * gate);
-            let open = (self.level / threshold - 0.5).clamp(0.0, 1.0);
-            self.gate += (open - self.gate) * g * if open > self.gate { 720.0 } else { 22.0 };
-            x *= self.gate;
+    fn stage(&mut self, id: u8, x: f32, g: f32, amount: f32, linked: bool) -> f32 {
+        match id {
+            0 => {
+                let level = follow(&mut self.level, x, g);
+                if amount == 0.0 {
+                    return x;
+                }
+                let threshold = amount * (0.0005 + 0.026 * amount * amount);
+                let open = (level / threshold - 0.5).clamp(0.0, 1.0);
+                self.gate += (open - self.gate) * g * if open > self.gate { 720.0 } else { 22.0 };
+                x * self.gate
+            }
+            1 => {
+                let level = if linked {
+                    self.level
+                } else {
+                    follow(&mut self.comp_level, x, g)
+                };
+                x * (1.0 + amount * ((0.11 / (0.022 + level)).sqrt() - 1.0))
+            }
+            2 => {
+                let delta = x.abs() - self.envelope;
+                self.envelope += g * delta * if delta > 0.0 { 500.0 / PI } else { 13.0 / PI };
+                let sweep = 300.0 + 2200.0 * self.envelope / (0.12 + self.envelope);
+                let (_, band) = self.wah.split(x, g * sweep, 0.35);
+                x + amount * (1.15 * band - 0.4 * x)
+            }
+            3 => {
+                // Full-wave rectification doubles the frequency. Remove its DC component.
+                let rectified = 0.5 * (x.abs() + self.rectified);
+                self.rectified = x.abs();
+                self.dc += (rectified - self.dc) * (120.0 * g);
+                x + amount * (1.7 * (rectified - self.dc) - 0.8 * x)
+            }
+            4 => x * (1.0 + 2.0 * amount),
+            5 => {
+                let (low, mid) = self.hump.split(x, g * 750.0, 1.0);
+                let driven = self
+                    .overdrive
+                    .clip((x - 0.52 * low + 0.7 * mid) * (3.0 + 22.0 * amount));
+                let (soft, _) = self.warm.split(driven, g * 3200.0, 1.4);
+                x + amount * (0.13 * soft - 0.84 * x)
+            }
+            6 => {
+                let clipped = self.grunge.clip(x * (9.0 + 58.0 * amount));
+                let (_, notch) = self.scoop.split(clipped, g * 820.0, 0.9);
+                let (dirt, _) = self
+                    .grunge_tone
+                    .split(clipped - 0.66 * notch, g * 4100.0, 1.45);
+                x + amount * (0.11 * dirt - x)
+            }
+            7 => {
+                let level = if linked {
+                    self.level
+                } else {
+                    follow(&mut self.fuzz_level, x, g)
+                };
+                let square = self.fuzz.clip(x * (30.0 + 270.0 * amount));
+                let (buzz, _) = self.fuzz_tone.split(square, g * 5800.0, 1.2);
+                x + amount * (0.066 * buzz * (180.0 * level).min(1.0) - x)
+            }
+            _ => unreachable!(),
         }
-        if comp > 0.0 {
-            x *= 1.0 + comp * ((0.11 / (0.022 + self.level)).sqrt() - 1.0);
-        }
-
-        let delta = x.abs() - self.envelope;
-        self.envelope += g * delta * if delta > 0.0 { 500.0 / PI } else { 13.0 / PI };
-        let sweep = 300.0 + 2200.0 * self.envelope / (0.12 + self.envelope);
-        let (_, band) = self.wah.split(x, g * sweep, 0.35);
-        x += wah * (1.15 * band - 0.4 * x);
-
-        // Full-wave rectification doubles the frequency. Remove its DC component.
-        let rectified = 0.5 * (x.abs() + self.rectified);
-        self.rectified = x.abs();
-        self.dc += (rectified - self.dc) * (120.0 * g);
-        x += octave * (1.7 * (rectified - self.dc) - 0.8 * x);
-        x *= 1.0 + 2.0 * boost;
-
-        // Push the mids into the overdrive, then soften the upper harmonics.
-        let (low, mid) = self.hump.split(x, g * 750.0, 1.0);
-        let driven = self
-            .overdrive
-            .clip((x - 0.52 * low + 0.7 * mid) * (3.0 + 22.0 * overdrive));
-        let (soft, _) = self.warm.split(driven, g * 3200.0, 1.4);
-        x += overdrive * (0.13 * soft - 0.84 * x);
-
-        let clipped = self.grunge.clip(x * (9.0 + 58.0 * grunge));
-        let (_, notch) = self.scoop.split(clipped, g * 820.0, 0.9);
-        let (dirt, _) = self
-            .grunge_tone
-            .split(clipped - 0.66 * notch, g * 4100.0, 1.45);
-        x += grunge * (0.11 * dirt - x);
-
-        // The fuzz clips both peaks hard and cuts out as the note dies away.
-        let square = self.fuzz.clip(x * (30.0 + 270.0 * fuzz));
-        let (buzz, _) = self.fuzz_tone.split(square, g * 5800.0, 1.2);
-        x + fuzz * (0.066 * buzz * (180.0 * self.level).min(1.0) - x)
     }
 }
 
@@ -337,19 +380,85 @@ fn limit(x: f32) -> f32 {
     }
 }
 
-struct Chain {
+struct Voice {
     rate: f32,
-    started: bool,
-    tone: Tone,
-    target: Tone,
-    ramp: u32,
     pedals: Pedals,
     head: Head,
     cabinet: cabinet::Cabinet,
     motion: Modulation,
     chorus: Line,
     flange: Line,
-    space: Space,
+}
+
+impl Voice {
+    fn new(rate: f32) -> Self {
+        Self {
+            rate,
+            pedals: Pedals::default(),
+            head: Head::default(),
+            cabinet: cabinet::Cabinet::new((rate * FADE_SECONDS) as u32),
+            motion: Modulation::default(),
+            chorus: Line::new(0.024 * rate + 2.0),
+            flange: Line::new(0.005 * rate + 2.0),
+        }
+    }
+
+    fn clear(&mut self) {
+        self.pedals = Pedals::default();
+        self.head = Head::default();
+        self.cabinet.clear();
+        self.motion = Modulation::default();
+        self.chorus.clear();
+        self.flange.clear();
+    }
+
+    fn stage(&mut self, id: u8, x: f32, t: &Tone, linked: bool) -> f32 {
+        let g = PI / self.rate;
+        let [chorus, flange, phaser, tremolo, ch, fl, ph, tr] = t.modulation;
+        let m = &mut self.motion;
+        match id {
+            0..=7 => self.pedals.stage(id, x, g, t.pedals[id as usize], linked),
+            8 => {
+                let (preamp, modelled) = self.head.sample(x, g, t);
+                self.cabinet.sample(preamp, modelled)
+            }
+            9 => {
+                let seconds = 0.012 + 0.009 * m.chorus.next(ch / self.rate);
+                let double = delayed(&mut self.chorus, x, seconds * self.rate, 0.0);
+                x + chorus * (0.56 * double - 0.27 * x)
+            }
+            10 => {
+                let seconds = 0.0004 + 0.0044 * m.flange.next(fl / self.rate);
+                let comb = delayed(&mut self.flange, x, seconds * self.rate, 0.43 * flange);
+                x + flange * (0.52 * comb - 0.34 * x)
+            }
+            11 => {
+                // Four swept all-pass stages create two moving notches.
+                let sweep = m.phaser.next(ph / self.rate);
+                let g = PI * (190.0 + 2200.0 * sweep * sweep) / self.rate;
+                let a = (g - 1.0) / (g + 1.0);
+                let mut y = x + 0.32 * phaser * m.feedback;
+                for state in &mut m.stages {
+                    let out = a * y + *state;
+                    *state = y - a * out;
+                    y = out;
+                }
+                m.feedback = y;
+                x + phaser * (0.48 * y - 0.44 * x)
+            }
+            12 => x * (1.0 - tremolo * m.tremolo.next(tr / self.rate)) * (1.0 + 0.45 * tremolo),
+            _ => unreachable!(),
+        }
+    }
+}
+
+struct Chain {
+    rate: f32,
+    started: bool,
+    tone: Tone,
+    target: Tone,
+    ramp: u32,
+    router: Router,
 }
 
 impl Chain {
@@ -361,43 +470,31 @@ impl Chain {
             target: tone,
             started: false,
             ramp: 0,
-            pedals: Pedals::default(),
-            head: Head::default(),
-            cabinet: cabinet::Cabinet::new((rate * FADE_SECONDS) as u32),
-            motion: Modulation::default(),
-            chorus: Line::new(0.024 * rate + 2.0),
-            flange: Line::new(0.005 * rate + 2.0),
-            space: Space::new(rate),
+            router: Router::new(rate),
         }
     }
 
     fn clear(&mut self) {
-        self.pedals = Pedals::default();
-        self.head = Head::default();
-        self.cabinet.clear();
-        self.motion = Modulation::default();
-        self.chorus.clear();
-        self.flange.clear();
-        self.space.clear();
+        self.router.clear();
         self.tone = self.target;
         self.ramp = 0;
         self.started = false;
     }
 
     fn configure(&mut self, knobs: Params) {
-        let dry = self.ramp == 0 && self.target.dry;
+        let dry = self.ramp == 0 && self.target.active == 0;
         self.target = Tone::new(knobs);
         // Keep the outgoing speaker steady during a fade to a captured cabinet.
-        if self.cabinet.selected() {
-            self.target.dry = false;
+        if self.router.cabinet().selected() {
+            self.target.active |= 1 << 8;
             self.target.cab = self.tone.cab;
-        } else if self.cabinet.entering_model() {
+        } else if self.router.cabinet().entering_model() {
             self.tone.cab = self.target.cab;
         }
-        if self.started && !(dry && self.target.dry) {
+        if self.started && !(dry && self.target.active == 0) {
             // Engage an idle gate from unity to avoid cutting a sustained note.
             if self.tone.pedals[0] == 0.0 {
-                self.pedals.gate = 1.0;
+                self.router.open_gate();
             }
             self.ramp = (self.rate * FADE_SECONDS) as u32;
         } else {
@@ -405,63 +502,27 @@ impl Chain {
         }
     }
 
-    fn modulate(&mut self, mut x: f32) -> f32 {
-        let [chorus, flange, phaser, tremolo, ch, fl, ph, tr] = self.tone.modulation;
-        let m = &mut self.motion;
-        // The chorus detunes a longer copy. The flanger feeds its short tap back.
-        let seconds = 0.012 + 0.009 * m.chorus.next(ch / self.rate);
-        let double = delayed(&mut self.chorus, x, seconds * self.rate, 0.0);
-        x += chorus * (0.56 * double - 0.27 * x);
-        let seconds = 0.0004 + 0.0044 * m.flange.next(fl / self.rate);
-        let comb = delayed(&mut self.flange, x, seconds * self.rate, 0.43 * flange);
-        x += flange * (0.52 * comb - 0.34 * x);
-
-        // Four swept all-pass stages create two moving notches against the dry sound.
-        let sweep = m.phaser.next(ph / self.rate);
-        let g = PI * (190.0 + 2200.0 * sweep * sweep) / self.rate;
-        let a = (g - 1.0) / (g + 1.0);
-        let mut y = x + 0.32 * phaser * m.feedback;
-        for state in &mut m.stages {
-            let out = a * y + *state;
-            *state = y - a * out;
-            y = out;
-        }
-        m.feedback = y;
-        x += phaser * (0.48 * y - 0.44 * x);
-        // Compensate part of the drop in average level at deeper settings.
-        x * (1.0 - tremolo * m.tremolo.next(tr / self.rate)) * (1.0 + 0.45 * tremolo)
-    }
-
     fn sample(&mut self, input: f32) -> (f32, f32) {
         if self.ramp > 0 {
             self.tone.approach(&self.target, 1.0 / self.ramp as f32);
             self.ramp -= 1;
-            if self.ramp == 0 && self.target.dry {
+            if self.ramp == 0 && self.target.active == 0 {
                 self.clear();
             }
         }
         self.started = true;
-        if self.ramp == 0 && self.target.dry {
+        if self.ramp == 0 && self.target.active == 0 {
             return (input, input);
         }
-
-        let g = PI / self.rate;
-        let x = self.pedals.sample(input, g, self.tone.pedals);
-        let (preamp, modelled) = self.head.sample(x, g, &self.tone);
-        let x = self.cabinet.sample(preamp, modelled);
-        let x = self.modulate(x);
-        let [slap, echo, room, hall, feedback] = self.tone.space;
-        let (left, right) =
-            self.space
-                .sample(x, [slap, echo, room, hall], self.tone.delay_ms, feedback);
-        (limit(left), limit(right))
+        self.router.sample(input, &self.tone)
     }
 }
 
 // The worklet writes the input over the left channel and reads two planar outputs.
 // Only init allocates storage. All views stay valid across edits and channel resets.
 struct Engine {
-    chain: Option<Chain>,
+    chain: Option<Box<Chain>>,
+    route: Route,
     params: Params,
     audio: [f32; 2048],
     impulse: Vec<f32>,
@@ -470,6 +531,7 @@ struct Engine {
 thread_local! {
     static ENGINE: RefCell<Engine> = const { RefCell::new(Engine {
         chain: None,
+        route: SERIES,
         params: [0.0; 28],
         audio: [0.0; 2048],
         impulse: Vec::new(),
@@ -479,7 +541,8 @@ thread_local! {
 #[no_mangle]
 pub extern "C" fn init(rate: f32) -> *mut f32 {
     ENGINE.with_borrow_mut(|engine| {
-        engine.chain = Some(Chain::new(rate.clamp(8000.0, 384000.0)));
+        engine.chain = Some(Box::new(Chain::new(rate.clamp(8000.0, 384000.0))));
+        engine.route = SERIES;
         engine.impulse = vec![0.0; cabinet::CAPACITY];
         engine.audio.as_mut_ptr()
     })
@@ -488,6 +551,20 @@ pub extern "C" fn init(rate: f32) -> *mut f32 {
 #[no_mangle]
 pub extern "C" fn params() -> *mut f32 {
     ENGINE.with_borrow_mut(|engine| engine.params.as_mut_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn route() -> *mut u8 {
+    ENGINE.with_borrow_mut(|engine| engine.route.as_mut_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn set_route(blend: f32) -> u32 {
+    ENGINE.with_borrow_mut(|e| {
+        let Some(chain) = &mut e.chain else { return 0 };
+        let playing = chain.started && !(chain.ramp == 0 && chain.target.active == 0);
+        chain.router.set(e.route, blend, playing) as u32
+    })
 }
 
 #[no_mangle]
@@ -500,7 +577,7 @@ pub extern "C" fn set_impulse(count: usize) {
     ENGINE.with_borrow_mut(|engine| {
         if let Some(chain) = &mut engine.chain {
             let taps = &engine.impulse[..count.min(engine.impulse.len())];
-            chain.cabinet.set(taps, chain.started);
+            chain.router.set_impulse(taps, chain.started);
         }
     })
 }
@@ -632,7 +709,8 @@ mod tests {
         for i in 0..2100 {
             let captured = (START..STOP).contains(&i);
             if i == START || i == STOP {
-                amp.cabinet.set(if captured { &ir } else { &[] }, true);
+                amp.router
+                    .set_impulse(if captured { &ir } else { &[] }, true);
                 knobs[7] = if captured { 1.0 } else { 0.0 };
                 amp.configure(knobs);
             }
