@@ -142,7 +142,7 @@ $('byChord').onclick = () => {
 $('rowShortcut').onclick = () => {
   openRows();
   $('shapesTitle').focus({ preventScroll: true });
-  document.querySelector('.voicings').scrollIntoView({ block: 'start' });
+  $('shapesTitle').scrollIntoView({ block: 'start' });
 };
 $('rowLoop').onclick = () => {
   if (backing) {

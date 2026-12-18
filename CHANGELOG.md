@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.1 (2026-12-18)
+
+### Changed
+
+- Use the full window for the editor. The fretboard sits above the progression, with voicings alongside on screens wider than 1280 pixels and below on smaller screens.
+- Keep playback and editing controls in consistent positions across languages. Show the current voicing number and retain the list position when switching languages.
+
 ## 1.8.0 (2026-12-18)
 
 ### Added

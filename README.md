@@ -8,7 +8,9 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.8.0](CHANGELOG.md) includes the chord wheel, all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
+[Version 1.8.1](CHANGELOG.md) includes the chord wheel, all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
+
+The fretboard sits directly below the current chord, with the progression editor underneath. On screens wider than 1280 pixels, compare voicings alongside the editor. At 1280 pixels and below, scroll down to **Voicings** or use the shortcut in a progression.
 
 ## Choose a language
 

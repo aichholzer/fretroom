@@ -476,7 +476,9 @@ function refreshLanguage() {
   }
   if (scale) {
     setMapEditing(mapEditing);
+    const scroll = $('scaleChords').scrollTop;
     buildScaleChords($('chordFilter').value);
+    $('scaleChords').scrollTop = scroll;
     renderPositions();
   }
   syncPatternOptions(styles, picking);
@@ -496,3 +498,12 @@ function refreshLanguage() {
 
 buildNeck();
 lookup(parse('Cadd9'));
+
+// Reframe the chosen frets when the voicings column changes the available width.
+new ResizeObserver(() => {
+  if (scale?.range) {
+    focusRange(scale.range);
+  } else {
+    showShape();
+  }
+}).observe($('scroll'));

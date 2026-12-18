@@ -389,6 +389,8 @@ function translateSteps() {
   const index = [...list.children].indexOf(active);
   const checked = [...list.querySelectorAll('input:checked')].map((input) => input.value);
   const scroll = list.scrollTop;
+  const rows = $('progressionRows');
+  const rowScroll = rows.scrollTop;
   renderBeatOptions();
   translateSections();
   nameProgression(songName, catalogueTitle);
@@ -401,6 +403,7 @@ function translateSteps() {
     updateSelection();
   }
   list.scrollTop = scroll;
+  rows.scrollTop = rowScroll;
   if (active) {
     const fraction = active.style.getPropertyValue('--fraction');
     list.children[index].setAttribute('aria-current', 'step');

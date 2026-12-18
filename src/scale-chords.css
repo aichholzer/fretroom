@@ -8,18 +8,25 @@
 }
 #chordPicker {
   gap: 16px;
-  margin-top: 15px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .chord-tools {
   gap: 13px;
   flex-shrink: 0;
 }
 #chordHeading {
+  width: 168px;
   font-size: 15px;
   font-weight: 680;
 }
+#chordTabs {
+  display: grid;
+  grid-template-columns: 100px 136px 94px;
+}
 #chordTabs button {
-  padding: 0 10px;
+  padding: 0 4px;
   gap: 4px;
 }
 #chordCount {
@@ -125,30 +132,12 @@
   margin-left: auto;
 }
 #chordFilter {
+  width: 228px;
   height: 36px;
   font-size: 14px;
 }
 #filterWrap svg {
   top: 10px;
-}
-@media (max-width: 580px) {
-  #chordPicker.expanded #chordHeading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
-  #chordFilter {
-    max-width: 115px;
-    padding: 0 22px 0 9px;
-  }
-}
-@media (max-width: 370px) {
-  #chordFilter {
-    max-width: 95px;
-    font-size: 13px;
-  }
 }
 #chordPicker.expanded #scaleChords {
   display: block;
@@ -183,7 +172,7 @@
   font-size: 14px;
   padding-inline: 10px;
 }
-@media (max-width: 1140px) {
+@container editor (width < 1270px) {
   #chordPicker {
     display: block;
   }
@@ -191,15 +180,17 @@
     margin-bottom: 10px;
   }
 }
-@media (max-width: 740px) {
+@container editor (width < 840px) {
   .chord-tools {
-    justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px 4px;
   }
+  #chordPicker.expanded #chordHeading {
+    flex-basis: 100%;
+  }
   #chordTabs button {
     font-size: 13px;
-    padding-inline: 8px;
+    padding-inline: 4px;
   }
   #chordHeading {
     font-size: 14px;
@@ -221,12 +212,27 @@
     min-height: 36px;
   }
 }
-@media (max-width: 580px) {
+@container editor (width < 640px) {
   #chordPicker {
     margin-top: 12px;
   }
-  #chordTabs button {
-    padding-inline: 7px;
+  #chordTabs {
+    width: 100%;
+    grid-template-columns: 1fr 1.5fr 1fr;
+  }
+  .chord-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #filterWrap {
+    margin-left: 0;
+  }
+  #chordFilter {
+    width: 100%;
+    max-width: none;
+  }
+  #filterWrap label {
+    width: 100%;
   }
   #chordPicker:not(.expanded) #scaleChords {
     padding: 1px;
@@ -250,9 +256,9 @@
     outline-offset: -2px;
   }
 }
-@media (max-width: 385px) {
+@container editor (width < 380px) {
   #chordTabs button {
-    padding-inline: 5px;
+    padding-inline: 0;
     font-size: 12px;
   }
   #chordHeading {

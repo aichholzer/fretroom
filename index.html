@@ -32,7 +32,9 @@
   --hover: #c5390e;
   --shadow: 0 3px 7px #27291605, 0 1px 2px #27291605;
   --tiny: 9px;
-  --radius: 19px;
+  --radius: 16px;
+  --gutter: clamp(16px, 2vw, 48px);
+  --section-gap: 24px;
   --string: 39px;
 }
 @media (prefers-color-scheme: dark) {
@@ -53,6 +55,17 @@
 }
 * {
   box-sizing: border-box;
+}
+html {
+  background: var(--paper);
+  scrollbar-gutter: stable;
+}
+::selection {
+  background: var(--tint);
+  color: var(--accent-deep);
+}
+input {
+  caret-color: var(--accent-deep);
 }
 body {
   margin: 0;
@@ -117,7 +130,7 @@ p {
 h2 {
   font-size: 21px;
   font-weight: 740;
-  letter-spacing: -0.042em;
+  letter-spacing: -0.035em;
 }
 h3 {
   font-size: 16px;
@@ -141,8 +154,23 @@ h3 {
   height: 17px;
 }
 .wrap {
-  width: min(1152px, 90%);
-  margin: auto;
+  margin-inline: var(--gutter);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--section-gap);
+  margin-block: var(--section-gap) 32px;
+}
+.core {
+  container: editor / inline-size;
+  min-width: 0;
+}
+@media (width > 1280px) {
+  .workspace {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
 }
 footer,
 footer p,
@@ -194,9 +222,9 @@ header {
 }
 .topbar {
   display: grid;
-  grid-template-columns: 1fr minmax(300px, 38%) 1fr;
+  grid-template-columns: 1fr min(38%, 640px) 1fr;
   align-items: center;
-  height: 84px;
+  height: 76px;
   gap: 20px;
 }
 .brand,
@@ -217,7 +245,7 @@ header {
 .brand {
   gap: 9px;
   font-size: 28px;
-  letter-spacing: -0.058em;
+  letter-spacing: -0.04em;
   font-weight: 820;
 }
 .brand svg {
@@ -324,6 +352,9 @@ kbd {
 }
 .language {
   position: relative;
+  width: 44px;
+  min-height: 40px;
+  justify-content: center;
   gap: 4px;
   font-weight: 700;
   color: var(--muted);
@@ -341,6 +372,16 @@ kbd {
 .language:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+#tuning {
+  width: 236px;
+  justify-content: flex-end;
+  min-height: 40px;
+}
+#tuningName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #help {
   color: var(--muted);
@@ -505,7 +546,6 @@ dialog p,
 }
 
 /* Chord name and transport */
-.overview,
 .board-bar,
 .shapes-bar,
 .below {
@@ -515,40 +555,44 @@ dialog p,
   gap: 16px;
 }
 .overview {
-  padding: 38px 2px 35px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 424px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 #result {
   min-width: 0;
-  gap: 27px;
-  min-height: 77px;
+  min-height: 80px;
+  gap: 20px;
 }
 h1 {
-  font-size: 72px;
+  flex: none;
+  max-width: 52%;
+  font-size: 3.75rem;
   font-weight: 760;
   line-height: 1.05;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 h1.long {
-  font-size: clamp(35px, 4.2vw, 58px);
+  font-size: 2.5rem;
 }
 h1.small {
-  font-size: clamp(24px, 3.3vw, 44px);
-}
-h1:not(.long, .small) {
-  flex-shrink: 0;
-  max-width: 58%;
+  font-size: 2rem;
 }
 .summary {
   min-width: 0;
   overflow-wrap: anywhere;
-  padding-left: 27px;
+  padding-left: 20px;
   border-left: 1px solid var(--border);
 }
 #fullName {
-  font-size: 19px;
-  font-weight: 610;
-  letter-spacing: -0.022em;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  font-weight: 640;
+  letter-spacing: -0.02em;
 }
 #tones {
   display: flex;
@@ -576,7 +620,9 @@ h1:not(.long, .small) {
   color: var(--accent-deep);
 }
 .listen {
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 96px;
+  gap: 8px;
 }
 .action {
   font-weight: 690;
@@ -608,19 +654,31 @@ h1:not(.long, .small) {
   border-color: var(--muted);
 }
 .listen button {
-  min-width: 148px;
+  padding-inline: 8px;
+  font-size: 15px;
+  min-height: 46px;
 }
 
 /* Fretboard */
-.board {
-  padding: 22px 29px 23px;
+.board,
+#practice {
+  padding: 20px;
   background: var(--surface);
-  box-shadow: var(--shadow);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 .actions {
-  gap: 20px;
+  gap: 12px;
+}
+.actions .switch {
+  display: grid;
+  grid-template-columns: 76px 96px;
+}
+.actions .switch button {
+  padding-inline: 4px;
+}
+.actions .text-button {
+  width: 104px;
 }
 .switch {
   display: inline-flex;
@@ -653,7 +711,7 @@ h1:not(.long, .small) {
 }
 .instrument {
   display: flex;
-  margin: 23px -2px 0;
+  margin: 20px -2px 0;
   user-select: none;
 }
 #heads {
@@ -908,13 +966,13 @@ h1:not(.long, .small) {
   }
 }
 .below {
-  margin-top: 21px;
+  margin-top: 16px;
   font-size: 14px;
   color: var(--muted);
 }
 .legend {
   flex-wrap: wrap;
-  gap: 6px 23px;
+  gap: 8px 20px;
 }
 .legend span,
 .tip {
@@ -941,21 +999,22 @@ h1:not(.long, .small) {
   height: 15px;
   stroke-width: 2.5;
 }
+.tip {
+  max-width: 46%;
+  min-height: 40px;
+}
 .tip .icon {
   width: 16px;
   height: 16px;
 }
 
 /* Comparison diagrams */
-.voicings {
-  margin: 31px 0 40px;
-}
 .stepper {
   gap: 8px;
 }
 .step {
-  height: 33px;
-  width: 33px;
+  height: 40px;
+  width: 40px;
   border-radius: var(--tiny);
 }
 .step .icon {
@@ -964,8 +1023,7 @@ h1:not(.long, .small) {
 }
 #choices {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
+  gap: 12px;
   margin-top: 16px;
 }
 .voicing {
@@ -978,12 +1036,12 @@ h1:not(.long, .small) {
   background: var(--surface);
   padding: 16px 6px 14px;
   border: 1px solid var(--line);
-  box-shadow: var(--shadow);
 }
 .voicing:hover {
   border-color: var(--accent);
 }
 .voicing[aria-pressed='true'] {
+  background: var(--tint);
   box-shadow: inset 0 0 0 1px var(--accent);
   border-color: var(--accent);
 }
@@ -1023,72 +1081,132 @@ h1:not(.long, .small) {
 @media (max-height: 830px) and (min-width: 901px) {
   :root {
     --string: 35px;
+    --section-gap: 16px;
   }
   .topbar {
-    height: 72px;
-  }
-  .overview {
-    padding-block: 24px;
-  }
-  h1 {
-    font-size: 66px;
-  }
-  .board {
-    padding-block: 17px 19px;
+    height: 68px;
   }
   .instrument,
   .below {
-    margin-top: 16px;
-  }
-  .voicings {
-    margin-top: 20px;
-  }
-  #choices {
     margin-top: 12px;
   }
-  .voicing {
-    padding-block: 13px;
-  }
-  .voicing .diagram {
-    width: 96px;
+  .board,
+  #practice {
+    padding-block: 16px;
   }
 }
-@media (max-width: 1060px) {
-  .wrap {
-    width: 93%;
+@container editor (width < 1060px) {
+  .tip {
+    display: none;
   }
-  #choices {
-    gap: 10px;
+  .overview {
+    grid-template-columns: minmax(0, 1fr) 390px;
   }
-  .board {
-    padding-inline: 22px;
+  .listen {
+    grid-template-columns: 1fr 1fr 86px;
+  }
+  .listen button {
+    font-size: 14px;
+    gap: 6px;
   }
   #result {
-    gap: 17px;
-  }
-  h1 {
-    font-size: 60px;
+    gap: 16px;
   }
   .summary {
-    padding-left: 17px;
+    padding-left: 16px;
+  }
+  h1 {
+    font-size: 3.25rem;
+  }
+  #fullName {
+    font-size: 1rem;
+  }
+}
+/* Reserve a second line for the names of extended chords in narrow columns. */
+@container editor (790px <= width < 980px) {
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) {
+    min-height: 132px;
+  }
+}
+@container editor (width < 790px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .listen {
+    grid-template-columns: 1fr 1fr min(22%, 120px);
+  }
+  #result {
+    min-height: 68px;
+  }
+  .board,
+  #practice {
+    padding: 16px;
+  }
+}
+@container editor (width < 520px) {
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) h1 {
+    font-size: 1.875rem;
+    max-width: 100%;
+  }
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) .summary {
+    padding-left: 0;
+    border: none;
+    min-height: 68px;
+  }
+  #chordLegend .legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .board,
+  #practice {
+    padding: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions .divider {
+    display: none;
+  }
+  .actions .switch {
+    grid-template-columns: 56px 78px;
+  }
+  .actions .text-button {
+    width: 76px;
+  }
+  .actions .icon {
+    display: none;
+  }
+}
+@container editor (width < 360px) {
+  h1 {
+    font-size: 2.75rem;
+  }
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) .summary {
+    min-height: 88px;
+  }
+  .listen {
+    gap: 6px;
+  }
+  .listen .icon {
+    display: none;
+  }
+}
+@media (max-width: 1120px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
   }
   .action {
     padding-inline: 15px;
-  }
-  .listen button {
-    min-width: 137px;
-  }
-  .voicing .icon {
-    right: 6px;
-    top: 6px;
-    width: 16px;
-    height: 16px;
-  }
-  .voicing .pattern {
-    word-spacing: 1px;
-  }
-  .voicing .diagram {
-    width: 94px;
   }
 }
 @media (max-width: 900px) {
@@ -1105,23 +1223,8 @@ h1:not(.long, .small) {
   .brand svg {
     width: 32px;
   }
-  .board {
-    padding-inline: 18px;
-  }
-  .tip {
-    display: none;
-  }
-  .listen {
-    gap: 8px;
-  }
   .action {
     font-size: 15px;
-  }
-  .listen button {
-    min-width: 125px;
-  }
-  #choices {
-    grid-template-columns: repeat(3, 1fr);
   }
   #neck {
     min-width: 640px;
@@ -1133,12 +1236,6 @@ h1:not(.long, .small) {
     width: 31px;
     height: 31px;
   }
-  #fullName {
-    font-size: 17px;
-  }
-  .overview {
-    padding-block: 28px;
-  }
   .voicing .diagram {
     width: 106px;
   }
@@ -1147,6 +1244,9 @@ h1:not(.long, .small) {
   }
 }
 @media (max-width: 740px) {
+  :root {
+    --section-gap: 16px;
+  }
   .topbar {
     height: auto;
     padding: 13px 0 16px;
@@ -1173,22 +1273,6 @@ h1:not(.long, .small) {
   .searchbox kbd {
     display: none;
   }
-  .overview {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 17px;
-    padding: 23px 0;
-  }
-  #result {
-    min-height: 60px;
-  }
-  h1 {
-    font-size: 54px;
-  }
-  .listen button {
-    flex: 1;
-    min-height: 45px;
-  }
   #tones {
     gap: 4px;
     margin-top: 4px;
@@ -1208,15 +1292,8 @@ h1:not(.long, .small) {
     right: 3.5%;
     width: min(405px, 93%);
   }
-  .board {
-    padding: 15px;
-    border-radius: 16px;
-  }
   .instrument {
     margin: 18px -3px 0;
-  }
-  .actions {
-    gap: 11px;
   }
   h2 {
     font-size: 19px;
@@ -1236,9 +1313,6 @@ h1:not(.long, .small) {
   }
   .below {
     font-size: 13px;
-  }
-  .voicings {
-    margin-top: 22px;
   }
   #choices {
     gap: 9px;
@@ -1268,14 +1342,11 @@ h1:not(.long, .small) {
     flex-direction: column;
     gap: 0;
   }
-  .wrap {
-    width: calc(100% - 32px);
-  }
   .tools .language {
     min-height: 40px;
   }
   .tools .text-button {
-    gap: 6px;
+    gap: 4px;
     font-size: 14px;
   }
   .tools .icon {
@@ -1314,9 +1385,6 @@ h1:not(.long, .small) {
   .summary {
     padding-left: 14px;
   }
-  .board > .board-bar {
-    flex-wrap: wrap;
-  }
   .board-bar {
     gap: 6px;
   }
@@ -1325,9 +1393,6 @@ h1:not(.long, .small) {
   }
   .switch button {
     padding: 0 8px;
-  }
-  .board {
-    padding: 13px;
   }
   #clear {
     font-size: 13px;
@@ -1374,16 +1439,18 @@ h1:not(.long, .small) {
     width: 86px;
   }
 }
-@media (max-width: 500px), (min-width: 741px) and (max-width: 940px) {
+@media (max-width: 560px), (min-width: 741px) and (max-width: 940px) {
   #tuningName {
     display: none;
   }
   #tuning {
-    padding-inline: 5px;
+    width: auto;
+    padding-inline: 4px;
   }
   #compactTuning {
     display: block;
-    max-width: clamp(66px, 100vw - 306px, 145px);
+    width: clamp(70px, 100vw - 316px, 116px);
+    text-align: right;
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -1393,8 +1460,8 @@ h1:not(.long, .small) {
   }
 }
 @media (max-width: 385px) {
-  .wrap {
-    width: calc(100% - 22px);
+  :root {
+    --gutter: 12px;
   }
   .brand {
     font-size: 21px;
@@ -1406,17 +1473,8 @@ h1:not(.long, .small) {
   #clear .icon {
     display: none;
   }
-  .actions {
-    gap: 7px;
-  }
   .switch button {
     padding: 0 6px;
-  }
-  .legend {
-    font-size: 11px;
-  }
-  #choices {
-    grid-template-columns: repeat(2, 1fr);
   }
   .summary {
     padding-left: 11px;
@@ -1424,11 +1482,27 @@ h1:not(.long, .small) {
   #result {
     gap: 11px;
   }
-  h1 {
-    font-size: 44px;
-  }
   #fullName {
     font-size: 16px;
+  }
+}
+@media (max-width: 350px) {
+  .tools {
+    gap: 4px;
+  }
+  .tools .language {
+    width: 40px;
+    gap: 2px;
+  }
+  #help {
+    margin-left: -2px;
+  }
+  .brand {
+    gap: 4px;
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 25px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1451,12 +1525,26 @@ h1:not(.long, .small) {
   display: flex;
   align-items: center;
 }
+.board > .board-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
 .board-label {
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 12px;
+}
+#fretTitle {
+  min-width: 104px;
+}
+#scales {
+  width: 128px;
+}
+#openWheel {
+  width: 172px;
 }
 #scales,
 #openWheel {
+  min-height: 40px;
   gap: 7px;
   border: 1px solid var(--line);
   padding: 0 12px;
@@ -1478,6 +1566,8 @@ h1:not(.long, .small) {
   border-color: var(--accent);
 }
 #fit {
+  grid-column: 1 / -1;
+  grid-row: 2;
   font-size: 15px;
   letter-spacing: -0.01em;
   font-weight: 640;
@@ -1492,8 +1582,14 @@ h1:not(.long, .small) {
   }
 }
 .scale-settings {
-  padding-top: 19px;
-  gap: 20px;
+  padding-top: 16px;
+  gap: 16px;
+}
+#tonic {
+  width: 76px;
+}
+#family {
+  width: 232px;
 }
 .scale-selects {
   gap: 8px;
@@ -1549,7 +1645,8 @@ h1:not(.long, .small) {
 }
 #runScale {
   min-height: 38px;
-  min-width: 123px;
+  width: 164px;
+  flex-shrink: 0;
   font-size: 14px;
   padding: 0 14px;
   border-radius: var(--tiny);
@@ -1665,6 +1762,7 @@ h1:not(.long, .small) {
 }
 .overlay-toggle {
   display: flex;
+  width: 184px;
   align-items: center;
   gap: 8px;
   cursor: pointer;
@@ -1750,12 +1848,15 @@ h1:not(.long, .small) {
   margin-top: 18px;
 }
 .locations h3 {
-  flex-shrink: 0;
+  flex: 0 0 184px;
 }
 #positions {
   flex: 1;
   flex-wrap: wrap;
   gap: 5px;
+}
+#positions button:first-child {
+  min-width: 120px;
 }
 #positions button {
   font-size: 14px;
@@ -1775,7 +1876,7 @@ h1:not(.long, .small) {
   background: var(--ink);
   color: var(--surface);
 }
-@media (max-width: 1050px) {
+@container editor (width < 1080px) {
   #scaleDetails .legend {
     width: auto;
   }
@@ -1796,15 +1897,7 @@ h1:not(.long, .small) {
     margin-top: 9px;
   }
 }
-@media (max-width: 880px) {
-  .board > .board-bar {
-    flex-wrap: wrap;
-    row-gap: 10px;
-  }
-  #fit {
-    order: 3;
-    flex-basis: 100%;
-  }
+@container editor (width < 980px) {
   .scale-settings {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -1822,22 +1915,49 @@ h1:not(.long, .small) {
     width: 65px;
   }
 }
-@media (max-width: 580px) {
+@container editor (width < 760px) {
+  #scaleDetails .below {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  #scaleDetails .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@container editor (width < 790px) {
   #fretTitle {
     position: absolute;
     clip-path: inset(50%);
     width: 1px;
+    min-width: 0;
     height: 1px;
     overflow: hidden;
   }
+}
+@container editor (width < 700px) {
+  .board > .board-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .board-label {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
     gap: 8px;
   }
   #scales,
   #openWheel {
-    padding: 0 9px;
-    gap: 5px;
+    width: 100%;
+    padding: 0 4px;
+    gap: 4px;
   }
+  .actions {
+    justify-content: space-between;
+  }
+  #fit {
+    grid-row: 3;
+  }
+}
+@container editor (width < 620px) {
   #fit {
     font-size: 14px;
   }
@@ -1877,8 +1997,14 @@ h1:not(.long, .small) {
     flex-shrink: 0;
   }
   .scale-selects select {
-    font-size: 16px;
+    font-size: 14px;
     padding: 0 22px 0 8px;
+  }
+  #tonic {
+    width: 58px;
+  }
+  #family {
+    width: 100%;
   }
   .scale-selects label:nth-child(2) {
     flex: 1;
@@ -1892,7 +2018,7 @@ h1:not(.long, .small) {
     padding-inline: 6px;
   }
   #runScale {
-    min-width: 96px;
+    width: 148px;
     padding-inline: 8px;
     gap: 5px;
   }
@@ -1917,18 +2043,21 @@ h1:not(.long, .small) {
     font-size: 10px;
   }
 }
-@media (max-width: 385px) {
+@container editor (width < 420px) {
   #scales,
   #openWheel {
     font-size: 13px;
-    padding-inline: 7px;
+    padding-inline: 4px;
+  }
+  #fit {
+    min-height: 2lh;
   }
   #scales .icon,
   #openWheel .icon {
     width: 14px;
   }
   #runScale {
-    min-width: 38px;
+    width: 44px;
   }
   #runScale span {
     position: absolute;
@@ -1939,6 +2068,17 @@ h1:not(.long, .small) {
   }
   #positions {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+@container editor (width < 364px) {
+  .actions .switch {
+    grid-template-columns: 72px 90px;
+  }
+}
+@container editor (width < 320px) {
+  #scales .icon,
+  #openWheel .icon {
+    display: none;
   }
 }
 
@@ -1952,18 +2092,25 @@ h1:not(.long, .small) {
 }
 #chordPicker {
   gap: 16px;
-  margin-top: 15px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .chord-tools {
   gap: 13px;
   flex-shrink: 0;
 }
 #chordHeading {
+  width: 168px;
   font-size: 15px;
   font-weight: 680;
 }
+#chordTabs {
+  display: grid;
+  grid-template-columns: 100px 136px 94px;
+}
 #chordTabs button {
-  padding: 0 10px;
+  padding: 0 4px;
   gap: 4px;
 }
 #chordCount {
@@ -2069,30 +2216,12 @@ h1:not(.long, .small) {
   margin-left: auto;
 }
 #chordFilter {
+  width: 228px;
   height: 36px;
   font-size: 14px;
 }
 #filterWrap svg {
   top: 10px;
-}
-@media (max-width: 580px) {
-  #chordPicker.expanded #chordHeading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-  }
-  #chordFilter {
-    max-width: 115px;
-    padding: 0 22px 0 9px;
-  }
-}
-@media (max-width: 370px) {
-  #chordFilter {
-    max-width: 95px;
-    font-size: 13px;
-  }
 }
 #chordPicker.expanded #scaleChords {
   display: block;
@@ -2127,7 +2256,7 @@ h1:not(.long, .small) {
   font-size: 14px;
   padding-inline: 10px;
 }
-@media (max-width: 1140px) {
+@container editor (width < 1270px) {
   #chordPicker {
     display: block;
   }
@@ -2135,15 +2264,17 @@ h1:not(.long, .small) {
     margin-bottom: 10px;
   }
 }
-@media (max-width: 740px) {
+@container editor (width < 840px) {
   .chord-tools {
-    justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px 4px;
   }
+  #chordPicker.expanded #chordHeading {
+    flex-basis: 100%;
+  }
   #chordTabs button {
     font-size: 13px;
-    padding-inline: 8px;
+    padding-inline: 4px;
   }
   #chordHeading {
     font-size: 14px;
@@ -2165,12 +2296,27 @@ h1:not(.long, .small) {
     min-height: 36px;
   }
 }
-@media (max-width: 580px) {
+@container editor (width < 640px) {
   #chordPicker {
     margin-top: 12px;
   }
-  #chordTabs button {
-    padding-inline: 7px;
+  #chordTabs {
+    width: 100%;
+    grid-template-columns: 1fr 1.5fr 1fr;
+  }
+  .chord-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #filterWrap {
+    margin-left: 0;
+  }
+  #chordFilter {
+    width: 100%;
+    max-width: none;
+  }
+  #filterWrap label {
+    width: 100%;
   }
   #chordPicker:not(.expanded) #scaleChords {
     padding: 1px;
@@ -2194,9 +2340,9 @@ h1:not(.long, .small) {
     outline-offset: -2px;
   }
 }
-@media (max-width: 385px) {
+@container editor (width < 380px) {
   #chordTabs button {
-    padding-inline: 5px;
+    padding-inline: 0;
     font-size: 12px;
   }
   #chordHeading {
@@ -2629,54 +2775,130 @@ h1:not(.long, .small) {
   padding-top: 14px;
 }
 
-/* Backing progression */
+/* Keep editing, chord order and playback in the same sequence at every width. */
+#practice {
+  margin-top: var(--section-gap);
+  scroll-margin-block: 16px;
+}
+.loop-header,
 .sequence,
-.loop-controls,
-#steps,
+.add-tools,
+.sequence-tools,
+.bulk-duration,
 .tempo,
-.tempo label {
+.tempo label,
+#barPulse {
   display: flex;
   align-items: center;
+  gap: 8px;
 }
-#practice {
-  margin-top: 16px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  padding: 12px 14px;
-  border-radius: 13px;
-}
-.sequence {
+.loop-library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 100px;
+  flex: 1;
   min-width: 0;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 11px;
+  align-items: center;
 }
 #loopTitle {
-  font-size: 15px;
-  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loop-header .text-button {
+  gap: 6px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.loop-header .icon,
+#addCurrent .icon,
+.open-stage .icon {
+  width: 16px;
+  height: 16px;
+}
+#rowShortcut {
+  width: 112px;
+}
+.open-stage {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--tiny);
+  min-height: 40px;
+  gap: 6px;
+  font-size: 14px;
+}
+.open-stage:hover {
+  border-color: var(--accent);
+}
+#songwriter {
+  width: 140px;
+}
+#openStage {
+  width: 120px;
+}
+.sequence {
+  margin-top: 16px;
+  justify-content: space-between;
+  gap: 16px;
+}
+.add-tools {
+  min-width: 0;
+  gap: 12px;
+}
+#addCurrent {
+  flex: none;
+  width: 168px;
+  min-height: 40px;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 14px;
+  border-radius: var(--tiny);
+  color: var(--accent-deep);
+  background: var(--tint);
+}
+#addCurrent:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#addCurrent span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #addHint {
+  color: var(--muted);
   font-size: 14px;
+}
+.bulk-duration {
+  font-size: 14px;
+  font-weight: 600;
   color: var(--muted);
 }
+.bulk-duration select {
+  width: 128px;
+  color: var(--ink);
+}
 #steps {
-  margin: 0;
-  padding: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 256px), 1fr));
   list-style: none;
-  gap: 7px;
-  flex-wrap: wrap;
+  max-height: 216px;
+  overflow-y: auto;
+  gap: 8px;
+  margin: 12px -3px 0;
+  padding: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 #steps:empty {
   display: none;
 }
 .loop-item {
   display: grid;
-  grid-template-columns: auto minmax(23px, 1fr) auto auto auto;
+  grid-template-columns: 26px minmax(0, 1fr) 26px 120px 28px;
   align-items: center;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 8px;
   position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
 }
 /* A step keeps its playback choice when it moves or its chord repeats. */
 .step-picking {
@@ -2744,9 +2966,19 @@ h1:not(.long, .small) {
   color: var(--ink);
   font-weight: 750;
   padding: 0 3px;
-  min-width: 26px;
+  min-width: 0;
   font-size: 15px;
   cursor: grab;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#steps:has(.wide) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.loop-item.wide .step-chord {
+  height: auto;
+  min-height: 34px;
+  font-size: 14px;
 }
 .loop-item .step-chord:active {
   cursor: grabbing;
@@ -2787,8 +3019,8 @@ h1:not(.long, .small) {
 #emptyLoop {
   flex: none;
   border-radius: 7px;
-  min-height: 32px;
-  width: 26px;
+  height: 40px;
+  width: 36px;
   color: var(--muted);
 }
 #emptyLoop .icon {
@@ -2796,15 +3028,55 @@ h1:not(.long, .small) {
   height: 16px;
 }
 .loop-controls {
-  gap: 9px;
-  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 136px 84px 196px minmax(0, 1fr) 168px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.tempo {
+  justify-content: space-between;
+  gap: 0;
+}
+#pattern {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#pattern button {
+  height: 34px;
+  padding: 0 4px;
+}
+#barPulse {
+  justify-content: center;
+  gap: 4px;
+}
+#barPulse i {
+  height: 10px;
+  width: 5px;
+  border-radius: 2px;
+  background: var(--border);
+}
+#barPulse i:first-child,
+#barPulse .group {
+  height: 16px;
+}
+#barPulse .group {
+  margin-left: 3px;
+}
+#barPulse .now {
+  background: var(--press);
+}
+#barPulse .now:first-child {
+  background: var(--ink);
 }
 .tempo,
 .duration {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
-  height: 38px;
+  height: 40px;
 }
 .tempo label {
   gap: 3px;
@@ -2814,7 +3086,7 @@ h1:not(.long, .small) {
   padding-right: 4px;
 }
 .tempo button {
-  width: 30px;
+  width: 32px;
   height: 100%;
   border-radius: 8px;
   color: var(--muted);
@@ -2856,9 +3128,39 @@ h1:not(.long, .small) {
   right: 9px;
   top: 11px;
 }
+#meter {
+  width: 100%;
+  font-weight: 690;
+  text-align: center;
+  padding-inline: 6px 22px;
+}
+.loop-item .duration {
+  background: none;
+  border: 0;
+  height: 34px;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+}
+.loop-item .step-length {
+  width: 100%;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 18px 0 5px;
+  border-radius: 4px;
+}
+.loop-item .duration .icon {
+  right: 5px;
+  width: 13px;
+  height: 13px;
+}
+.loop-item[aria-current] .step-length {
+  color: var(--accent-deep);
+}
+#steps .duration:hover {
+  background: var(--soft);
+}
 #loop {
-  min-height: 38px;
-  min-width: 118px;
+  min-height: 40px;
   padding: 0 13px;
   font-size: 14px;
   border-radius: 9px;
@@ -2881,141 +3183,184 @@ h1:not(.long, .small) {
 .mapping .instrument {
   margin-top: 17px;
 }
-@media (min-width: 1141px) and (max-width: 1240px) {
-  #scaleChords .chord-option:has(span) {
-    flex-direction: column;
-    gap: 0;
-    padding-inline: 4px;
+@container editor (width < 790px) {
+  .loop-header {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .loop-library {
+    grid-column: 1 / -1;
+  }
+  #songwriter,
+  #openStage,
+  #rowShortcut {
+    width: 100%;
+  }
+  .loop-header:has(#rowShortcut[hidden]) {
+    display: flex;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #songwriter {
+    width: 140px;
+  }
+  .loop-controls {
+    gap: 8px;
+    grid-template-columns: 128px 80px 176px minmax(0, 1fr) 156px;
+  }
+  #barPulse {
+    gap: 3px;
+  }
+}
+@container editor (width < 680px) {
+  .loop-controls {
+    grid-template-columns: 1.2fr 0.8fr 1.2fr 0.8fr;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .tempo,
+  #pattern {
+    grid-column: 1 / 3;
+  }
+  #barPulse {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  #loop {
+    grid-column: 3 / 5;
+    white-space: normal;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .sequence {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .add-tools {
+    display: contents;
+  }
+  #addHint {
+    display: none;
+  }
+  #addCurrent {
+    width: min(40%, 168px);
+    white-space: normal;
+    line-height: 1.15;
+    padding: 4px 6px;
+  }
+}
+@container editor (width < 480px) {
+  .loop-library {
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) .loop-library {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #songwriter {
+    width: 96px;
+    font-size: 12px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #saveLoop {
+    display: none;
+  }
+  #loopTitle {
+    font-size: 17px;
+  }
+  .loop-library span,
+  .loop-header .open-stage .icon,
+  #addCurrent .icon {
+    display: none;
+  }
+  .loop-library .icon {
+    width: 19px;
+    height: 19px;
+  }
+  .loop-header .text-button,
+  #addCurrent,
+  #loop,
+  .bulk-duration,
+  .bulk-duration select {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .loop-header,
+  .sequence-tools {
+    gap: 4px;
+  }
+  .bulk-duration {
+    line-height: 1.15;
+  }
+  .bulk-duration select {
+    width: 116px;
+    padding: 0 19px 0 6px;
+  }
+  .bulk-duration .icon {
+    right: 4px;
+  }
+  .loop-controls {
+    gap: 6px;
+  }
+  #barPulse {
+    gap: 2px;
+  }
+  #loop .icon {
+    display: none;
+  }
+  #steps {
+    max-height: 192px;
+  }
+  .loop-item.wide .step-chord {
+    font-size: 13px;
+    padding: 0;
+  }
+}
+@container editor (width < 400px) {
+  .sequence {
+    flex-wrap: wrap;
+  }
+  #addCurrent {
+    width: 100%;
+  }
+  .sequence-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bulk-duration {
+    flex: 1;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .loop-header .open-stage {
+    font-size: 12px;
+  }
+  #rowShortcut .icon {
+    display: none;
+  }
+  #pattern button {
+    font-size: 12px;
+  }
+}
+@container editor (width < 330px) {
+  #loopTitle {
+    font-size: 15px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #songwriter {
+    width: 86px;
   }
 }
 
-/* Progression rhythm and local library */
-.loop-header,
-.loop-library,
-.sequence-tools,
-.bulk-duration,
-#barPulse,
+/* Save and load dialogs */
 .dialog-actions,
 .saved-song {
   display: flex;
   align-items: center;
 }
-.loop-header,
 .dialog-actions {
   justify-content: space-between;
   gap: 16px;
 }
-.loop-library {
-  gap: 15px;
-  min-width: 0;
-}
-#loopTitle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 17px;
-  letter-spacing: -0.035em;
-}
-.loop-library .text-button {
-  font-size: 14px;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.loop-library .icon,
 .dialog-actions .icon,
 .song-remove .icon {
   width: 16px;
   height: 16px;
-}
-#pattern {
-  background: var(--line);
-}
-#pattern button {
-  padding: 0 12px;
-  height: 32px;
-}
-#pattern button[aria-pressed='false'] {
-  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
-}
-.sequence-tools {
-  flex-shrink: 0;
-  gap: 14px;
-  margin-left: auto;
-}
-.bulk-duration {
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
-}
-.bulk-duration .duration {
-  height: 35px;
-}
-.bulk-duration select {
-  color: var(--ink);
-  font-size: 13px;
-}
-#barPulse {
-  gap: 4px;
-}
-#barPulse i {
-  height: 10px;
-  width: 5px;
-  border-radius: 2px;
-  background: var(--border);
-}
-#barPulse i:first-child,
-#barPulse .group {
-  height: 16px;
-}
-#barPulse .group {
-  margin-left: 3px;
-}
-#barPulse .now {
-  background: var(--press);
-}
-#barPulse .now:first-child {
-  background: var(--ink);
-}
-#meter {
-  width: 78px;
-  font-weight: 690;
-  text-align: center;
-}
-#steps {
-  flex: 1;
-}
-.loop-item .duration {
-  background: none;
-  border: 0;
-  height: 34px;
-  border-radius: 0;
-  border-left: 1px solid var(--line);
-}
-.loop-item .step-length {
-  color: var(--muted);
-  font-size: 13px;
-  padding: 0 20px 0 7px;
-  min-width: 81px;
-  border-radius: 4px;
-  font-weight: 620;
-}
-.loop-item .duration .icon {
-  right: 5px;
-  width: 13px;
-  height: 13px;
-}
-.loop-item[aria-current] .step-length {
-  color: var(--accent-deep);
-}
-#steps .duration:hover {
-  background: var(--soft);
-}
-.loop-item .remove-step {
-  min-width: 27px;
-}
-#emptyLoop {
-  flex: none;
 }
 dialog.library-dialog {
   width: min(468px, 92vw);
@@ -3135,265 +3480,7 @@ dialog.library-dialog {
   font-size: 14px;
   color: var(--muted);
 }
-@media (max-width: 1050px) {
-  .loop-header {
-    gap: 9px;
-  }
-  .loop-library {
-    gap: 10px;
-  }
-  .loop-controls {
-    gap: 6px;
-  }
-  #pattern button {
-    padding-inline: 9px;
-  }
-  .sequence {
-    align-items: flex-start;
-  }
-  .sequence-tools {
-    gap: 9px;
-  }
-}
-@media (max-width: 900px) {
-  .loop-header {
-    flex-wrap: wrap;
-  }
-  .loop-library {
-    flex: 1 1 100%;
-  }
-  #loopTitle {
-    margin-right: auto;
-  }
-  .loop-controls {
-    width: 100%;
-  }
-  #loop {
-    margin-left: auto;
-  }
-  .sequence {
-    flex-wrap: wrap;
-  }
-  #steps {
-    flex-basis: 100%;
-  }
-  .sequence-tools {
-    flex: 1;
-  }
-  #barPulse {
-    margin-right: auto;
-  }
-  #practice {
-    padding: 11px;
-  }
-  .loop-library .text-button {
-    min-height: 29px;
-  }
-}
-@media (max-width: 640px) {
-  .tempo,
-  #pattern {
-    justify-content: center;
-  }
-  #pattern button {
-    flex: 1;
-    padding-inline: 5px;
-    font-size: 13px;
-    height: 27px;
-  }
-  #loop {
-    white-space: normal;
-    min-width: 0;
-    width: 100%;
-    padding: 4px 6px;
-    font-size: 14px;
-    gap: 6px;
-  }
-  #meter {
-    width: 100%;
-    padding: 0 22px 0 5px;
-  }
-  .meter .icon {
-    right: 6px;
-  }
-  .loop-controls,
-  .loop-header,
-  .sequence,
-  .sequence-tools {
-    display: contents;
-  }
-  #practice {
-    padding: 10px;
-    display: grid;
-    grid-template-columns: auto minmax(55px, 1fr) minmax(85px, 1.3fr);
-    gap: 9px 6px;
-    align-items: center;
-  }
-  .loop-library {
-    flex-wrap: wrap;
-    row-gap: 3px;
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-  .tempo {
-    grid-row: 2;
-    grid-column: 1;
-  }
-  .meter {
-    grid-row: 2;
-    grid-column: 2;
-  }
-  #loop {
-    grid-row: 2;
-    grid-column: 3;
-  }
-  #pattern {
-    grid-row: 3;
-    grid-column: 1 / 3;
-  }
-  #barPulse {
-    grid-row: 3;
-    grid-column: 3;
-    justify-self: center;
-    justify-content: center;
-    width: 100%;
-    gap: 3px;
-  }
-  #barPulse i {
-    width: 4px;
-  }
-  #steps,
-  #addHint {
-    grid-column: 1 / -1;
-  }
-  #steps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-  .loop-item {
-    display: grid;
-    grid-template-columns: 25px minmax(0, 1fr) 25px 26px;
-  }
-  .step-picking select {
-    font-size: 12px;
-    padding: 0 18px 0 6px;
-  }
-  .step-picking > span .icon {
-    right: 4px;
-  }
-  .loop-item .step-picking button {
-    min-width: 27px;
-  }
-  .loop-item .step-chord {
-    overflow: hidden;
-    font-size: 15px;
-  }
-  .loop-item .duration {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    height: 29px;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .loop-item .step-length {
-    text-align: center;
-    width: 100%;
-    min-width: 0;
-    padding: 0 17px 0 6px;
-  }
-  .loop-item .duration .icon {
-    top: 8px;
-    right: 10px;
-  }
-  .bulk-duration {
-    grid-column: 1 / 3;
-  }
-  #emptyLoop {
-    grid-column: 3;
-    justify-self: end;
-  }
-  #addHint {
-    font-size: 13px;
-  }
-  .mapping .instrument {
-    margin-top: 14px;
-  }
-  .loop-library .text-button {
-    gap: 4px;
-  }
-  #loopTitle {
-    max-width: 100%;
-    font-size: 15px;
-  }
-  .tempo button {
-    width: 25px;
-  }
-  #editMap {
-    font-size: 13px;
-    gap: 5px;
-  }
-}
-@media (max-width: 520px) {
-  .loop-item.wide {
-    grid-column: 1 / -1;
-    grid-template-columns: 25px 1fr 25px 90px 26px;
-  }
-  .loop-item.wide .duration {
-    grid-column: 4;
-    grid-row: 1;
-    height: 34px;
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
-  .loop-item.wide .duration .icon {
-    right: 5px;
-    top: 11px;
-  }
-}
 @media (max-width: 385px) {
-  .tempo button {
-    width: 21px;
-  }
-  .tempo label {
-    gap: 1px;
-    font-size: 11px;
-    padding: 0;
-  }
-  #editMap .icon,
-  #loop .icon {
-    display: none;
-  }
-  #loop {
-    font-size: 13px;
-  }
-  #practice {
-    padding: 8px;
-    grid-template-columns: auto minmax(50px, 1fr) minmax(75px, 1.3fr);
-  }
-  #meter {
-    font-size: 13px;
-    padding-right: 15px;
-    padding-left: 0;
-  }
-  .meter .icon {
-    width: 12px;
-    right: 3px;
-  }
-  #pattern button {
-    padding-inline: 6px;
-  }
-  .loop-item {
-    grid-template-columns: 20px minmax(0, 1fr) 20px 25px;
-  }
-  .step-picking select {
-    font-size: 11.5px;
-    padding-left: 4px;
-    padding-right: 15px;
-  }
-  .loop-item .step-chord {
-    font-size: 14px;
-  }
   dialog.library-dialog {
     padding: 16px;
   }
@@ -3401,10 +3488,26 @@ dialog.library-dialog {
 
 /* Progression voicings */
 .voicings {
-  scroll-margin-top: 20px;
+  container: diagrams / inline-size;
+  min-width: 0;
+  scroll-margin-top: 16px;
 }
-#shapesTitle:focus {
-  outline: 0;
+#shapesTitle {
+  scroll-margin-top: 16px;
+}
+#shapesTitle:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 4px;
+}
+#voiceCount {
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+#empty {
+  margin-top: 16px;
+  max-width: 56ch;
 }
 #rowShortcut {
   color: var(--accent-deep);
@@ -3413,21 +3516,33 @@ dialog.library-dialog {
 #rowShortcut .icon {
   width: 14px;
 }
-.voice-heading {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-}
 #voiceViews {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 372px;
   background: var(--line);
+  margin-top: 12px;
+}
+#voiceViews button {
+  padding: 0 6px;
+  height: 36px;
+}
+.row-playback {
+  display: flex;
+  margin-top: 12px;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+#rowStage {
+  width: 126px;
 }
 #voiceViews button[aria-pressed='false'] {
   color: color-mix(in srgb, var(--muted) 70%, var(--ink));
 }
 #rowLoop {
   min-height: 38px;
-  min-width: 118px;
+  width: 166px;
   padding: 0 13px;
   font-size: 14px;
   border-radius: 9px;
@@ -3443,8 +3558,9 @@ dialog.library-dialog {
 }
 #progressionRows {
   position: relative;
-  margin-top: 15px;
+  margin-top: 12px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   max-height: 74dvh;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -3523,7 +3639,7 @@ dialog.library-dialog {
   position: relative;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: max(115px, calc((100% - 50px) / 6));
+  grid-auto-columns: max(116px, calc((100% - 50px) / 6));
   gap: 10px;
   overflow-x: auto;
   padding: 12px 0;
@@ -3561,10 +3677,51 @@ dialog.library-dialog {
 .voice-strip .voicing:hover {
   background: var(--surface);
 }
-@media (max-width: 1050px) {
+/* The sidebar stays in view while editing a long song. Playback scrolls its own list. */
+@media (width > 1280px) {
+  .voicings {
+    position: sticky;
+    top: 16px;
+  }
+  .shapes-bar {
+    min-height: 80px;
+  }
+  .row-playback,
+  #rowShortcut {
+    display: none;
+  }
+  #voiceViews {
+    max-width: none;
+    margin-top: 0;
+  }
+  #choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 20px;
+  }
+  #choices .diagram {
+    width: min(80%, 17dvh, 164px);
+    min-width: 92px;
+  }
+  #progressionRows {
+    max-height: max(280px, calc(100dvh - 248px));
+  }
+}
+@media (width > 1280px) and (max-height: 720px), (width >= 1920px) {
+  #choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (width > 1280px) and (max-height: 540px) {
+  .voicings {
+    position: static;
+  }
+}
+
+/* A full row on the stacked layout, two rows of three in a narrow column. */
+@container diagrams (width < 1040px) {
   .voice-row {
-    padding-inline: 13px;
     grid-template-columns: 116px minmax(0, 1fr);
+    padding-inline: 12px;
     gap: 12px;
   }
   .voice-label {
@@ -3578,7 +3735,52 @@ dialog.library-dialog {
     font-size: 20px;
   }
   .voice-label.long-symbol strong {
-    font-size: 14px;
+    font-size: 16px;
+  }
+  .voicing .icon {
+    top: 5px;
+    right: 5px;
+    width: 16px;
+    height: 16px;
+  }
+  .voicing .pattern {
+    font-size: 13px;
+    word-spacing: 0;
+  }
+}
+@container diagrams (width < 840px) {
+  .voice-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+  }
+  .voice-label {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+  .step-no {
+    grid-row: auto;
+    height: 28px;
+  }
+  .beat-count {
+    margin: 0;
+  }
+  .voice-row[aria-current] .voice-label:after {
+    bottom: -5px;
+  }
+  .voice-strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    padding: 2px 0;
+  }
+  .voice-strip .voicing {
+    min-height: 100px;
+    padding-block: 8px;
+  }
+  .voice-strip .voicing .pattern {
+    font-size: 12px;
+    word-spacing: 0;
   }
   .voice-strip .voicing .icon {
     top: 4px;
@@ -3588,260 +3790,72 @@ dialog.library-dialog {
     padding: 2px;
   }
 }
-@media (max-width: 720px) {
-  .voice-row {
-    grid-template-columns: 80px minmax(0, 1fr);
-    padding: 0 0 0 11px;
-    gap: 6px;
-  }
-  .voice-label {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .step-no {
-    height: 20px;
-    min-width: 20px;
-    font-size: 12px;
-    margin-bottom: 5px;
-  }
-  .voice-label strong {
-    font-size: 18px;
-    max-width: 100%;
-  }
-  .beat-count {
-    font-size: 12px;
-  }
-  .voice-strip {
-    grid-auto-columns: 109px;
-    gap: 7px;
-    padding-block: 9px;
-    padding-right: 9px;
-  }
-  .voice-strip .voicing {
-    min-height: 100px;
-    padding-block: 8px;
-  }
-  .voice-strip .voicing .diagram {
-    width: 81px;
-  }
-  .voice-strip .voicing .pattern {
-    font-size: 12px;
-    word-spacing: 0;
-  }
-  .voice-heading {
-    gap: 10px;
-  }
-  #voiceViews button {
-    padding-inline: 10px;
-    font-size: 13px;
-  }
-  #rowLoop {
-    min-width: 96px;
-    padding-inline: 8px;
-    font-size: 13px;
-  }
-}
-@media (max-width: 640px) {
-  .voice-heading {
-    display: contents;
-  }
+@container diagrams (width < 620px) {
   .voicings .shapes-bar {
-    flex-wrap: wrap;
-    row-gap: 9px;
+    gap: 8px;
   }
   #voiceViews {
-    order: 3;
-    flex-basis: 100%;
+    max-width: none;
   }
   #voiceViews button {
-    flex: 1;
+    font-size: 13px;
+  }
+  #rowStage,
+  #rowLoop {
+    width: 114px;
+    font-size: 13px;
+    padding-inline: 4px;
+    gap: 4px;
+    white-space: normal;
+    min-height: 42px;
   }
 }
-@media (max-width: 500px) {
-  .voice-row {
-    grid-template-columns: 68px minmax(0, 1fr);
+@container diagrams (width < 420px) {
+  #rowStage,
+  #rowLoop {
+    width: 50%;
   }
-  #progressionRows:has(.long-symbol) .voice-row {
-    grid-template-columns: 85px minmax(0, 1fr);
-  }
-  #progressionRows {
-    margin-top: 11px;
-  }
-  .loop-library {
-    gap: 9px;
-  }
-}
-@media (max-width: 375px) {
-  .loop-library .text-button .icon {
+  #rowStage .icon,
+  #rowLoop .icon {
     display: none;
   }
-  #rowShortcut {
-    font-size: 13px;
+  .voice-row {
+    padding-inline: 8px;
+  }
+  .voice-strip {
+    gap: 6px;
+  }
+  .voicing .pattern {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+@container diagrams (width < 360px) {
+  .voice-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width <= 1280px) {
+  #choices {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (width < 900px) {
+  #choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (width < 440px) {
+  #choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Shared progression editor */
-.add-tools,
-.row-playback,
 .stage-header,
 .stage-footer,
 .chart-meta {
   display: flex;
   align-items: center;
-}
-.add-tools {
-  gap: 12px;
-  min-width: 0;
-}
-@media (min-width: 1111px) {
-  .sequence,
-  .sequence-tools {
-    gap: 8px;
-  }
-  #steps {
-    gap: 6px;
-  }
-  .loop-item .step-length {
-    padding-left: 5px;
-  }
-  .loop-item .step-chord {
-    min-width: 23px;
-  }
-  .loop-item .remove-step {
-    min-width: 24px;
-  }
-}
-#addCurrent {
-  max-width: 100%;
-  flex: none;
-  color: var(--accent-deep);
-  background: var(--tint);
-  padding: 0 10px;
-  font-size: 14px;
-  gap: 5px;
-  min-height: 35px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-}
-#addCurrent span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#addCurrent .icon,
-.open-stage .icon {
-  width: 16px;
-  height: 16px;
-}
-#addCurrent:hover:not(:disabled) {
-  border-color: var(--accent);
-}
-.loop-library {
-  flex: 1;
-}
-.open-stage {
-  color: var(--ink);
-  border-radius: 9px;
-  padding: 0 11px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  gap: 7px;
-  font-size: 14px;
-  min-height: 38px;
-}
-.open-stage:hover {
-  border-color: var(--accent);
-}
-.row-playback {
-  gap: 10px;
-}
-#steps {
-  min-width: 0;
-  position: relative;
-  max-height: 219px;
-  overflow-y: auto;
-}
-#openStage {
-  flex-shrink: 0;
-}
-#practice:has(#openStage:not([hidden])) .loop-library {
-  flex-basis: auto;
-}
-@media (max-width: 1240px) {
-  .loop-header {
-    flex-wrap: wrap;
-  }
-  .loop-library {
-    flex: auto;
-  }
-  #loopTitle {
-    margin-right: auto;
-  }
-  .loop-controls {
-    width: 100%;
-  }
-  #loop {
-    margin-left: auto;
-  }
-  .sequence {
-    flex-wrap: wrap;
-  }
-  .sequence-tools {
-    margin-left: auto;
-  }
-}
-@media (min-width: 641px) and (max-width: 900px) {
-  #practice .loop-library {
-    flex: 1 1 0;
-  }
-  #steps {
-    flex: 1 1 70%;
-  }
-  #practice:has(.loop-item) .sequence-tools {
-    flex-basis: 100%;
-  }
-}
-@media (max-width: 640px) {
-  #steps {
-    max-height: 202px;
-  }
-  .add-tools {
-    grid-column: 1/-1;
-  }
-  #practice #openStage {
-    grid-column: 3;
-    grid-row: 4;
-    padding: 0 6px;
-    font-size: 13px;
-    gap: 5px;
-    min-height: 35px;
-  }
-  #practice:has(.loop-item) .add-tools {
-    grid-row: 4;
-    grid-column: 1/3;
-  }
-  .row-playback {
-    gap: 6px;
-  }
-  .row-playback .open-stage {
-    font-size: 13px;
-    gap: 5px;
-    min-height: 38px;
-    padding: 0 8px;
-  }
-}
-@media (max-width: 385px) {
-  #practice #openStage .icon,
-  .row-playback .open-stage .icon {
-    display: none;
-  }
-  #addCurrent {
-    font-size: 13px;
-    padding: 0 7px;
-  }
-  #addHint {
-    font-size: 12px;
-  }
 }
 
 /* The practice chart uses the editor's audio clock and one diagram per step. */
@@ -4142,6 +4156,8 @@ body:has(#stage[open]) {
   gap: 18px;
 }
 .style-picker {
+  display: grid;
+  grid-template-columns: 170px 198px;
   gap: 10px;
   font-weight: 650;
   font-size: 14px;
@@ -4156,8 +4172,7 @@ body:has(#stage[open]) {
   text-overflow: ellipsis;
 }
 .style-picker select {
-  min-width: 155px;
-  max-width: min(220px, 46vw);
+  width: 198px;
 }
 #pickSummary {
   min-width: 0;
@@ -4178,6 +4193,7 @@ body:has(#stage[open]) {
   word-spacing: 7px;
 }
 #editOrder {
+  width: 244px;
   font-size: 14px;
   gap: 7px;
 }
@@ -4458,7 +4474,7 @@ body:has(#stage[open]) {
     font-size: 13px;
   }
 }
-@media (max-width: 700px) {
+@container editor (width < 880px) {
   #pickingTools {
     flex-wrap: wrap;
     gap: 8px;
@@ -4471,33 +4487,40 @@ body:has(#stage[open]) {
     margin-left: auto;
   }
 }
-@media (max-width: 640px) {
-  #pickingTools {
-    grid-column: 1/-1;
-    margin-top: 2px;
-    padding-top: 8px;
-  }
-  #pickingTools .style-picker {
-    display: contents;
-  }
-  #pickingTools {
+@container editor (width < 680px) {
+  .style-picker {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) 198px;
     font-size: 13px;
-    font-weight: 620;
   }
-  #pickingTools #pickStyle {
-    font-size: 14px;
-    min-width: 0;
-    max-width: min(220px, 65vw);
+  .style-picker select {
+    width: 100%;
   }
   #pickSummary {
     font-size: 13px;
-    flex-basis: 43%;
+    flex: 1;
     order: 0;
   }
   #editOrder {
     font-size: 13px;
-    min-height: 32px;
+    width: 52%;
+    white-space: normal;
   }
+}
+@container editor (width < 440px) {
+  .style-picker {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #editOrder {
+    font-size: 13px;
+    min-height: 44px;
+  }
+  #editOrder .icon {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
   #orderDialog {
     padding: 17px;
   }
@@ -4610,6 +4633,8 @@ body:has(#stage[open]) {
   gap: clamp(12px, 2vw, 28px);
 }
 #songs {
+  flex: none;
+  width: 120px;
   gap: 6px;
   color: var(--accent-deep);
   border-radius: var(--tiny);
@@ -4886,7 +4911,7 @@ body:has(#songDialog[open]) {
     display: contents;
   }
   .topbar {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr) auto 112px;
   }
   .tools {
     grid-column: 2/-1;
@@ -4898,6 +4923,9 @@ body:has(#songDialog[open]) {
   #songs {
     grid-column: 3;
     grid-row: 2;
+    width: 100%;
+    padding-inline: 4px;
+    font-size: 14px;
     min-height: 44px;
   }
   #songDialog .board-bar {
@@ -4979,6 +5007,14 @@ body:has(#songDialog[open]) {
   }
 }
 @media (max-width: 385px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto 96px;
+    gap: 8px;
+  }
+  #songs {
+    font-size: 13px;
+    gap: 4px;
+  }
   #copySongLink .icon {
     display: none;
   }
@@ -5632,8 +5668,7 @@ body:has(#songDialog[open]) {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
   flex: 0 0 auto;
-  min-width: 145px;
-  max-width: min(240px, 100%);
+  width: min(224px, 100%);
   gap: 4px 9px;
   padding: 9px 12px;
   border: 1px solid var(--border);
@@ -5701,7 +5736,7 @@ body:has(#songDialog[open]) {
   color: var(--accent-deep);
 }
 .section-tools {
-  margin-top: 7px;
+  margin-top: 8px;
   flex-wrap: wrap;
   row-gap: 4px;
 }
@@ -5749,6 +5784,16 @@ body:has(#songDialog[open]) {
   gap: 14px;
   flex-wrap: wrap;
 }
+#addSection {
+  width: 160px;
+}
+#copySelection,
+#pasteSelection {
+  min-width: 148px;
+}
+#splitSection {
+  min-width: 116px;
+}
 .select-step {
   display: none;
 }
@@ -5770,87 +5815,29 @@ body:has(#songDialog[open]) {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.writing #steps {
-  padding: 3px;
-}
 .writing #steps:not(:has(.loop-item:not([hidden]))) {
   display: none;
 }
 .writing .loop-item:focus-within {
   z-index: 1;
 }
-@media (min-width: 1241px) {
-  .loop-header,
-  .loop-library {
-    gap: 9px;
-  }
-  .loop-header {
-    flex-wrap: wrap;
-  }
-  .loop-library {
-    min-width: max-content;
-  }
-  #loopTitle {
-    max-width: 24ch;
-  }
-  .loop-controls {
-    margin-left: auto;
-  }
-  #songwriter,
-  #openStage {
-    padding-inline: 8px;
-  }
-}
-@media (min-width: 901px) {
-  .writing .sequence-tools {
-    width: 180px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2px 6px;
-  }
-  .writing .bulk-duration {
-    order: -1;
-    width: 100%;
-    justify-content: space-between;
-    gap: 5px;
-    line-height: 1.2;
-  }
-  .writing #beats {
-    min-width: 88px;
-    padding-inline: 6px 22px;
-  }
-  .writing #barPulse {
-    gap: 3px;
-  }
-  .writing #barPulse i {
-    width: 4px;
-  }
-}
-@media (min-width: 641px) {
-  .writing .loop-item > button {
-    min-width: 24px;
-  }
-}
-@media (max-width: 900px) {
+@container editor (width < 1100px) {
   #selectionHint {
     order: 1;
     flex-basis: 100%;
   }
   .section-actions {
-    gap: 10px;
+    gap: 8px;
   }
   .section-edit {
     flex: 1;
-    max-width: 355px;
+    max-width: 340px;
   }
   #sectionName {
     width: 100%;
   }
-  #writerTools .text-button {
-    font-size: 13px;
-  }
 }
-@media (max-width: 740px) {
+@container editor (width < 780px) {
   .section-edit,
   .section-actions {
     flex-basis: 100%;
@@ -5862,119 +5849,52 @@ body:has(#songDialog[open]) {
   #sectionName {
     font-size: 16px;
   }
+  #writerTools .text-button {
+    font-size: 13px;
+  }
   #writerTools .section-actions .icon:not(.i-X) {
     display: none;
-  }
-  #sections button {
-    min-width: 125px;
-    max-width: min(180px, 100%);
-    padding: 7px 9px;
-    gap: 3px 7px;
-  }
-  #sections strong {
-    font-size: 15px;
   }
   .arrangement {
     gap: 8px;
   }
   #addSection {
     flex-direction: column;
-    height: 60px;
+    width: 112px;
+    white-space: normal;
+    min-height: 60px;
+  }
+  #sections button {
+    padding: 8px;
+    gap: 4px 8px;
+  }
+  #sections strong {
+    font-size: 15px;
   }
 }
-@media (max-width: 640px) {
-  #writerTools {
-    grid-row: 5;
-    grid-column: 1 / -1;
-    margin-top: 0;
-    padding-top: 6px;
+@container editor (width < 520px) {
+  #selectionHint {
+    min-height: 2lh;
+  }
+  .section-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+  }
+  #copySelection,
+  #pasteSelection,
+  #splitSection {
     min-width: 0;
+    white-space: normal;
   }
-  #practice .add-tools {
-    display: contents;
-  }
-  .writing #steps {
-    max-height: 210px;
-  }
-  #addCurrent,
-  #songwriter {
-    grid-row: 4;
-    padding: 0 5px;
-    min-height: 35px;
-    gap: 4px;
-    font-size: 13px;
-  }
-  #addCurrent {
+  #copySelection {
     grid-column: 1;
   }
-  #songwriter {
-    grid-column: 2 / -1;
-    justify-self: end;
-    padding-inline: 10px;
-  }
-  #practice:has(.loop-item) #songwriter {
-    white-space: normal;
-    grid-column: 2;
-    justify-self: stretch;
-    padding: 0 2px;
-  }
-  .writing .loop-item:not(.wide) .select-step {
-    position: absolute;
-    left: 0;
-    top: 35px;
-    height: 28px;
-    width: 27px;
-  }
-  .writing .loop-item:not(.wide) .duration {
-    padding-left: 27px;
-  }
-}
-@media (max-width: 460px) {
-  #songwriter .icon,
-  #addCurrent .icon,
-  #loop .icon {
-    display: none;
-  }
-  #practice {
-    grid-template-columns: minmax(100px, 1.4fr) minmax(72px, 1fr) minmax(72px, 1.25fr);
-  }
-  #addCurrent span {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  #practice #songwriter,
-  #practice #openStage {
-    font-size: 12px;
-    white-space: normal;
-    padding-inline: 3px;
-  }
-  #practice:not(:has(.loop-item)) #addCurrent {
-    grid-column: 1 / 3;
-    justify-self: start;
-  }
-  #practice:not(:has(.loop-item)) #songwriter {
-    grid-column: 3;
-  }
-  .section-actions {
-    gap: 5px;
+  #addSection {
+    width: 80px;
   }
   #clearSelection {
-    width: 24px;
-  }
-}
-@media (max-width: 350px) {
-  #practice #steps {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 370px) {
-  .section-actions {
-    justify-content: flex-start;
-    column-gap: 9px;
-    row-gap: 0;
-  }
-  #writerTools .section-actions button {
-    font-size: 12px;
+    width: 100%;
   }
 }
 
@@ -6074,217 +5994,217 @@ body:has(#songDialog[open]) {
       </div>
     </div>
   </header>
-  <main class="wrap">
-    <section class="overview" aria-label="Current chord">
-      <div id="result" aria-live="polite" aria-atomic="true">
-        <h1 id="name"></h1>
-        <div class="summary">
-          <div id="fullName"></div>
-          <div id="tones"></div>
-        </div>
-      </div>
-      <div class="listen">
-        <button type="button" id="together" class="action primary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg><span>Play chord</span></button>
-        <button type="button" id="arpeggio" class="action secondary"><svg class="icon i-AudioLines" aria-hidden="true"><use href="#i-AudioLines"></use></svg><span>Arpeggiate</span></button>
-        <button id="openAmp" class="action secondary amp-button" aria-haspopup="dialog"
-          aria-label="Amp and effects" title="Amp and effects"><svg class="icon i-Amp" aria-hidden="true"><use href="#i-Amp"></use></svg>Amp</button>
-      </div>
-    </section>
-    <div class="input-strip" hidden>
-      <span>Guitar monitoring on</span>
-      <button class="text-button" data-unplug><svg class="icon i-Square" aria-hidden="true"><use href="#i-Square"></use></svg>Disconnect</button>
-    </div>
-    <p id="error" role="alert" hidden></p>
-    <section class="board" aria-labelledby="fretTitle">
-      <div class="board-bar">
-        <div class="board-label">
-          <h2 id="fretTitle">Fretboard</h2>
-          <button id="scales" aria-expanded="false" aria-controls="scaleBar" class="text-button"><svg class="icon i-Layers" aria-hidden="true"><use href="#i-Layers"></use></svg>Scales</button>
-          <button id="openWheel" class="text-button" aria-haspopup="dialog"><svg class="icon i-Wheel" aria-hidden="true"><use href="#i-Wheel"></use></svg>Chord wheel</button>
-        </div>
-        <div role="status" id="fit" hidden></div>
-        <div class="actions">
-          <div class="switch" role="group" aria-label="Fret labels">
-            <button id="showNotes" aria-pressed="true">Notes</button>
-            <button id="showDegrees" aria-pressed="false">Intervals</button>
+  <main class="workspace wrap">
+    <div class="core">
+      <section class="overview" aria-label="Current chord">
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <h1 id="name"></h1>
+          <div class="summary">
+            <div id="fullName"></div>
+            <div id="tones"></div>
           </div>
-          <span class="divider"></span>
-          <button id="editMap" class="text-button" aria-pressed="false" title="Edit a chord on the scale map" hidden><svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg>Edit</button>
-          <button id="clear" class="text-button" aria-label="Clear fretboard"><svg class="icon i-Eraser" aria-hidden="true"><use href="#i-Eraser"></use></svg>Clear</button>
         </div>
+        <div class="listen">
+          <button type="button" id="together" class="action primary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg><span>Play chord</span></button>
+          <button type="button" id="arpeggio" class="action secondary"><svg class="icon i-AudioLines" aria-hidden="true"><use href="#i-AudioLines"></use></svg><span>Arpeggiate</span></button>
+          <button id="openAmp" class="action secondary amp-button" aria-haspopup="dialog"
+            aria-label="Amp and effects" title="Amp and effects"><svg class="icon i-Amp" aria-hidden="true"><use href="#i-Amp"></use></svg>Amp</button>
+        </div>
+      </section>
+      <div class="input-strip" hidden>
+        <span>Guitar monitoring on</span>
+        <button class="text-button" data-unplug><svg class="icon i-Square" aria-hidden="true"><use href="#i-Square"></use></svg>Disconnect</button>
       </div>
-      <div id="scaleBar" hidden>
-        <div class="scale-settings">
-          <div class="scale-selects">
-            <label><select id="tonic" aria-label="Scale root"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></label>
-            <label><select id="family" aria-label="Scale type"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></label>
+      <p id="error" role="alert" hidden></p>
+      <section class="board" aria-labelledby="fretTitle">
+        <div class="board-bar">
+          <div class="board-label">
+            <h2 id="fretTitle">Fretboard</h2>
+            <button id="scales" aria-expanded="false" aria-controls="scaleBar scaleDetails" class="text-button"><svg class="icon i-Layers" aria-hidden="true"><use href="#i-Layers"></use></svg>Scales</button>
+            <button id="openWheel" class="text-button" aria-haspopup="dialog"><svg class="icon i-Wheel" aria-hidden="true"><use href="#i-Wheel"></use></svg>Chord wheel</button>
           </div>
-          <div id="scaleNotes" aria-label="Scale notes" role="group"></div>
-          <button id="runScale" class="action secondary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg><span>Play scale</span></button>
-        </div>
-        <div id="customSteps" role="group" aria-label="Intervals in the custom scale" hidden></div>
-        <div id="chordPicker">
-          <div class="chord-tools">
-            <h3 id="chordHeading">Scale chords</h3>
-            <div id="chordTabs" class="switch" role="group" aria-label="Chord types">
-              <button data-tab="triads">Triads</button>
-              <button data-tab="sevenths">Sevenths</button>
-              <button data-tab="all">All <span id="chordCount"></span></button>
+          <div role="status" id="fit" hidden></div>
+          <div class="actions">
+            <div class="switch" role="group" aria-label="Fret labels">
+              <button id="showNotes" aria-pressed="true">Notes</button>
+              <button id="showDegrees" aria-pressed="false">Intervals</button>
             </div>
-            <div class="scale-selects" id="filterWrap" hidden>
-              <label><select id="chordFilter" aria-label="Filter chords by root"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></label>
+            <span class="divider"></span>
+            <button id="editMap" class="text-button" aria-pressed="false" title="Edit a chord on the scale map" hidden><svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg>Edit</button>
+            <button id="clear" class="text-button" aria-label="Clear fretboard"><svg class="icon i-Eraser" aria-hidden="true"><use href="#i-Eraser"></use></svg>Clear</button>
+          </div>
+        </div>
+        <div id="scaleBar" hidden>
+          <div class="scale-settings">
+            <div class="scale-selects">
+              <label><select id="tonic" aria-label="Scale root"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></label>
+              <label><select id="family" aria-label="Scale type"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></label>
+            </div>
+            <div id="scaleNotes" aria-label="Scale notes" role="group"></div>
+            <button id="runScale" class="action secondary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg><span>Play scale</span></button>
+          </div>
+          <div id="customSteps" role="group" aria-label="Intervals in the custom scale" hidden></div>
+        </div>
+        <div class="instrument">
+          <div id="heads"></div>
+          <div class="viewport" id="scroll">
+            <div id="neck">
+              <div id="wood" aria-hidden="true"></div>
+              <div id="wires" aria-hidden="true"></div>
+              <div id="frets"></div>
+              <div id="numbers" aria-hidden="true"></div>
             </div>
           </div>
-          <div id="scaleChords" role="group" aria-labelledby="chordHeading"></div>
         </div>
-      </div>
+        <div class="below" id="chordLegend">
+          <div class="legend">
+            <span><i class="key root"></i>Root</span>
+            <span><i class="key tone"></i>Chord tone</span>
+            <span><i class="key open"></i>Open</span>
+            <span><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg>Muted</span>
+          </div>
+          <div class="tip"><svg class="icon i-MousePointerClick" aria-hidden="true"><use href="#i-MousePointerClick"></use></svg><span>Click a fret to edit, or a string name to open or mute</span></div>
+        </div>
+        <div id="scaleDetails" hidden>
+          <div class="below">
+            <div class="legend">
+              <span><i class="key root"></i>Tonic</span>
+              <span><i class="key scale-key"></i>Scale note</span>
+              <span class="overlay-key"><i class="key shared-key"></i>Chord tone</span>
+              <span class="overlay-key"><i class="key selected-key"></i>Fingering</span>
+            </div>
+            <label class="overlay-toggle"><input type="checkbox" id="overlay" checked aria-label="Show chord" aria-describedby="overlayHelp"><span class="sr-only" id="overlayHelp">Highlight the current chord tones that belong to this scale.</span><span>Show chord</span></label>
+          </div>
+          <div class="locations">
+            <h3 id="positionTitle">Scale positions</h3>
+            <div role="group" id="positions" aria-labelledby="positionTitle"></div>
+          </div>
+          <div id="chordPicker">
+            <div class="chord-tools">
+              <h3 id="chordHeading">Scale chords</h3>
+              <div id="chordTabs" class="switch" role="group" aria-label="Chord types">
+                <button data-tab="triads">Triads</button>
+                <button data-tab="sevenths">Sevenths</button>
+                <button data-tab="all">All <span id="chordCount"></span></button>
+              </div>
+              <div class="scale-selects" id="filterWrap" hidden>
+                <label><select id="chordFilter" aria-label="Filter chords by root"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></label>
+              </div>
+            </div>
+            <div id="scaleChords" role="group" aria-labelledby="chordHeading"></div>
+          </div>
+        </div>
+      </section>
       <section id="practice" aria-labelledby="loopTitle">
-          <div class="loop-header">
-            <div class="loop-library">
-              <h3 id="loopTitle">Progression</h3>
-              <button class="text-button" id="saveLoop" aria-label="Save progression" disabled><svg class="icon i-Save" aria-hidden="true"><use href="#i-Save"></use></svg>Save</button>
-              <button class="text-button" id="loadLoop" aria-label="Load a song or progression"><svg class="icon i-FolderOpen" aria-hidden="true"><use href="#i-FolderOpen"></use></svg>Load</button>
-              <button class="text-button" id="rowShortcut" aria-controls="progressionRows" hidden>Voicings<svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></button>
-            </div>
-            <button id="songwriter" class="text-button open-stage" aria-expanded="false" aria-controls="writerTools"><svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg>Songwriter</button>
-            <button id="openStage" class="text-button open-stage" aria-haspopup="dialog" hidden><svg class="icon i-Maximize2" aria-hidden="true"><use href="#i-Maximize2"></use></svg>Practice</button>
-          <div class="loop-controls">
-            <div class="tempo" title="Tempo in quarter notes per minute">
-              <button id="slower" aria-label="Decrease tempo"><svg class="icon i-Minus" aria-hidden="true"><use href="#i-Minus"></use></svg></button>
-              <label><input id="tempo" type="number" inputmode="numeric" min="30" max="240" value="90" aria-label="Tempo in beats per minute"> BPM</label>
-              <button id="faster" aria-label="Increase tempo"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg></button>
-            </div>
-            <label class="duration meter">
-              <select id="meter" aria-label="Time signature" title="Time signature"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg>
-            </label>
-            <div class="switch" id="pattern" role="group" aria-label="Default progression playback" title="Default playback for chords with no individual selection">
-              <button id="strum" aria-pressed="true">Strum</button>
-              <button id="pick" aria-pressed="false">Arpeggio</button>
-            </div>
-            <button class="action primary" id="loop" disabled><svg class="icon i-Repeat2" aria-hidden="true"><use href="#i-Repeat2"></use></svg><span>Play loop</span></button>
+        <div class="loop-header">
+          <div class="loop-library">
+            <h2 id="loopTitle">Progression</h2>
+            <button class="text-button" id="saveLoop" aria-label="Save progression" disabled><svg class="icon i-Save" aria-hidden="true"><use href="#i-Save"></use></svg><span>Save</span></button>
+            <button class="text-button" id="loadLoop" aria-label="Load a song or progression"><svg class="icon i-FolderOpen" aria-hidden="true"><use href="#i-FolderOpen"></use></svg><span>Load</span></button>
           </div>
+          <button class="text-button" id="rowShortcut" aria-controls="progressionRows" hidden>Voicings<svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg></button>
+          <button id="songwriter" class="text-button open-stage" aria-expanded="false" aria-controls="writerTools"><svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg>Songwriter</button>
+          <button id="openStage" class="text-button open-stage" aria-haspopup="dialog" hidden><svg class="icon i-Maximize2" aria-hidden="true"><use href="#i-Maximize2"></use></svg>Practice</button>
+        </div>
+        <div id="writerTools" hidden>
+          <div class="arrangement">
+            <div id="sections" role="group" aria-label="Song sections in playback order"></div>
+            <button class="text-button" id="addSection"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg>Add section</button>
           </div>
-          <div id="writerTools" hidden>
-            <div class="arrangement">
-              <div id="sections" role="group" aria-label="Song sections in playback order"></div>
-              <button class="text-button" id="addSection"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg>Add section</button>
-            </div>
-            <div class="section-tools">
-              <div class="section-edit">
-                <label class="section-name">
-                  <svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg><input id="sectionName" aria-label="Section name" maxlength="48" autocomplete="off" list="sectionNames">
-                </label>
-                <datalist id="sectionNames">
-                  <option value="Intro"></option>
-                  <option value="Verse"></option>
-                  <option value="Pre-chorus"></option>
-                  <option value="Chorus"></option>
-                  <option value="Bridge"></option>
-                  <option value="Solo"></option>
-                  <option value="Outro"></option>
-                </datalist>
-                <button id="earlierSection" aria-label="Move section left" title="Move section left"><svg class="icon i-ChevronLeft" aria-hidden="true"><use href="#i-ChevronLeft"></use></svg></button>
-                <button id="laterSection" aria-label="Move section right" title="Move section right"><svg class="icon i-ChevronRight" aria-hidden="true"><use href="#i-ChevronRight"></use></svg></button>
-                <button id="deleteSection" aria-label="Delete section" title="Delete section"><svg class="icon i-Trash2" aria-hidden="true"><use href="#i-Trash2"></use></svg></button>
-              </div>
-              <span id="selectionHint" role="status"></span>
-              <div class="section-actions">
-                <button class="text-button" id="clearSelection" aria-label="Deselect chords" title="Deselect chords" hidden><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg></button>
-                <button class="text-button" id="splitSection" hidden>Split after</button>
-                <button class="text-button" id="copySelection"><svg class="icon i-Copy" aria-hidden="true"><use href="#i-Copy"></use></svg><span>Copy section</span></button>
-                <button class="text-button" id="pasteSelection" disabled><svg class="icon i-Paste" aria-hidden="true"><use href="#i-Paste"></use></svg><span>Paste</span></button>
-              </div>
-            </div>
-          </div>
-          <div class="sequence">
-            <div class="add-tools">
-              <button class="text-button" id="addCurrent"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg><span>Add chord</span></button>
-              <span id="addHint"></span>
-            </div>
-            <ol id="steps" aria-label="Chord order"></ol>
-            <div class="sequence-tools">
-              <div id="barPulse" aria-hidden="true"></div>
-              <label class="bulk-duration"><span id="beatScope">Set all</span>
-                <span class="duration">
-                  <select id="beats" aria-label="Set beats for all chords" title="Set the length of every chord"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg>
-                </span>
+          <div class="section-tools">
+            <div class="section-edit">
+              <label class="section-name">
+                <svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg><input id="sectionName" aria-label="Section name" maxlength="48" autocomplete="off" list="sectionNames">
               </label>
-              <button id="emptyLoop" aria-label="Clear progression" title="Clear progression" hidden><svg class="icon i-Trash2" aria-hidden="true"><use href="#i-Trash2"></use></svg></button>
+              <datalist id="sectionNames">
+                <option value="Intro"></option>
+                <option value="Verse"></option>
+                <option value="Pre-chorus"></option>
+                <option value="Chorus"></option>
+                <option value="Bridge"></option>
+                <option value="Solo"></option>
+                <option value="Outro"></option>
+              </datalist>
+              <button id="earlierSection" aria-label="Move section left" title="Move section left"><svg class="icon i-ChevronLeft" aria-hidden="true"><use href="#i-ChevronLeft"></use></svg></button>
+              <button id="laterSection" aria-label="Move section right" title="Move section right"><svg class="icon i-ChevronRight" aria-hidden="true"><use href="#i-ChevronRight"></use></svg></button>
+              <button id="deleteSection" aria-label="Delete section" title="Delete section"><svg class="icon i-Trash2" aria-hidden="true"><use href="#i-Trash2"></use></svg></button>
+            </div>
+            <span id="selectionHint" role="status"></span>
+            <div class="section-actions">
+              <button class="text-button" id="clearSelection" aria-label="Deselect chords" title="Deselect chords" hidden><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg></button>
+              <button class="text-button" id="splitSection" hidden>Split after</button>
+              <button class="text-button" id="copySelection"><svg class="icon i-Copy" aria-hidden="true"><use href="#i-Copy"></use></svg><span>Copy section</span></button>
+              <button class="text-button" id="pasteSelection" disabled><svg class="icon i-Paste" aria-hidden="true"><use href="#i-Paste"></use></svg><span>Paste</span></button>
             </div>
           </div>
-          <div id="pickingTools" hidden>
-            <label class="style-picker">Default picking
+        </div>
+        <div class="sequence">
+          <div class="add-tools">
+            <button class="text-button" id="addCurrent"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg><span>Add chord</span></button>
+            <span id="addHint"></span>
+          </div>
+          <div class="sequence-tools">
+            <label class="bulk-duration"><span id="beatScope">Set all</span>
               <span class="duration">
-                <select id="pickStyle" aria-label="Default picking style">
-                  <option value="bounce">Up and down</option>
-                  <option value="up">Ascending</option>
-                  <option value="down">Descending</option>
-                  <option value="travis">Travis picking</option>
-                  <option value="custom">Custom</option>
-                </select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg>
+                <select id="beats" aria-label="Set beats for all chords" title="Set the length of every chord"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg>
               </span>
             </label>
-            <span id="pickSummary"></span>
-            <button id="editOrder" class="text-button" aria-haspopup="dialog"><svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg>Edit arpeggio order</button>
+            <button id="emptyLoop" aria-label="Clear progression" title="Clear progression" hidden><svg class="icon i-Trash2" aria-hidden="true"><use href="#i-Trash2"></use></svg></button>
           </div>
-          <span class="sr-only" role="status" id="stepNotice"></span>
+        </div>
+        <ol id="steps" aria-label="Chord order"></ol>
+        <div class="loop-controls">
+          <div class="tempo" title="Tempo in quarter notes per minute">
+            <button id="slower" aria-label="Decrease tempo"><svg class="icon i-Minus" aria-hidden="true"><use href="#i-Minus"></use></svg></button>
+            <label><input id="tempo" type="number" inputmode="numeric" min="30" max="240" value="90" aria-label="Tempo in beats per minute"> BPM</label>
+            <button id="faster" aria-label="Increase tempo"><svg class="icon i-Plus" aria-hidden="true"><use href="#i-Plus"></use></svg></button>
+          </div>
+          <label class="duration meter">
+            <select id="meter" aria-label="Time signature" title="Time signature"></select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg>
+          </label>
+          <div class="switch" id="pattern" role="group" aria-label="Default progression playback" title="Default playback for chords with no individual selection">
+            <button id="strum" aria-pressed="true">Strum</button>
+            <button id="pick" aria-pressed="false">Arpeggio</button>
+          </div>
+          <div id="barPulse" aria-hidden="true"></div>
+          <button class="action primary" id="loop" disabled><svg class="icon i-Repeat2" aria-hidden="true"><use href="#i-Repeat2"></use></svg><span>Play loop</span></button>
+        </div>
+        <div id="pickingTools" hidden>
+          <label class="style-picker">Default picking
+            <span class="duration">
+              <select id="pickStyle" aria-label="Default picking style">
+                <option value="bounce">Up and down</option>
+                <option value="up">Ascending</option>
+                <option value="down">Descending</option>
+                <option value="travis">Travis picking</option>
+                <option value="custom">Custom</option>
+              </select><svg class="icon i-ChevronDown" aria-hidden="true"><use href="#i-ChevronDown"></use></svg>
+            </span>
+          </label>
+          <span id="pickSummary"></span>
+          <button id="editOrder" class="text-button" aria-haspopup="dialog"><svg class="icon i-Pencil" aria-hidden="true"><use href="#i-Pencil"></use></svg>Edit arpeggio order</button>
+        </div>
+        <span class="sr-only" role="status" id="stepNotice"></span>
       </section>
-      <div class="instrument">
-        <div id="heads"></div>
-        <div class="viewport" id="scroll">
-          <div id="neck">
-            <div id="wood" aria-hidden="true"></div>
-            <div id="wires" aria-hidden="true"></div>
-            <div id="frets"></div>
-            <div id="numbers" aria-hidden="true"></div>
-          </div>
-        </div>
-      </div>
-      <div class="below" id="chordLegend">
-        <div class="legend">
-          <span><i class="key root"></i>Root</span>
-          <span><i class="key tone"></i>Chord tone</span>
-          <span><i class="key open"></i>Open</span>
-          <span><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg>Muted</span>
-        </div>
-        <div class="tip"><svg class="icon i-MousePointerClick" aria-hidden="true"><use href="#i-MousePointerClick"></use></svg><span>Click a fret to edit, or a string name to open or mute</span></div>
-      </div>
-      <div id="scaleDetails" hidden>
-        <div class="below">
-          <div class="legend">
-            <span><i class="key root"></i>Tonic</span>
-            <span><i class="key scale-key"></i>Scale note</span>
-            <span class="overlay-key"><i class="key shared-key"></i>Chord tone</span>
-            <span class="overlay-key"><i class="key selected-key"></i>Fingering</span>
-
-          </div>
-          <label class="overlay-toggle"><input type="checkbox" id="overlay" checked aria-label="Show chord" aria-describedby="overlayHelp"><span class="sr-only" id="overlayHelp">Highlight the current chord tones that belong to this scale.</span><span>Show chord</span></label>
-        </div>
-        <div class="locations">
-          <h3 id="positionTitle">Scale positions</h3>
-          <div role="group" id="positions" aria-labelledby="positionTitle"></div>
-        </div>
-      </div>
-    </section>
+    </div>
     <section class="voicings" aria-labelledby="shapesTitle">
       <div class="shapes-bar">
-        <div class="voice-heading">
-          <h2 id="shapesTitle" tabindex="-1">Voicings</h2>
-          <div class="switch" id="voiceViews" role="group" aria-label="Voicings to display" hidden>
-            <button id="byStep" aria-pressed="true">Progression</button>
-            <button id="byChord" aria-pressed="false">Current chord</button>
-          </div>
-        </div>
-        <div class="row-playback" hidden>
-          <button id="rowStage" class="text-button open-stage" aria-haspopup="dialog"><svg class="icon i-Maximize2" aria-hidden="true"><use href="#i-Maximize2"></use></svg>Practice</button>
-          <button class="action primary" id="rowLoop" aria-label="Play loop in voicings" hidden><svg class="icon i-Repeat2" aria-hidden="true"><use href="#i-Repeat2"></use></svg><span>Play loop</span></button>
-        </div>
+        <h2 id="shapesTitle" tabindex="-1">Voicings</h2>
         <div class="stepper">
+          <span id="voiceCount" aria-hidden="true"></span>
           <button class="step" id="prev" aria-label="Previous voicing"><svg class="icon i-ChevronLeft" aria-hidden="true"><use href="#i-ChevronLeft"></use></svg></button>
           <button class="step" id="next" aria-label="Next voicing"><svg class="icon i-ChevronRight" aria-hidden="true"><use href="#i-ChevronRight"></use></svg></button>
         </div>
       </div>
+      <div class="switch" id="voiceViews" role="group" aria-label="Voicings to display" hidden>
+        <button id="byStep" aria-pressed="true">Progression</button>
+        <button id="byChord" aria-pressed="false">Current chord</button>
+      </div>
       <div id="progressionRows" role="list" aria-label="Voicings in progression order" hidden></div>
+      <div class="row-playback" hidden>
+        <button id="rowStage" class="text-button open-stage" aria-haspopup="dialog"><svg class="icon i-Maximize2" aria-hidden="true"><use href="#i-Maximize2"></use></svg>Practice</button>
+        <button class="action primary" id="rowLoop" aria-label="Play loop in voicings" hidden><svg class="icon i-Repeat2" aria-hidden="true"><use href="#i-Repeat2"></use></svg><span>Play loop</span></button>
+      </div>
       <div id="choices"></div>
       <p class="hint" id="empty" hidden></p>
     </section>
@@ -6292,8 +6212,8 @@ body:has(#songDialog[open]) {
   <footer class="wrap">
     <p><svg class="icon i-Music2" aria-hidden="true"><use href="#i-Music2"></use></svg><span>Made with harmony, by <a href="https://github.com/aichholzer" target="_blank" rel="noopener noreferrer">Stefan</a></span></p>
     <div>
-      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.8.0" target="_blank" rel="noopener noreferrer"
-        id="release" aria-label="Fretroom v1.8.0 release notes">v1.8.0</a>
+      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.8.1" target="_blank" rel="noopener noreferrer"
+        id="release" aria-label="Fretroom v1.8.1 release notes">v1.8.1</a>
       <span class="divider" aria-hidden="true"></span>
       <a href="https://github.com/aichholzer/fretroom" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon i-ArrowRight" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></a>
     </div>
@@ -7594,7 +7514,9 @@ function render() {
     : tr('Choose a recognised chord to add it');
   $('addHint').textContent = scale
     ? tr('Or use + beside a scale chord.')
-    : tr('Find a chord or select notes on the fretboard.');
+    : current
+      ? $('addCurrent').title
+      : tr('Find a chord or select notes on the fretboard.');
   $('name').textContent = name;
   $('name').className = name.length >= 9 ? 'small' : name.length > 6 ? 'long' : '';
   $('fullName').textContent = description;
@@ -7618,7 +7540,9 @@ function render() {
   }
   $('arpeggio').disabled = $('together').disabled = !sounding.length;
   $('clear').disabled = !sounding.length;
-  [...$('choices').children].forEach((b, i) => setPressed(b, voicings[i] === shape));
+  const selected = voicings.indexOf(shape);
+  $('voiceCount').textContent = selected < 0 ? '' : `${selected + 1} / ${voicings.length}`;
+  [...$('choices').children].forEach((b, i) => setPressed(b, i === selected));
 }
 
 function choose(i) {
@@ -8960,6 +8884,8 @@ function translateSteps() {
   const index = [...list.children].indexOf(active);
   const checked = [...list.querySelectorAll('input:checked')].map((input) => input.value);
   const scroll = list.scrollTop;
+  const rows = $('progressionRows');
+  const rowScroll = rows.scrollTop;
   renderBeatOptions();
   translateSections();
   nameProgression(songName, catalogueTitle);
@@ -8972,6 +8898,7 @@ function translateSteps() {
     updateSelection();
   }
   list.scrollTop = scroll;
+  rows.scrollTop = rowScroll;
   if (active) {
     const fraction = active.style.getPropertyValue('--fraction');
     list.children[index].setAttribute('aria-current', 'step');
@@ -9732,7 +9659,7 @@ $('byChord').onclick = () => {
 $('rowShortcut').onclick = () => {
   openRows();
   $('shapesTitle').focus({ preventScroll: true });
-  document.querySelector('.voicings').scrollIntoView({ block: 'start' });
+  $('shapesTitle').scrollIntoView({ block: 'start' });
 };
 $('rowLoop').onclick = () => {
   if (backing) {
@@ -12339,7 +12266,9 @@ function refreshLanguage() {
   }
   if (scale) {
     setMapEditing(mapEditing);
+    const scroll = $('scaleChords').scrollTop;
     buildScaleChords($('chordFilter').value);
+    $('scaleChords').scrollTop = scroll;
     renderPositions();
   }
   syncPatternOptions(styles, picking);
@@ -12359,6 +12288,15 @@ function refreshLanguage() {
 
 buildNeck();
 lookup(parse('Cadd9'));
+
+// Reframe the chosen frets when the voicings column changes the available width.
+new ResizeObserver(() => {
+  if (scale?.range) {
+    focusRange(scale.range);
+  } else {
+    showShape();
+  }
+}).observe($('scroll'));
 
   </script>
 <!--

@@ -197,7 +197,9 @@ function render() {
     : tr('Choose a recognised chord to add it');
   $('addHint').textContent = scale
     ? tr('Or use + beside a scale chord.')
-    : tr('Find a chord or select notes on the fretboard.');
+    : current
+      ? $('addCurrent').title
+      : tr('Find a chord or select notes on the fretboard.');
   $('name').textContent = name;
   $('name').className = name.length >= 9 ? 'small' : name.length > 6 ? 'long' : '';
   $('fullName').textContent = description;
@@ -221,7 +223,9 @@ function render() {
   }
   $('arpeggio').disabled = $('together').disabled = !sounding.length;
   $('clear').disabled = !sounding.length;
-  [...$('choices').children].forEach((b, i) => setPressed(b, voicings[i] === shape));
+  const selected = voicings.indexOf(shape);
+  $('voiceCount').textContent = selected < 0 ? '' : `${selected + 1} / ${voicings.length}`;
+  [...$('choices').children].forEach((b, i) => setPressed(b, i === selected));
 }
 
 function choose(i) {

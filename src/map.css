@@ -9,12 +9,26 @@
   display: flex;
   align-items: center;
 }
+.board > .board-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
 .board-label {
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 12px;
+}
+#fretTitle {
+  min-width: 104px;
+}
+#scales {
+  width: 128px;
+}
+#openWheel {
+  width: 172px;
 }
 #scales,
 #openWheel {
+  min-height: 40px;
   gap: 7px;
   border: 1px solid var(--line);
   padding: 0 12px;
@@ -36,6 +50,8 @@
   border-color: var(--accent);
 }
 #fit {
+  grid-column: 1 / -1;
+  grid-row: 2;
   font-size: 15px;
   letter-spacing: -0.01em;
   font-weight: 640;
@@ -50,8 +66,14 @@
   }
 }
 .scale-settings {
-  padding-top: 19px;
-  gap: 20px;
+  padding-top: 16px;
+  gap: 16px;
+}
+#tonic {
+  width: 76px;
+}
+#family {
+  width: 232px;
 }
 .scale-selects {
   gap: 8px;
@@ -107,7 +129,8 @@
 }
 #runScale {
   min-height: 38px;
-  min-width: 123px;
+  width: 164px;
+  flex-shrink: 0;
   font-size: 14px;
   padding: 0 14px;
   border-radius: var(--tiny);
@@ -223,6 +246,7 @@
 }
 .overlay-toggle {
   display: flex;
+  width: 184px;
   align-items: center;
   gap: 8px;
   cursor: pointer;
@@ -308,12 +332,15 @@
   margin-top: 18px;
 }
 .locations h3 {
-  flex-shrink: 0;
+  flex: 0 0 184px;
 }
 #positions {
   flex: 1;
   flex-wrap: wrap;
   gap: 5px;
+}
+#positions button:first-child {
+  min-width: 120px;
 }
 #positions button {
   font-size: 14px;
@@ -333,7 +360,7 @@
   background: var(--ink);
   color: var(--surface);
 }
-@media (max-width: 1050px) {
+@container editor (width < 1080px) {
   #scaleDetails .legend {
     width: auto;
   }
@@ -354,15 +381,7 @@
     margin-top: 9px;
   }
 }
-@media (max-width: 880px) {
-  .board > .board-bar {
-    flex-wrap: wrap;
-    row-gap: 10px;
-  }
-  #fit {
-    order: 3;
-    flex-basis: 100%;
-  }
+@container editor (width < 980px) {
   .scale-settings {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -380,22 +399,49 @@
     width: 65px;
   }
 }
-@media (max-width: 580px) {
+@container editor (width < 760px) {
+  #scaleDetails .below {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  #scaleDetails .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@container editor (width < 790px) {
   #fretTitle {
     position: absolute;
     clip-path: inset(50%);
     width: 1px;
+    min-width: 0;
     height: 1px;
     overflow: hidden;
   }
+}
+@container editor (width < 700px) {
+  .board > .board-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .board-label {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
     gap: 8px;
   }
   #scales,
   #openWheel {
-    padding: 0 9px;
-    gap: 5px;
+    width: 100%;
+    padding: 0 4px;
+    gap: 4px;
   }
+  .actions {
+    justify-content: space-between;
+  }
+  #fit {
+    grid-row: 3;
+  }
+}
+@container editor (width < 620px) {
   #fit {
     font-size: 14px;
   }
@@ -435,8 +481,14 @@
     flex-shrink: 0;
   }
   .scale-selects select {
-    font-size: 16px;
+    font-size: 14px;
     padding: 0 22px 0 8px;
+  }
+  #tonic {
+    width: 58px;
+  }
+  #family {
+    width: 100%;
   }
   .scale-selects label:nth-child(2) {
     flex: 1;
@@ -450,7 +502,7 @@
     padding-inline: 6px;
   }
   #runScale {
-    min-width: 96px;
+    width: 148px;
     padding-inline: 8px;
     gap: 5px;
   }
@@ -475,18 +527,21 @@
     font-size: 10px;
   }
 }
-@media (max-width: 385px) {
+@container editor (width < 420px) {
   #scales,
   #openWheel {
     font-size: 13px;
-    padding-inline: 7px;
+    padding-inline: 4px;
+  }
+  #fit {
+    min-height: 2lh;
   }
   #scales .icon,
   #openWheel .icon {
     width: 14px;
   }
   #runScale {
-    min-width: 38px;
+    width: 44px;
   }
   #runScale span {
     position: absolute;
@@ -497,5 +552,16 @@
   }
   #positions {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+@container editor (width < 364px) {
+  .actions .switch {
+    grid-template-columns: 72px 90px;
+  }
+}
+@container editor (width < 320px) {
+  #scales .icon,
+  #openWheel .icon {
+    display: none;
   }
 }

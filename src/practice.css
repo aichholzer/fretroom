@@ -65,54 +65,130 @@
   padding-top: 14px;
 }
 
-/* Backing progression */
+/* Keep editing, chord order and playback in the same sequence at every width. */
+#practice {
+  margin-top: var(--section-gap);
+  scroll-margin-block: 16px;
+}
+.loop-header,
 .sequence,
-.loop-controls,
-#steps,
+.add-tools,
+.sequence-tools,
+.bulk-duration,
 .tempo,
-.tempo label {
+.tempo label,
+#barPulse {
   display: flex;
   align-items: center;
+  gap: 8px;
 }
-#practice {
-  margin-top: 16px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  padding: 12px 14px;
-  border-radius: 13px;
-}
-.sequence {
+.loop-library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 100px;
+  flex: 1;
   min-width: 0;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 11px;
+  align-items: center;
 }
 #loopTitle {
-  font-size: 15px;
-  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.loop-header .text-button {
+  gap: 6px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.loop-header .icon,
+#addCurrent .icon,
+.open-stage .icon {
+  width: 16px;
+  height: 16px;
+}
+#rowShortcut {
+  width: 112px;
+}
+.open-stage {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--tiny);
+  min-height: 40px;
+  gap: 6px;
+  font-size: 14px;
+}
+.open-stage:hover {
+  border-color: var(--accent);
+}
+#songwriter {
+  width: 140px;
+}
+#openStage {
+  width: 120px;
+}
+.sequence {
+  margin-top: 16px;
+  justify-content: space-between;
+  gap: 16px;
+}
+.add-tools {
+  min-width: 0;
+  gap: 12px;
+}
+#addCurrent {
+  flex: none;
+  width: 168px;
+  min-height: 40px;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 14px;
+  border-radius: var(--tiny);
+  color: var(--accent-deep);
+  background: var(--tint);
+}
+#addCurrent:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#addCurrent span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #addHint {
+  color: var(--muted);
   font-size: 14px;
+}
+.bulk-duration {
+  font-size: 14px;
+  font-weight: 600;
   color: var(--muted);
 }
+.bulk-duration select {
+  width: 128px;
+  color: var(--ink);
+}
 #steps {
-  margin: 0;
-  padding: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 256px), 1fr));
   list-style: none;
-  gap: 7px;
-  flex-wrap: wrap;
+  max-height: 216px;
+  overflow-y: auto;
+  gap: 8px;
+  margin: 12px -3px 0;
+  padding: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
 #steps:empty {
   display: none;
 }
 .loop-item {
   display: grid;
-  grid-template-columns: auto minmax(23px, 1fr) auto auto auto;
+  grid-template-columns: 26px minmax(0, 1fr) 26px 120px 28px;
   align-items: center;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 8px;
   position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
 }
 /* A step keeps its playback choice when it moves or its chord repeats. */
 .step-picking {
@@ -180,9 +256,19 @@
   color: var(--ink);
   font-weight: 750;
   padding: 0 3px;
-  min-width: 26px;
+  min-width: 0;
   font-size: 15px;
   cursor: grab;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#steps:has(.wide) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.loop-item.wide .step-chord {
+  height: auto;
+  min-height: 34px;
+  font-size: 14px;
 }
 .loop-item .step-chord:active {
   cursor: grabbing;
@@ -223,8 +309,8 @@
 #emptyLoop {
   flex: none;
   border-radius: 7px;
-  min-height: 32px;
-  width: 26px;
+  height: 40px;
+  width: 36px;
   color: var(--muted);
 }
 #emptyLoop .icon {
@@ -232,15 +318,55 @@
   height: 16px;
 }
 .loop-controls {
-  gap: 9px;
-  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 136px 84px 196px minmax(0, 1fr) 168px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.tempo {
+  justify-content: space-between;
+  gap: 0;
+}
+#pattern {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#pattern button {
+  height: 34px;
+  padding: 0 4px;
+}
+#barPulse {
+  justify-content: center;
+  gap: 4px;
+}
+#barPulse i {
+  height: 10px;
+  width: 5px;
+  border-radius: 2px;
+  background: var(--border);
+}
+#barPulse i:first-child,
+#barPulse .group {
+  height: 16px;
+}
+#barPulse .group {
+  margin-left: 3px;
+}
+#barPulse .now {
+  background: var(--press);
+}
+#barPulse .now:first-child {
+  background: var(--ink);
 }
 .tempo,
 .duration {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
-  height: 38px;
+  height: 40px;
 }
 .tempo label {
   gap: 3px;
@@ -250,7 +376,7 @@
   padding-right: 4px;
 }
 .tempo button {
-  width: 30px;
+  width: 32px;
   height: 100%;
   border-radius: 8px;
   color: var(--muted);
@@ -292,9 +418,39 @@
   right: 9px;
   top: 11px;
 }
+#meter {
+  width: 100%;
+  font-weight: 690;
+  text-align: center;
+  padding-inline: 6px 22px;
+}
+.loop-item .duration {
+  background: none;
+  border: 0;
+  height: 34px;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+}
+.loop-item .step-length {
+  width: 100%;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0 18px 0 5px;
+  border-radius: 4px;
+}
+.loop-item .duration .icon {
+  right: 5px;
+  width: 13px;
+  height: 13px;
+}
+.loop-item[aria-current] .step-length {
+  color: var(--accent-deep);
+}
+#steps .duration:hover {
+  background: var(--soft);
+}
 #loop {
-  min-height: 38px;
-  min-width: 118px;
+  min-height: 40px;
   padding: 0 13px;
   font-size: 14px;
   border-radius: 9px;
@@ -317,10 +473,166 @@
 .mapping .instrument {
   margin-top: 17px;
 }
-@media (min-width: 1141px) and (max-width: 1240px) {
-  #scaleChords .chord-option:has(span) {
-    flex-direction: column;
-    gap: 0;
-    padding-inline: 4px;
+@container editor (width < 790px) {
+  .loop-header {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .loop-library {
+    grid-column: 1 / -1;
+  }
+  #songwriter,
+  #openStage,
+  #rowShortcut {
+    width: 100%;
+  }
+  .loop-header:has(#rowShortcut[hidden]) {
+    display: flex;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #songwriter {
+    width: 140px;
+  }
+  .loop-controls {
+    gap: 8px;
+    grid-template-columns: 128px 80px 176px minmax(0, 1fr) 156px;
+  }
+  #barPulse {
+    gap: 3px;
+  }
+}
+@container editor (width < 680px) {
+  .loop-controls {
+    grid-template-columns: 1.2fr 0.8fr 1.2fr 0.8fr;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .tempo,
+  #pattern {
+    grid-column: 1 / 3;
+  }
+  #barPulse {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  #loop {
+    grid-column: 3 / 5;
+    white-space: normal;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .sequence {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .add-tools {
+    display: contents;
+  }
+  #addHint {
+    display: none;
+  }
+  #addCurrent {
+    width: min(40%, 168px);
+    white-space: normal;
+    line-height: 1.15;
+    padding: 4px 6px;
+  }
+}
+@container editor (width < 480px) {
+  .loop-library {
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) .loop-library {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #songwriter {
+    width: 96px;
+    font-size: 12px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #saveLoop {
+    display: none;
+  }
+  #loopTitle {
+    font-size: 17px;
+  }
+  .loop-library span,
+  .loop-header .open-stage .icon,
+  #addCurrent .icon {
+    display: none;
+  }
+  .loop-library .icon {
+    width: 19px;
+    height: 19px;
+  }
+  .loop-header .text-button,
+  #addCurrent,
+  #loop,
+  .bulk-duration,
+  .bulk-duration select {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .loop-header,
+  .sequence-tools {
+    gap: 4px;
+  }
+  .bulk-duration {
+    line-height: 1.15;
+  }
+  .bulk-duration select {
+    width: 116px;
+    padding: 0 19px 0 6px;
+  }
+  .bulk-duration .icon {
+    right: 4px;
+  }
+  .loop-controls {
+    gap: 6px;
+  }
+  #barPulse {
+    gap: 2px;
+  }
+  #loop .icon {
+    display: none;
+  }
+  #steps {
+    max-height: 192px;
+  }
+  .loop-item.wide .step-chord {
+    font-size: 13px;
+    padding: 0;
+  }
+}
+@container editor (width < 400px) {
+  .sequence {
+    flex-wrap: wrap;
+  }
+  #addCurrent {
+    width: 100%;
+  }
+  .sequence-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .bulk-duration {
+    flex: 1;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .loop-header .open-stage {
+    font-size: 12px;
+  }
+  #rowShortcut .icon {
+    display: none;
+  }
+  #pattern button {
+    font-size: 12px;
+  }
+}
+@container editor (width < 330px) {
+  #loopTitle {
+    font-size: 15px;
+  }
+  .loop-header:has(#rowShortcut[hidden]) #songwriter {
+    width: 86px;
   }
 }

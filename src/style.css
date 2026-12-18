@@ -23,7 +23,9 @@
   --hover: #c5390e;
   --shadow: 0 3px 7px #27291605, 0 1px 2px #27291605;
   --tiny: 9px;
-  --radius: 19px;
+  --radius: 16px;
+  --gutter: clamp(16px, 2vw, 48px);
+  --section-gap: 24px;
   --string: 39px;
 }
 @media (prefers-color-scheme: dark) {
@@ -44,6 +46,17 @@
 }
 * {
   box-sizing: border-box;
+}
+html {
+  background: var(--paper);
+  scrollbar-gutter: stable;
+}
+::selection {
+  background: var(--tint);
+  color: var(--accent-deep);
+}
+input {
+  caret-color: var(--accent-deep);
 }
 body {
   margin: 0;
@@ -108,7 +121,7 @@ p {
 h2 {
   font-size: 21px;
   font-weight: 740;
-  letter-spacing: -0.042em;
+  letter-spacing: -0.035em;
 }
 h3 {
   font-size: 16px;
@@ -132,8 +145,23 @@ h3 {
   height: 17px;
 }
 .wrap {
-  width: min(1152px, 90%);
-  margin: auto;
+  margin-inline: var(--gutter);
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--section-gap);
+  margin-block: var(--section-gap) 32px;
+}
+.core {
+  container: editor / inline-size;
+  min-width: 0;
+}
+@media (width > 1280px) {
+  .workspace {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
 }
 footer,
 footer p,
@@ -185,9 +213,9 @@ header {
 }
 .topbar {
   display: grid;
-  grid-template-columns: 1fr minmax(300px, 38%) 1fr;
+  grid-template-columns: 1fr min(38%, 640px) 1fr;
   align-items: center;
-  height: 84px;
+  height: 76px;
   gap: 20px;
 }
 .brand,
@@ -208,7 +236,7 @@ header {
 .brand {
   gap: 9px;
   font-size: 28px;
-  letter-spacing: -0.058em;
+  letter-spacing: -0.04em;
   font-weight: 820;
 }
 .brand svg {
@@ -315,6 +343,9 @@ kbd {
 }
 .language {
   position: relative;
+  width: 44px;
+  min-height: 40px;
+  justify-content: center;
   gap: 4px;
   font-weight: 700;
   color: var(--muted);
@@ -332,6 +363,16 @@ kbd {
 .language:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+#tuning {
+  width: 236px;
+  justify-content: flex-end;
+  min-height: 40px;
+}
+#tuningName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #help {
   color: var(--muted);
@@ -496,7 +537,6 @@ dialog p,
 }
 
 /* Chord name and transport */
-.overview,
 .board-bar,
 .shapes-bar,
 .below {
@@ -506,40 +546,44 @@ dialog p,
   gap: 16px;
 }
 .overview {
-  padding: 38px 2px 35px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 424px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 #result {
   min-width: 0;
-  gap: 27px;
-  min-height: 77px;
+  min-height: 80px;
+  gap: 20px;
 }
 h1 {
-  font-size: 72px;
+  flex: none;
+  max-width: 52%;
+  font-size: 3.75rem;
   font-weight: 760;
   line-height: 1.05;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 h1.long {
-  font-size: clamp(35px, 4.2vw, 58px);
+  font-size: 2.5rem;
 }
 h1.small {
-  font-size: clamp(24px, 3.3vw, 44px);
-}
-h1:not(.long, .small) {
-  flex-shrink: 0;
-  max-width: 58%;
+  font-size: 2rem;
 }
 .summary {
   min-width: 0;
   overflow-wrap: anywhere;
-  padding-left: 27px;
+  padding-left: 20px;
   border-left: 1px solid var(--border);
 }
 #fullName {
-  font-size: 19px;
-  font-weight: 610;
-  letter-spacing: -0.022em;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  font-weight: 640;
+  letter-spacing: -0.02em;
 }
 #tones {
   display: flex;
@@ -567,7 +611,9 @@ h1:not(.long, .small) {
   color: var(--accent-deep);
 }
 .listen {
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 96px;
+  gap: 8px;
 }
 .action {
   font-weight: 690;
@@ -599,19 +645,31 @@ h1:not(.long, .small) {
   border-color: var(--muted);
 }
 .listen button {
-  min-width: 148px;
+  padding-inline: 8px;
+  font-size: 15px;
+  min-height: 46px;
 }
 
 /* Fretboard */
-.board {
-  padding: 22px 29px 23px;
+.board,
+#practice {
+  padding: 20px;
   background: var(--surface);
-  box-shadow: var(--shadow);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 .actions {
-  gap: 20px;
+  gap: 12px;
+}
+.actions .switch {
+  display: grid;
+  grid-template-columns: 76px 96px;
+}
+.actions .switch button {
+  padding-inline: 4px;
+}
+.actions .text-button {
+  width: 104px;
 }
 .switch {
   display: inline-flex;
@@ -644,7 +702,7 @@ h1:not(.long, .small) {
 }
 .instrument {
   display: flex;
-  margin: 23px -2px 0;
+  margin: 20px -2px 0;
   user-select: none;
 }
 #heads {
@@ -899,13 +957,13 @@ h1:not(.long, .small) {
   }
 }
 .below {
-  margin-top: 21px;
+  margin-top: 16px;
   font-size: 14px;
   color: var(--muted);
 }
 .legend {
   flex-wrap: wrap;
-  gap: 6px 23px;
+  gap: 8px 20px;
 }
 .legend span,
 .tip {
@@ -932,21 +990,22 @@ h1:not(.long, .small) {
   height: 15px;
   stroke-width: 2.5;
 }
+.tip {
+  max-width: 46%;
+  min-height: 40px;
+}
 .tip .icon {
   width: 16px;
   height: 16px;
 }
 
 /* Comparison diagrams */
-.voicings {
-  margin: 31px 0 40px;
-}
 .stepper {
   gap: 8px;
 }
 .step {
-  height: 33px;
-  width: 33px;
+  height: 40px;
+  width: 40px;
   border-radius: var(--tiny);
 }
 .step .icon {
@@ -955,8 +1014,7 @@ h1:not(.long, .small) {
 }
 #choices {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
+  gap: 12px;
   margin-top: 16px;
 }
 .voicing {
@@ -969,12 +1027,12 @@ h1:not(.long, .small) {
   background: var(--surface);
   padding: 16px 6px 14px;
   border: 1px solid var(--line);
-  box-shadow: var(--shadow);
 }
 .voicing:hover {
   border-color: var(--accent);
 }
 .voicing[aria-pressed='true'] {
+  background: var(--tint);
   box-shadow: inset 0 0 0 1px var(--accent);
   border-color: var(--accent);
 }
@@ -1014,72 +1072,132 @@ h1:not(.long, .small) {
 @media (max-height: 830px) and (min-width: 901px) {
   :root {
     --string: 35px;
+    --section-gap: 16px;
   }
   .topbar {
-    height: 72px;
-  }
-  .overview {
-    padding-block: 24px;
-  }
-  h1 {
-    font-size: 66px;
-  }
-  .board {
-    padding-block: 17px 19px;
+    height: 68px;
   }
   .instrument,
   .below {
-    margin-top: 16px;
-  }
-  .voicings {
-    margin-top: 20px;
-  }
-  #choices {
     margin-top: 12px;
   }
-  .voicing {
-    padding-block: 13px;
-  }
-  .voicing .diagram {
-    width: 96px;
+  .board,
+  #practice {
+    padding-block: 16px;
   }
 }
-@media (max-width: 1060px) {
-  .wrap {
-    width: 93%;
+@container editor (width < 1060px) {
+  .tip {
+    display: none;
   }
-  #choices {
-    gap: 10px;
+  .overview {
+    grid-template-columns: minmax(0, 1fr) 390px;
   }
-  .board {
-    padding-inline: 22px;
+  .listen {
+    grid-template-columns: 1fr 1fr 86px;
+  }
+  .listen button {
+    font-size: 14px;
+    gap: 6px;
   }
   #result {
-    gap: 17px;
-  }
-  h1 {
-    font-size: 60px;
+    gap: 16px;
   }
   .summary {
-    padding-left: 17px;
+    padding-left: 16px;
+  }
+  h1 {
+    font-size: 3.25rem;
+  }
+  #fullName {
+    font-size: 1rem;
+  }
+}
+/* Reserve a second line for the names of extended chords in narrow columns. */
+@container editor (790px <= width < 980px) {
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) {
+    min-height: 132px;
+  }
+}
+@container editor (width < 790px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .listen {
+    grid-template-columns: 1fr 1fr min(22%, 120px);
+  }
+  #result {
+    min-height: 68px;
+  }
+  .board,
+  #practice {
+    padding: 16px;
+  }
+}
+@container editor (width < 520px) {
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) h1 {
+    font-size: 1.875rem;
+    max-width: 100%;
+  }
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) .summary {
+    padding-left: 0;
+    border: none;
+    min-height: 68px;
+  }
+  #chordLegend .legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .board,
+  #practice {
+    padding: 12px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .actions .divider {
+    display: none;
+  }
+  .actions .switch {
+    grid-template-columns: 56px 78px;
+  }
+  .actions .text-button {
+    width: 76px;
+  }
+  .actions .icon {
+    display: none;
+  }
+}
+@container editor (width < 360px) {
+  h1 {
+    font-size: 2.75rem;
+  }
+  #result:has(h1.long, h1.small, #tones span:nth-child(5)) .summary {
+    min-height: 88px;
+  }
+  .listen {
+    gap: 6px;
+  }
+  .listen .icon {
+    display: none;
+  }
+}
+@media (max-width: 1120px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 16px;
   }
   .action {
     padding-inline: 15px;
-  }
-  .listen button {
-    min-width: 137px;
-  }
-  .voicing .icon {
-    right: 6px;
-    top: 6px;
-    width: 16px;
-    height: 16px;
-  }
-  .voicing .pattern {
-    word-spacing: 1px;
-  }
-  .voicing .diagram {
-    width: 94px;
   }
 }
 @media (max-width: 900px) {
@@ -1096,23 +1214,8 @@ h1:not(.long, .small) {
   .brand svg {
     width: 32px;
   }
-  .board {
-    padding-inline: 18px;
-  }
-  .tip {
-    display: none;
-  }
-  .listen {
-    gap: 8px;
-  }
   .action {
     font-size: 15px;
-  }
-  .listen button {
-    min-width: 125px;
-  }
-  #choices {
-    grid-template-columns: repeat(3, 1fr);
   }
   #neck {
     min-width: 640px;
@@ -1124,12 +1227,6 @@ h1:not(.long, .small) {
     width: 31px;
     height: 31px;
   }
-  #fullName {
-    font-size: 17px;
-  }
-  .overview {
-    padding-block: 28px;
-  }
   .voicing .diagram {
     width: 106px;
   }
@@ -1138,6 +1235,9 @@ h1:not(.long, .small) {
   }
 }
 @media (max-width: 740px) {
+  :root {
+    --section-gap: 16px;
+  }
   .topbar {
     height: auto;
     padding: 13px 0 16px;
@@ -1164,22 +1264,6 @@ h1:not(.long, .small) {
   .searchbox kbd {
     display: none;
   }
-  .overview {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 17px;
-    padding: 23px 0;
-  }
-  #result {
-    min-height: 60px;
-  }
-  h1 {
-    font-size: 54px;
-  }
-  .listen button {
-    flex: 1;
-    min-height: 45px;
-  }
   #tones {
     gap: 4px;
     margin-top: 4px;
@@ -1199,15 +1283,8 @@ h1:not(.long, .small) {
     right: 3.5%;
     width: min(405px, 93%);
   }
-  .board {
-    padding: 15px;
-    border-radius: 16px;
-  }
   .instrument {
     margin: 18px -3px 0;
-  }
-  .actions {
-    gap: 11px;
   }
   h2 {
     font-size: 19px;
@@ -1227,9 +1304,6 @@ h1:not(.long, .small) {
   }
   .below {
     font-size: 13px;
-  }
-  .voicings {
-    margin-top: 22px;
   }
   #choices {
     gap: 9px;
@@ -1259,14 +1333,11 @@ h1:not(.long, .small) {
     flex-direction: column;
     gap: 0;
   }
-  .wrap {
-    width: calc(100% - 32px);
-  }
   .tools .language {
     min-height: 40px;
   }
   .tools .text-button {
-    gap: 6px;
+    gap: 4px;
     font-size: 14px;
   }
   .tools .icon {
@@ -1305,9 +1376,6 @@ h1:not(.long, .small) {
   .summary {
     padding-left: 14px;
   }
-  .board > .board-bar {
-    flex-wrap: wrap;
-  }
   .board-bar {
     gap: 6px;
   }
@@ -1316,9 +1384,6 @@ h1:not(.long, .small) {
   }
   .switch button {
     padding: 0 8px;
-  }
-  .board {
-    padding: 13px;
   }
   #clear {
     font-size: 13px;
@@ -1365,16 +1430,18 @@ h1:not(.long, .small) {
     width: 86px;
   }
 }
-@media (max-width: 500px), (min-width: 741px) and (max-width: 940px) {
+@media (max-width: 560px), (min-width: 741px) and (max-width: 940px) {
   #tuningName {
     display: none;
   }
   #tuning {
-    padding-inline: 5px;
+    width: auto;
+    padding-inline: 4px;
   }
   #compactTuning {
     display: block;
-    max-width: clamp(66px, 100vw - 306px, 145px);
+    width: clamp(70px, 100vw - 316px, 116px);
+    text-align: right;
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
@@ -1384,8 +1451,8 @@ h1:not(.long, .small) {
   }
 }
 @media (max-width: 385px) {
-  .wrap {
-    width: calc(100% - 22px);
+  :root {
+    --gutter: 12px;
   }
   .brand {
     font-size: 21px;
@@ -1397,17 +1464,8 @@ h1:not(.long, .small) {
   #clear .icon {
     display: none;
   }
-  .actions {
-    gap: 7px;
-  }
   .switch button {
     padding: 0 6px;
-  }
-  .legend {
-    font-size: 11px;
-  }
-  #choices {
-    grid-template-columns: repeat(2, 1fr);
   }
   .summary {
     padding-left: 11px;
@@ -1415,11 +1473,27 @@ h1:not(.long, .small) {
   #result {
     gap: 11px;
   }
-  h1 {
-    font-size: 44px;
-  }
   #fullName {
     font-size: 16px;
+  }
+}
+@media (max-width: 350px) {
+  .tools {
+    gap: 4px;
+  }
+  .tools .language {
+    width: 40px;
+    gap: 2px;
+  }
+  #help {
+    margin-left: -2px;
+  }
+  .brand {
+    gap: 4px;
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 25px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

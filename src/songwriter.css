@@ -42,8 +42,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
   flex: 0 0 auto;
-  min-width: 145px;
-  max-width: min(240px, 100%);
+  width: min(224px, 100%);
   gap: 4px 9px;
   padding: 9px 12px;
   border: 1px solid var(--border);
@@ -111,7 +110,7 @@
   color: var(--accent-deep);
 }
 .section-tools {
-  margin-top: 7px;
+  margin-top: 8px;
   flex-wrap: wrap;
   row-gap: 4px;
 }
@@ -159,6 +158,16 @@
   gap: 14px;
   flex-wrap: wrap;
 }
+#addSection {
+  width: 160px;
+}
+#copySelection,
+#pasteSelection {
+  min-width: 148px;
+}
+#splitSection {
+  min-width: 116px;
+}
 .select-step {
   display: none;
 }
@@ -180,87 +189,29 @@
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-.writing #steps {
-  padding: 3px;
-}
 .writing #steps:not(:has(.loop-item:not([hidden]))) {
   display: none;
 }
 .writing .loop-item:focus-within {
   z-index: 1;
 }
-@media (min-width: 1241px) {
-  .loop-header,
-  .loop-library {
-    gap: 9px;
-  }
-  .loop-header {
-    flex-wrap: wrap;
-  }
-  .loop-library {
-    min-width: max-content;
-  }
-  #loopTitle {
-    max-width: 24ch;
-  }
-  .loop-controls {
-    margin-left: auto;
-  }
-  #songwriter,
-  #openStage {
-    padding-inline: 8px;
-  }
-}
-@media (min-width: 901px) {
-  .writing .sequence-tools {
-    width: 180px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2px 6px;
-  }
-  .writing .bulk-duration {
-    order: -1;
-    width: 100%;
-    justify-content: space-between;
-    gap: 5px;
-    line-height: 1.2;
-  }
-  .writing #beats {
-    min-width: 88px;
-    padding-inline: 6px 22px;
-  }
-  .writing #barPulse {
-    gap: 3px;
-  }
-  .writing #barPulse i {
-    width: 4px;
-  }
-}
-@media (min-width: 641px) {
-  .writing .loop-item > button {
-    min-width: 24px;
-  }
-}
-@media (max-width: 900px) {
+@container editor (width < 1100px) {
   #selectionHint {
     order: 1;
     flex-basis: 100%;
   }
   .section-actions {
-    gap: 10px;
+    gap: 8px;
   }
   .section-edit {
     flex: 1;
-    max-width: 355px;
+    max-width: 340px;
   }
   #sectionName {
     width: 100%;
   }
-  #writerTools .text-button {
-    font-size: 13px;
-  }
 }
-@media (max-width: 740px) {
+@container editor (width < 780px) {
   .section-edit,
   .section-actions {
     flex-basis: 100%;
@@ -272,118 +223,51 @@
   #sectionName {
     font-size: 16px;
   }
+  #writerTools .text-button {
+    font-size: 13px;
+  }
   #writerTools .section-actions .icon:not(.i-X) {
     display: none;
-  }
-  #sections button {
-    min-width: 125px;
-    max-width: min(180px, 100%);
-    padding: 7px 9px;
-    gap: 3px 7px;
-  }
-  #sections strong {
-    font-size: 15px;
   }
   .arrangement {
     gap: 8px;
   }
   #addSection {
     flex-direction: column;
-    height: 60px;
+    width: 112px;
+    white-space: normal;
+    min-height: 60px;
+  }
+  #sections button {
+    padding: 8px;
+    gap: 4px 8px;
+  }
+  #sections strong {
+    font-size: 15px;
   }
 }
-@media (max-width: 640px) {
-  #writerTools {
-    grid-row: 5;
-    grid-column: 1 / -1;
-    margin-top: 0;
-    padding-top: 6px;
+@container editor (width < 520px) {
+  #selectionHint {
+    min-height: 2lh;
+  }
+  .section-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+  }
+  #copySelection,
+  #pasteSelection,
+  #splitSection {
     min-width: 0;
+    white-space: normal;
   }
-  #practice .add-tools {
-    display: contents;
-  }
-  .writing #steps {
-    max-height: 210px;
-  }
-  #addCurrent,
-  #songwriter {
-    grid-row: 4;
-    padding: 0 5px;
-    min-height: 35px;
-    gap: 4px;
-    font-size: 13px;
-  }
-  #addCurrent {
+  #copySelection {
     grid-column: 1;
   }
-  #songwriter {
-    grid-column: 2 / -1;
-    justify-self: end;
-    padding-inline: 10px;
-  }
-  #practice:has(.loop-item) #songwriter {
-    white-space: normal;
-    grid-column: 2;
-    justify-self: stretch;
-    padding: 0 2px;
-  }
-  .writing .loop-item:not(.wide) .select-step {
-    position: absolute;
-    left: 0;
-    top: 35px;
-    height: 28px;
-    width: 27px;
-  }
-  .writing .loop-item:not(.wide) .duration {
-    padding-left: 27px;
-  }
-}
-@media (max-width: 460px) {
-  #songwriter .icon,
-  #addCurrent .icon,
-  #loop .icon {
-    display: none;
-  }
-  #practice {
-    grid-template-columns: minmax(100px, 1.4fr) minmax(72px, 1fr) minmax(72px, 1.25fr);
-  }
-  #addCurrent span {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  #practice #songwriter,
-  #practice #openStage {
-    font-size: 12px;
-    white-space: normal;
-    padding-inline: 3px;
-  }
-  #practice:not(:has(.loop-item)) #addCurrent {
-    grid-column: 1 / 3;
-    justify-self: start;
-  }
-  #practice:not(:has(.loop-item)) #songwriter {
-    grid-column: 3;
-  }
-  .section-actions {
-    gap: 5px;
+  #addSection {
+    width: 80px;
   }
   #clearSelection {
-    width: 24px;
-  }
-}
-@media (max-width: 350px) {
-  #practice #steps {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 370px) {
-  .section-actions {
-    justify-content: flex-start;
-    column-gap: 9px;
-    row-gap: 0;
-  }
-  #writerTools .section-actions button {
-    font-size: 12px;
+    width: 100%;
   }
 }
