@@ -5,11 +5,12 @@ const maxPicks = 256;
 let draft = [];
 let samples = [];
 let resumeLoop = false;
+let editingIndex = null;
 
-function validPicking(value) {
+function validPicking(value, step = false) {
   return (
     !!value &&
-    [...styles.options].some((option) => option.value === value.style) &&
+    ((step && value.style === 'strum') || [...styles.options].some((option) => option.value === value.style)) &&
     Array.isArray(value.order) &&
     value.order.length <= maxPicks &&
     (value.style !== 'custom' || value.order.length > 0) &&
@@ -18,27 +19,35 @@ function validPicking(value) {
 }
 
 function pickingLabel(style) {
+  if (style === 'strum') {
+    return 'Strum';
+  }
   return [...styles.options].find((option) => option.value === style).textContent;
 }
 
 function setPicking(style, order) {
   picking.style = styles.value = style;
   picking.order = [...order];
-  showPickingOrder();
+  refreshDefaultPicking();
+}
+
+function currentPicking() {
+  return effectivePicking(progression.find((step) => step.shapes === voicings));
 }
 
 function showPickingOrder() {
-  const order = pickingOrder(shape, tuning, picking.style, picking.order);
+  const mode = currentPicking();
+  const order = mode.style === 'strum' ? [] : pickingOrder(shape, tuning, mode.style, mode.order);
   const hint = $('pickSummary');
   hint.textContent = '';
-  if (!order.length) {
+  if (!order.length && mode.style !== 'strum') {
     return;
   }
   const name = document.createElement('strong');
   name.textContent = current ? pretty(current.symbol) : 'Strings';
   hint.append(name);
   const picks = document.createElement('span');
-  picks.textContent = order.map((n) => (shape[6 - n] < 0 ? `(${n})` : n)).join(' ');
+  picks.textContent = mode.style === 'strum' ? 'Strum' : order.map((n) => (shape[6 - n] < 0 ? `(${n})` : n)).join(' ');
   picks.title = 'String numbers for this shape. Parentheses mark muted strings.';
   hint.append(picks);
 }
@@ -75,7 +84,7 @@ function showDraft() {
   $('pickHelp').textContent = full
     ? 'Pattern full. Remove a pick to add another.'
     : draft.length && $('previewOrder').disabled
-      ? 'All these strings are muted on this chord. Choose another chord to preview the pattern.'
+      ? 'All these strings are muted on this chord. Add a sounding string to hear a preview.'
       : 'One pick per eighth note. The order repeats and starts over at each chord change. Muted strings leave a gap.';
   for (const i of strings) {
     const string = $('wire' + i);
@@ -133,25 +142,37 @@ for (const i of strings) {
   $('pickStrings').append(string);
 }
 
-function openOrder(blank) {
+function openOrder(index = null, custom = false) {
+  editingIndex = index;
+  const entry = index === null ? null : progression[index];
+  if (entry && !updateStepVoicings(entry)) {
+    return;
+  }
   resumeLoop = !!backing;
   stopLoop();
   stop();
   const select = $('sampleShape');
   select.replaceChildren();
+  select.disabled = !!entry;
+  $('orderScope').textContent = entry ? 'Only this step' : 'Preview on';
+  $('orderTitle').textContent = entry ? 'Edit chord picking' : 'Edit default arpeggio';
   samples = [];
   for (const [index, step] of progression.entries()) {
+    if (entry && step !== entry) {
+      continue;
+    }
     if (updateStepVoicings(step, false)) {
       samples.push({ label: `${index + 1}. ${pretty(step.chord.symbol)}`, frets: step.shapes[step.voice] });
     }
   }
-  if (!samples.length || (shape.some((f) => f >= 0) && !samples.some((s) => s.frets === shape))) {
+  if (!entry && (!samples.length || (shape.some((f) => f >= 0) && !samples.some((s) => s.frets === shape)))) {
     samples.push({ label: current ? pretty(current.symbol) : 'Fretboard', frets: shape });
   }
   samples.forEach(({ label }, i) => select.add(new Option(label, i)));
   const selected = samples.findIndex((s) => s.frets === shape);
   select.selectedIndex = Math.max(0, selected);
-  draft = blank ? [] : pickingOrder(sampleFrets(), tuning, picking.style, picking.order);
+  const mode = entry ? effectivePicking(entry) : picking;
+  draft = custom ? [...(entry?.picking?.order ?? [])] : pickingOrder(sampleFrets(), tuning, mode.style, mode.order);
   showDraft();
   editor.showModal();
 }
@@ -159,16 +180,13 @@ function openOrder(blank) {
 styles.onchange = () => {
   if (styles.value === 'custom' && !picking.order.length) {
     styles.value = picking.style;
-    openOrder(true);
+    openOrder(null, true);
     return;
   }
   stop();
   setPicking(styles.value, picking.order);
-  if (backing) {
-    playLoop();
-  }
 };
-$('editOrder').onclick = () => openOrder(false);
+$('editOrder').onclick = () => openOrder();
 $('sampleShape').onchange = () => {
   stop();
   showDraft();
@@ -192,14 +210,120 @@ $('applyOrder').onclick = () => {
   if (!draft.length) {
     return;
   }
-  setPicking('custom', draft);
+  if (editingIndex === null) {
+    setPicking('custom', draft);
+  } else {
+    setStepPicking(editingIndex, { style: 'custom', order: draft });
+  }
   editor.close();
 };
 editor.onclose = () => {
   stop();
+  editingIndex = null;
   samples = [];
   draft = [];
   if (resumeLoop) {
     playLoop();
   }
 };
+
+const strummed = { style: 'strum', order: [] };
+const copyPicking = (mode) => (mode ? { style: mode.style, order: [...mode.order] } : null);
+const defaultPicking = () => (arpeggioMode ? picking : strummed);
+const effectivePicking = (entry) => entry?.picking ?? defaultPicking();
+
+function playbackLabel(steps, fallback) {
+  const first = steps[0]?.picking ?? fallback;
+  const mixed = steps.some((step) => {
+    const mode = step.picking ?? fallback;
+    return mode.style !== first.style || (mode.style === 'custom' && mode.order.join() !== first.order.join());
+  });
+  return mixed ? 'Mixed' : pickingLabel(first.style);
+}
+
+function previewStep(entry) {
+  stop();
+  const mode = effectivePicking(entry);
+  if (mode.style === 'strum') {
+    play('together');
+  } else {
+    play('arpeggio', mode);
+  }
+}
+
+function syncStepPicking(entry, control) {
+  const select = control.querySelector('select');
+  const style = defaultPicking().style;
+  const shortNames = { up: 'Up', down: 'Down', travis: 'Travis', bounce: 'Up/down' };
+  select.options[0].text = 'Default · ' + (shortNames[style] ?? pickingLabel(style));
+  select.value = entry.picking?.style ?? 'default';
+  control.classList.toggle('fixed', !!entry.picking);
+  const edit = control.querySelector('button');
+  edit.hidden = !entry.picking || entry.picking.style === 'strum';
+  const mode = effectivePicking(entry);
+  const detail = mode.style === 'custom' ? ' · ' + mode.order.join(' ') : '';
+  select.title = select.selectedOptions[0].text + detail;
+}
+
+function refreshDefaultPicking() {
+  progression.forEach((entry, index) => {
+    const control = $('steps').children[index].querySelector('.step-picking');
+    syncStepPicking(entry, control);
+    if (!entry.picking) {
+      backing?.engine?.setPicking(index, defaultPicking());
+    }
+  });
+  if (arpeggioMode) {
+    showPickingOrder();
+  }
+}
+
+function setStepPicking(index, mode) {
+  const entry = progression[index];
+  entry.picking = copyPicking(mode);
+  syncStepPicking(entry, $('steps').children[index].querySelector('.step-picking'));
+  backing?.engine?.setPicking(index, effectivePicking(entry));
+  if (arpeggioMode) {
+    showPickingOrder();
+  }
+  $('stepNotice').textContent =
+    `Step ${index + 1}, ${pretty(entry.chord.symbol)}, ${pickingLabel(effectivePicking(entry).style)}`;
+}
+
+function stepPickingControl(entry, index, id) {
+  const control = document.createElement('div');
+  control.className = 'step-picking';
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', `Playback for ${id}`);
+  select.add(new Option('Default', 'default'));
+  select.add(new Option('Strum', 'strum'));
+  const presets = document.createElement('optgroup');
+  presets.label = 'Arpeggio';
+  for (const option of styles.options) {
+    presets.append(option.cloneNode(true));
+  }
+  select.append(presets);
+  const label = document.createElement('span');
+  label.innerHTML = icon('ChevronDown');
+  label.prepend(select);
+  const pencil = document.createElement('button');
+  pencil.title = `Edit picking order for ${id}`;
+  pencil.setAttribute('aria-label', pencil.title);
+  pencil.setAttribute('aria-haspopup', 'dialog');
+  pencil.innerHTML = icon('Pencil');
+  pencil.onclick = () => openOrder(index);
+  control.append(label, pencil);
+  syncStepPicking(entry, control);
+  select.onchange = () => {
+    const style = select.value;
+    if (style === 'custom') {
+      // Keep the saved choice until the editor is applied, including on Escape.
+      select.value = entry.picking?.style ?? 'default';
+      openOrder(index, true);
+      return;
+    }
+    stop();
+    setStepPicking(index, style === 'default' ? null : { style, order: entry.picking?.order ?? [] });
+  };
+  return control;
+}

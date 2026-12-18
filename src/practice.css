@@ -68,7 +68,6 @@
 /* Backing progression */
 .sequence,
 .loop-controls,
-.loop-item,
 #steps,
 .tempo,
 .tempo label {
@@ -107,10 +106,61 @@
   display: none;
 }
 .loop-item {
+  display: grid;
+  grid-template-columns: auto minmax(23px, 1fr) auto auto auto;
+  align-items: center;
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 8px;
   position: relative;
+}
+/* A step keeps its playback choice when it moves or its chord repeats. */
+.step-picking {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.step-picking > span {
+  min-width: 0;
+  flex: 1;
+  position: relative;
+}
+.step-picking select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 32px;
+  padding: 0 23px 0 10px;
+  background: none;
+  font-weight: 570;
+  font-size: 13px;
+  border-radius: 0 0 7px 7px;
+}
+.step-picking > span .icon {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 7px;
+}
+.loop-item .step-picking button {
+  border-left: 1px solid var(--line);
+  border-radius: 0 0 7px 0;
+  min-width: 29px;
+  height: 32px;
+}
+.step-picking.fixed select {
+  color: var(--ink);
+  font-weight: 700;
+}
+.step-picking.fixed button,
+.loop-item[aria-current] .step-picking select {
+  color: var(--accent-deep);
+}
+.step-picking select:hover {
+  background: var(--soft);
 }
 .loop-item button {
   height: 34px;
@@ -138,7 +188,7 @@
   cursor: grabbing;
 }
 .loop-item .remove-step {
-  border-radius: 0 7px 7px 0;
+  border-radius: 0 7px 0 0;
   min-width: 25px;
   border-left: 1px solid var(--line);
 }

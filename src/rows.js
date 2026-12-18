@@ -83,7 +83,7 @@ function pickVoice(index, voice) {
   setMapEditing(false);
   displayChord(entry.chord, entry.shapes, voice);
   showShape();
-  play('together');
+  previewStep(entry);
 }
 
 function renderProgressionRows() {

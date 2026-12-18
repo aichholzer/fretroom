@@ -56,7 +56,7 @@ async function audioReady() {
   }
 }
 
-async function play(mode, single) {
+async function play(mode, selection) {
   if (mode === 'together' || mode === 'arpeggio') {
     stopLoop();
   }
@@ -66,18 +66,19 @@ async function play(mode, single) {
     return;
   }
   let sequence;
-  const ordered = mode === 'previewOrder' || (mode === 'arpeggio' && arpeggioMode);
+  const pattern = mode === 'arpeggio' ? (selection ?? (arpeggioMode ? picking : null)) : null;
+  const ordered = mode === 'previewOrder' || !!pattern;
   if (mode === 'previewOrder') {
-    sequence = single;
+    sequence = selection;
   } else if (ordered) {
-    sequence = pickingOrder(shape, tuning, picking.style, picking.order).map((n) => ({ i: 6 - n, f: shape[6 - n] }));
+    sequence = pickingOrder(shape, tuning, pattern.style, pattern.order).map((n) => ({ i: 6 - n, f: shape[6 - n] }));
   } else if (mode === 'runScale') {
     const position = scale.range || scale.ranges[0];
     focusRange(position);
     document.querySelector('.instrument').scrollIntoView({ block: 'nearest' });
     sequence = position.steps;
   } else if (mode === 'note') {
-    sequence = [single];
+    sequence = [selection];
   } else {
     sequence = shape.flatMap((f, i) => (f < 0 ? [] : [{ i, f }]));
   }
@@ -165,7 +166,10 @@ async function play(mode, single) {
   }
 }
 $('together').onclick = () => play('together');
-$('arpeggio').onclick = () => play('arpeggio');
+$('arpeggio').onclick = () => {
+  const mode = currentPicking();
+  play('arpeggio', mode.style === 'strum' ? undefined : mode);
+};
 
 function closeMenus() {
   $('tuningMenu').hidden = $('searchMenu').hidden = true;

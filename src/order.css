@@ -79,6 +79,16 @@
   min-height: 30px;
   font-size: 14px;
 }
+#sampleShape:disabled {
+  opacity: 1;
+  color: var(--ink);
+  cursor: default;
+  padding: 0 10px;
+  text-align: center;
+}
+#sampleShape:disabled + .icon {
+  display: none;
+}
 #sampleShape {
   max-width: 195px;
   min-width: 114px;

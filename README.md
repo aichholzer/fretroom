@@ -9,13 +9,15 @@ A six-string guitar chord finder, scale explorer, and practice looper. Download 
 - **Build a progression.** Add the current chord or use the plus beside a scale chord. Drag a step or use its arrows to reorder it. Set a length per chord, or set all steps together. One bar follows the selected time signature. Fixed counts use its denominator, with tempo measured in quarter notes per minute.
 - **Practise.** Pick one voicing per step, including repeated chords. Choose Strum or Arpeggio, set the tempo, and play the loop. Practice shows just the selected diagrams, with the current chord highlighted.
 
-## Fingerpicking
+## Mix strums and picking
 
-1. Select **Arpeggio** in the progression controls. Choose **Up and down**, **Ascending**, **Descending**, or **Travis picking**. The presets follow each voicing and skip muted strings.
-2. Select **Custom** for a new order, or **Edit arpeggio order** to adapt the current one. Tap the strings in order. String 6 is the thickest. Tap a string as many times as you want it picked.
-3. Try **5 3 4 2 5 1 4 2** on an open C chord. Tap a numbered pick to remove it. Use **Preview on** to check each chord, then **Apply order** to use those string numbers throughout the progression.
+1. Choose **Strum** or **Arpeggio** as the progression default. For arpeggios, choose **Up and down**, **Ascending**, **Descending**, or **Travis picking**. The presets follow each voicing and skip muted strings.
+2. Use the selector under a chord to give just that step a strum, a preset, or a custom order. A repeated chord can have a different pattern each time. Choose **Default** to follow the progression controls again.
+3. Choose **Custom** or click the pencil to edit a single step. Tap the strings in order, including repeats. String 6 is the thickest. Tap a numbered pick to remove it. Click **Preview**, then **Apply order**.
 
-Each pick takes an eighth note. The pattern repeats until the chord changes, then starts again. A muted string in a custom pattern takes up its time slot without sounding. Save the progression to keep the style and custom order.
+Try C, G, Am, C. Strum the first C, use Travis picking for G, pick Am from low to high, and use **5 3 4 2 5 1 4 2** for the final C. Practice shows the technique for each step in a mixed progression.
+
+The loop strums once per written beat and picks one string per eighth note. The picking pattern repeats until the chord changes, then starts again. A muted string in a custom order leaves a gap. **Edit arpeggio order** sets the pattern for steps using the progression default. Save to keep the defaults and individual choices.
 
 ## Keep your progressions
 

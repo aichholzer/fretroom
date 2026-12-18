@@ -59,9 +59,7 @@ function setPattern(arpeggio) {
   setPressed($('strum'), !arpeggio);
   setPressed($('pick'), arpeggio);
   $('pickingTools').hidden = !arpeggio;
-  if (arpeggio) {
-    showPickingOrder();
-  }
+  refreshDefaultPicking();
 }
 
 function showMeter() {
@@ -172,7 +170,11 @@ async function playLoop() {
     if (run !== backing) {
       return;
     }
-    const sequence = progression.map((entry) => ({ shape: entry.shapes[entry.voice], beats: stepLength(entry) }));
+    const sequence = progression.map((entry) => ({
+      shape: entry.shapes[entry.voice],
+      beats: stepLength(entry),
+      picking: entry.picking
+    }));
     run.engine = startBacking(
       context,
       sequence,
@@ -195,7 +197,7 @@ function addStep(c) {
   const useCurrent = current?.symbol === c.symbol && (!manual || current === c);
   const shapes = useCurrent ? [...voicings] : shapesFor(c, true);
   const voice = useCurrent ? Math.max(0, shapes.indexOf(shape)) : 0;
-  const item = { chord: c, shapes, voice, tuning, beats: defaultBeats };
+  const item = { chord: c, shapes, voice, tuning, beats: defaultBeats, picking: null };
   if (!updateStepVoicings(item)) {
     return;
   }
@@ -249,7 +251,7 @@ function renderSteps(message) {
       setMapEditing(false);
       displayChord(entry.chord, entry.shapes, entry.voice);
       showShape();
-      play('together');
+      previewStep(entry);
     });
     preview.textContent = name;
     preview.className = 'step-chord';
@@ -290,6 +292,7 @@ function renderSteps(message) {
         ?.querySelector('.step-chord')
         .focus({ preventScroll: true });
     }).className = 'remove-step';
+    item.append(stepPickingControl(entry, index, id));
     item.ondragstart = (e) => {
       draggedStep = index;
       e.dataTransfer.effectAllowed = 'move';
@@ -354,10 +357,8 @@ $('strum').onclick = $('pick').onclick = (event) => {
   if (pick === arpeggioMode) {
     return;
   }
+  stop();
   setPattern(pick);
-  if (backing) {
-    playLoop();
-  }
 };
 $('emptyLoop').onclick = () => {
   progression.length = 0;

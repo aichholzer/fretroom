@@ -28,6 +28,7 @@ function snapshot(name) {
       suffix: entry.chord.suffix,
       ...(entry.chord.bass ? { bass: entry.chord.bass } : {}),
       beats: entry.beats,
+      ...(entry.picking ? { picking: copyPicking(entry.picking) } : {}),
       shape: entry.shapes[entry.voice]
     }))
   };
@@ -93,6 +94,7 @@ function validSong(song) {
         step.suffix.length > 80 ||
         (step.bass !== undefined && (typeof step.bass !== 'string' || !/^[A-G](?:#{1,3}|b{1,3})?$/.test(step.bass))) ||
         !integer(step.beats, 0, 64) ||
+        (step.picking !== undefined && !validPicking(step.picking, true)) ||
         !six(step.shape, -1, scaleLimit)
       ) {
         return false;
@@ -135,7 +137,7 @@ function restore(song) {
       }
       voice = 0;
     }
-    return { chord: c, beats: step.beats, tuning: song.tuning, shapes, voice };
+    return { chord: c, beats: step.beats, tuning: song.tuning, shapes, voice, picking: copyPicking(step.picking) };
   });
   stopLoop();
   stop();
@@ -187,7 +189,7 @@ function describeSong(song, element) {
     ' BPM, ' +
     song.meter +
     ', ' +
-    (song.arpeggio ? pickingLabel(song.picking?.style ?? 'bounce') : 'strum') +
+    playbackLabel(song.steps, song.arpeggio ? (song.picking ?? { style: 'bounce', order: [] }) : strummed) +
     ', ' +
     tuningName(song.tuning);
   const line = document.createElement('span');

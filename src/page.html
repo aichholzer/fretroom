@@ -129,7 +129,7 @@
             <label class="duration meter">
               <select id="meter" aria-label="Time signature" title="Time signature"></select>{{ChevronDown}}
             </label>
-            <div class="switch" id="pattern" role="group" aria-label="Progression playback">
+            <div class="switch" id="pattern" role="group" aria-label="Default progression playback" title="Default playback for chords with no individual selection">
               <button id="strum" aria-pressed="true">Strum</button>
               <button id="pick" aria-pressed="false">Arpeggio</button>
             </div>
@@ -153,9 +153,9 @@
             </div>
           </div>
           <div id="pickingTools" hidden>
-            <label class="style-picker">Picking style
+            <label class="style-picker">Default picking
               <span class="duration">
-                <select id="pickStyle" aria-label="Picking style">
+                <select id="pickStyle" aria-label="Default picking style">
                   <option value="bounce">Up and down</option>
                   <option value="up">Ascending</option>
                   <option value="down">Descending</option>
@@ -236,7 +236,7 @@
     </div>
     <p>Tap the strings in order. Tap a string again to repeat it.</p>
     <div class="order-head">
-      <label for="sampleShape">Preview on</label>
+      <label for="sampleShape" id="orderScope">Preview on</label>
       <span class="duration"><select id="sampleShape"></select>{{ChevronDown}}</span>
     </div>
     <div id="pickStrings" role="group" aria-label="Guitar strings"></div>
@@ -310,9 +310,11 @@
     <h3>Loop a progression</h3>
     <p>Search or build a chord on the fretboard, then use Add to keep that fingering. In Scales you can also use + beside any scale chord. Drag it or use its arrows to move it. Choose a length on each chord or use Set all. A one-bar chord follows the time signature. A fixed beat count stays the same when the time signature changes.</p>
     <p>BPM counts quarter notes. In 6/8 each beat on a chord is an eighth note, and six fill a bar. Strum plays each beat. Arpeggio picks individual eighth notes. Tap frets or practise a scale over the loop. Press Esc to stop.</p>
+    <h3>Mix strums and arpeggios</h3>
+    <p>Use the selector under each chord to choose Strum, a picking style, or Custom. Choose Default to follow the main playback controls. Each step keeps its choice, even when you use the same chord twice.</p>
     <h3>Set the picking order</h3>
-    <p>Select Arpeggio in the progression controls. Ascending, Descending, and Up and down follow pitch. Travis picking alternates bass and treble strings. Choose Custom to start a new pattern, or Edit arpeggio order to change the pattern shown.</p>
-    <p>String 6 is the thickest. Tap the strings in order, including repeats. Tap a numbered pick to remove it. Preview plays the whole pattern. Apply order uses those string numbers across the progression and saves them with it.</p>
+    <p>Select Arpeggio as the default or choose a style beneath one chord. Ascending, Descending, and Up and down follow pitch. Travis picking alternates bass and treble strings. Choose Custom to start a new pattern, or Edit arpeggio order to change the pattern shown.</p>
+    <p>String 6 is the thickest. Tap the strings in order, including repeats. Tap a numbered pick to remove it. Preview plays the whole pattern. Use the pencil on a chord to edit just that step. Save the progression to keep the patterns.</p>
     <h3>Choose a voicing for each chord</h3>
     <p>Open Voicings in the progression. Each row is a separate step, even when the same chord repeats. Tap a diagram to select and hear it. During playback the highlighted row follows the loop, and changes take effect without restarting. Save to keep your choices.</p>
     <h3>Follow the loop</h3>
@@ -324,7 +326,7 @@
     <h3>Change the tuning</h3>
     <p>Choose a preset or set all six pitches. A chord you looked up gets new voicings. A shape you edited stays in place and gets a new name.</p>
     <h3>Listen</h3>
-    <p>Play all the strings together or arpeggiate from the sixth string to the first. The Arpeggiate button follows the picking style when Arpeggio is selected. Press the same button again to stop.</p>
+    <p>Play all the strings together or arpeggiate from the sixth string to the first. Arpeggiate uses the chosen step’s picking style when available. Press the same button again to stop.</p>
     <p class="shortcuts"><kbd>/</kbd> Search <kbd>Space</kbd> Play <kbd>Esc</kbd> Stop</p>
   </dialog>
   <script>

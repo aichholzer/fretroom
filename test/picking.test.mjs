@@ -11,7 +11,7 @@ const standard = [40, 45, 50, 55, 59, 64];
 const C = [-1, 3, 2, 0, 1, 0];
 const E = [0, 2, 2, 1, 0, 0];
 const D = [-1, -1, 0, 2, 3, 2];
-const step = (shape, beats) => ({ shape, beats });
+const step = (shape, beats, picking) => ({ shape, beats, picking });
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, actual + ' ≠ ' + expected);
 
 // Run the page's scheduler and synthesiser with a controllable audio clock.
@@ -167,4 +167,73 @@ test('Strums ignore picking style, play every voiced string and cancel pending s
   near(song.notes[5].endAt, 0.515);
   song.advance(2);
   assert.deepEqual(song.cues, [[0, 0, 0]]);
+});
+
+test('Mixed rows share one eighth-note grid across metres and loop boundaries', () => {
+  const rows = [
+    step(C, 1),
+    step(D, 2, { style: 'custom', order: [4, 2, 2, 6] }),
+    step(C, 1, null),
+    step(E, 1, { style: 'down' })
+  ];
+  for (const signature of ['2/2', '4/4', '6/8']) {
+    const [meter, unit] = signature.split('/').map(Number);
+    const parts = 8 / unit;
+    const beat = parts * 0.25;
+    const song = play(rows, { signature, arpeggio: false });
+    song.advance(0.14 + 5 * beat);
+    const strum = [5, 4, 3, 2, 1];
+    const picks = [4, 2, 2, 6, 4, 2, 2, 6].slice(0, parts * 2).filter((s) => s !== 6);
+    const down = [1, 2, 3, 4].slice(0, parts);
+    assert.deepEqual(song.strings(), [...strum, ...picks, ...strum, ...down, ...strum]);
+    song.notes.slice(0, 5).forEach((note) => near(note.endAt, 0.095 + beat));
+    near(song.notes[5].startAt, 0.08 + beat);
+    near(song.notes[5 + picks.length].startAt, 0.08 + 3 * beat);
+    near(song.notes[5 + picks.length].level, unit === 8 ? 0.68 : 0.54);
+    near(song.notes.at(-5).startAt, 0.08 + 5 * beat);
+    const indices = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [2, 0],
+      [3, 0],
+      [0, 0]
+    ];
+    assert.deepEqual(
+      song.cues,
+      indices.map(([row, position], i) => [row, position, i % meter])
+    );
+    song.player.stop();
+  }
+});
+
+test('Live edits retain the latest shape and pattern even when their audible notes coincide', () => {
+  const song = play([step(E, 4)], { style: 'custom', order: [1] });
+  song.advance(0.1);
+  song.player.setShape(0, C);
+  song.player.setPicking(0, { style: 'up' });
+  song.advance(0.36);
+  song.player.setPicking(0, { style: 'custom', order: [5, 4, 3, 2, 1] });
+  song.player.setShape(0, E);
+  song.advance(0.62);
+  song.player.setPicking(0, { style: 'strum' });
+  song.advance(1.15);
+  song.player.setPicking(0, null);
+  song.advance(1.4);
+  assert.deepEqual(song.strings(), [1, 4, 3, 6, 5, 4, 3, 2, 1, 1]);
+  near(song.notes[2].endAt, 1.095);
+  near(song.notes[3].startAt, 1.08);
+  near(song.notes[9].startAt, 1.33);
+  song.player.stop();
+});
+
+test('A live tempo change preserves full strums and picked eighths in cut time', () => {
+  const song = play([step(C, 1, { style: 'strum' }), step(D, 1)], { signature: '2/2', bpm: 60, style: 'up' });
+  song.advance(0.33);
+  song.player.setTempo(120);
+  song.advance(2.35);
+  assert.deepEqual(song.strings(), [5, 4, 3, 2, 1, 4, 3, 2, 1, 5, 4, 3, 2, 1]);
+  near(song.notes[0].endAt, 1.22);
+  song.notes.slice(5, 10).forEach((note, i) => near(note.startAt, 1.205 + i * 0.25));
+  song.player.stop();
 });

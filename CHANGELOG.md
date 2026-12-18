@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-18)
+
+### Added
+
+- Mix strummed chords, picking presets, and custom string orders in a single progression. Each step can follow the progression default or keep its own choice.
+- Preview a step with its own pattern, follow the changes in Practice, and keep each pattern when reordering, saving, or exporting. Older saves continue to follow their original playback settings.
+
 ## 1.0.0 (2026-12-18)
 
 ### Added

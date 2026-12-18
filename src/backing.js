@@ -1,25 +1,48 @@
 function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, style = 'bounce', order = []) {
   const [meter, unit] = signature.split('/').map(Number);
   const compound = unit === 8 && meter > 3 && meter % 3 === 0;
-  const parts = arpeggio ? 8 / unit : 1;
+  const parts = 8 / unit;
+  const fallback = arpeggio ? { style, order } : { style: 'strum' };
   const loopBeats = steps.reduce((total, step) => total + step.beats, 0);
 
-  function makePattern(shape) {
-    const strings = arpeggio ? pickingOrder(shape, tuning, style, order) : [6, 5, 4, 3, 2, 1];
-    return strings.map((number) => {
+  function arrange({ shape, picking }, previous) {
+    const { style, order = [] } = picking ?? fallback;
+    const picked = style !== 'strum';
+    const strings = picked ? pickingOrder(shape, tuning, style, order) : [6, 5, 4, 3, 2, 1];
+    const notes = strings.map((number) => {
       const string = 6 - number;
       const fret = shape[string];
       return { string, pitch: fret >= 0 ? tuning[string] + fret : null };
     });
+    // Keep both inputs for the next edit even when the sounding pattern stays the same.
+    const old = previous?.pattern;
+    const unchanged =
+      old &&
+      previous.picked === picked &&
+      old.length === notes.length &&
+      notes.every(({ string, pitch }, i) => string === old[i].string && pitch === old[i].pitch);
+    return {
+      shape: shape.slice(),
+      picking: { style, order: order.slice() },
+      picked,
+      pattern: unchanged ? old : notes
+    };
   }
-  const patterns = steps.map(({ shape }) => makePattern(shape));
+  const rows = steps.map((step) => arrange(step));
+
+  function edit(stepIndex, change) {
+    const row = rows[stepIndex];
+    if (timer !== null && row) {
+      rows[stepIndex] = arrange({ ...row, ...change }, row);
+    }
+  }
 
   const bus = context.createGain();
   bus.connect(context.destination);
   const cache = new Map();
   const voices = new Set();
   const cues = [];
-  let period = 240 / (bpm * unit * parts);
+  let period = 30 / bpm;
   let origin = context.currentTime + 0.08;
   let index = 0;
 
@@ -34,20 +57,22 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
       beat -= steps[step].beats;
       step++;
     }
+    const { picked, pattern } = rows[step];
     if (part === 0) {
       cues.push({ time, step, beat, barBeat });
+    } else if (!picked) {
+      return;
     }
     const position = beat * parts + part;
     const stepStart = number - position;
-    const pattern = patterns[step];
-    const notes = arpeggio && pattern.length ? [pattern[position % pattern.length]] : pattern;
+    const notes = picked && pattern.length ? [pattern[position % pattern.length]] : pattern;
     const accent = compound && barBeat % 3 === 0 ? 0.68 : 0.54;
     const level = part ? 0.46 : barBeat === 0 ? 0.84 : accent;
 
     // A new step or voicing releases all strings at the next attack.
     for (const voice of voices) {
       const sameVoicing = voice.stepStart === stepStart && voice.pattern === pattern;
-      if (voice.released || (arpeggio && sameVoicing && voice.string !== notes[0]?.string)) {
+      if (voice.released || (picked && sameVoicing && voice.string !== notes[0]?.string)) {
         continue;
       }
       voice.gain.setValueAtTime(voice.gain.value, Math.max(context.currentTime, time - 0.07));
@@ -61,7 +86,7 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
         continue;
       }
       const channel = context.createGain();
-      channel.gain.value = arpeggio ? level * 1.25 : level;
+      channel.gain.value = picked ? level * 1.25 : level;
       channel.connect(bus);
       const key = pitch * 6 + string;
       let source;
@@ -101,17 +126,10 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
   tick();
   return {
     setShape(stepIndex, shape) {
-      const current = patterns[stepIndex];
-      if (timer === null || !current) {
-        return;
-      }
-      const next = makePattern(shape);
-      if (
-        next.length !== current.length ||
-        next.some(({ string, pitch }, i) => string !== current[i].string || pitch !== current[i].pitch)
-      ) {
-        patterns[stepIndex] = next;
-      }
+      edit(stepIndex, { shape });
+    },
+    setPicking(stepIndex, picking) {
+      edit(stepIndex, { picking });
     },
     setTempo(value) {
       if (timer === null || !(value > 0)) {
@@ -120,7 +138,7 @@ function startBacking(context, steps, tuning, bpm, signature, arpeggio, onBeat, 
       // Preserve the fractional beat and any attack already queued for playback.
       const pivot = Math.max(context.currentTime, origin + (index - 1) * period);
       const phase = (pivot - origin) / period;
-      period = 240 / (value * unit * parts);
+      period = 30 / value;
       origin = pivot - phase * period;
       tick();
     },

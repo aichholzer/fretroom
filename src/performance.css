@@ -270,6 +270,18 @@ body:has(#stage[open]) {
   height: auto;
   max-height: 31dvh;
 }
+.chart-technique {
+  font-size: clamp(13px, 6cqi, 20px);
+  color: var(--muted);
+  font-weight: 650;
+  margin-top: clamp(-18px, -1.7dvh, -6px);
+}
+@media (max-height: 570px) {
+  .chart-technique {
+    font-size: 12px;
+    margin-block: -4px;
+  }
+}
 .chart-frets {
   font-size: clamp(13px, 7.2cqi, 26px);
   font-variant-numeric: tabular-nums;
@@ -284,7 +296,7 @@ body:has(#stage[open]) {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 2px var(--accent);
 }
-.chart-card[aria-current] :is(strong, .chart-meta, .chart-frets) {
+.chart-card[aria-current] :is(strong, .chart-meta, .chart-frets, .chart-technique) {
   color: var(--accent-deep);
 }
 .chart-card[aria-current] .chart-meta span:first-child {

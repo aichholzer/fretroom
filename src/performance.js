@@ -33,8 +33,8 @@ function openStage() {
   stop();
   error('');
   $('stageTitle').textContent = songName || 'Practice';
-  $('stageInfo').textContent =
-    `${tempo} BPM · ${$('meter').value} · ${arpeggioMode ? pickingLabel(picking.style) : 'Strum'}`;
+  const label = playbackLabel(progression, defaultPicking());
+  $('stageInfo').textContent = `${tempo} BPM · ${$('meter').value} · ${label}`;
   chart.replaceChildren(
     ...progression.map((entry, index) => {
       const chordName = pretty(entry.chord.symbol);
@@ -46,6 +46,16 @@ function openStage() {
       <strong></strong>${diagram(frets, entry.chord)}<div class="chart-frets">${fingering(frets)}</div>`;
       const title = card.querySelector('strong');
       title.textContent = chordName;
+      if (label === 'Mixed') {
+        const technique = document.createElement('span');
+        technique.className = 'chart-technique';
+        const mode = effectivePicking(entry);
+        technique.textContent = pickingLabel(mode.style);
+        if (mode.style === 'custom') {
+          technique.title = mode.order.join(' ');
+        }
+        title.after(technique);
+      }
       title.style.setProperty('--symbol-size', Math.min(21, 143 / chordName.length) + 'cqi');
       return card;
     })
