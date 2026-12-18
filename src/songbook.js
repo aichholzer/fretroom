@@ -2,11 +2,23 @@ const songDialog = $('songDialog');
 const songPart = $('songPart');
 const songTempo = $('songTempo');
 let selectedSong;
+let songLanguage;
 let songDraft;
 const onWebsite = ['https:', 'http:'].includes(location.protocol);
 
 for (const group of new Set(songbook.map((song) => song.group).sort())) {
-  $('songFilter').add(new Option(group, group));
+  $('songFilter').add(new Option(tr(group), group));
+}
+
+function translateSongbook() {
+  for (const option of $('songFilter').options) {
+    if (option.value && option.value !== 'easy') {
+      option.text = tr(option.value);
+    }
+  }
+  if (selectedSong) {
+    filterSongs();
+  }
 }
 
 function currentSongHash() {
@@ -16,9 +28,9 @@ function currentSongHash() {
 function syncSongLink() {
   const ready = !$('songDetails').hidden && songTempo.validity.valid;
   $('copySongLink').disabled = !ready;
-  $('copySongLink').querySelector('span').textContent = 'Copy link';
+  $('copySongLink').querySelector('span').textContent = tr('Copy link');
   $('songLink').hidden = true;
-  if (onWebsite) {
+  if (onWebsite && songDialog.open) {
     history.replaceState(null, '', ready ? currentSongHash() : '#songs');
   }
 }
@@ -27,7 +39,7 @@ $('copySongLink').onclick = async () => {
   const link = 'https://fretroom.randombits.cc/' + currentSongHash();
   try {
     await navigator.clipboard.writeText(link);
-    $('copySongLink').querySelector('span').textContent = 'Copied';
+    $('copySongLink').querySelector('span').textContent = tr('Copied');
   } catch {
     const field = $('songLink');
     field.value = link;
@@ -44,7 +56,7 @@ function showSongPart() {
   const techniques = new Set(
     songDraft.steps.map((step) => pickingLabel((step.picking ?? songDraft.picking ?? strummed).style))
   );
-  const key = pretty(songDraft.scale.root) + ' ' + songDraft.scale.type.toLowerCase();
+  const key = scaleLabel(songDraft.scale.root, songDraft.scale.type);
   $('songMeta').textContent = `${key} · ${songDraft.meter} · ${[...techniques].join(' + ')}`;
   const shapes = $('songShapes');
   shapes.replaceChildren();
@@ -57,7 +69,7 @@ function showSongPart() {
     seen.add(c.symbol);
     const button = document.createElement('button');
     button.textContent = pretty(c.symbol);
-    button.title = 'Play ' + button.textContent;
+    button.title = tr('Play {0}', button.textContent);
     button.setAttribute('aria-label', button.title + ', ' + fingering(step.shape));
     button.insertAdjacentHTML('beforeend', diagram(step.shape, c, songDraft.tuning));
     button.onclick = () => {
@@ -78,30 +90,35 @@ function selectSong(song, button, link) {
   }
   setPressed(button, true);
   if (selectedSong === song && !link) {
-    syncSongLink();
-    return;
+    if (songLanguage === language) {
+      syncSongLink();
+      return;
+    }
+    link = { part: songPart.value, tempo: songTempo.value };
   }
   selectedSong = song;
+  songLanguage = language;
   $('songStudy').hidden = !song.study;
   if (song.study) {
     $('songAudio').href = 'https://www.youtube.com/watch?v=' + song.study.video;
-    $('songAudio').title = song.title + ' by ' + song.credit + ' on YouTube (opens in a new tab)';
+    $('songAudio').title = tr('{0} by {1} on YouTube (opens in a new tab)', song.title, song.credit);
     $('songScore').href = song.study.chart;
   }
-  $('playSong').querySelector('span').textContent = song.study ? 'Play drill' : 'Play along';
-  $('loadSong').textContent = song.study ? 'Load drill' : 'Load song';
+  $('playSong').querySelector('span').textContent = song.study ? tr('Play drill') : tr('Play along');
+  $('loadSong').textContent = song.study ? tr('Load drill') : tr('Load song');
   $('songTitle').textContent = song.title;
-  $('songCredit').textContent = song.credit;
-  $('songTip').textContent = song.tip;
+  $('songCredit').textContent = tr(song.credit);
+  $('songTip').textContent = tr(song.tip);
+  songTempo.setCustomValidity('');
   songTempo.value = link?.tempo ?? song.tempo;
   const bars = song.sections.map(([label, chart]) => [label, chart.split(' ').length]);
   songPart.replaceChildren();
   if (bars.length > 1) {
     const total = bars.reduce((sum, [, count]) => sum + count, 0);
-    songPart.add(new Option(`Full loop · ${total} bars`, 'all'));
+    songPart.add(new Option(tr('Full loop') + ' · ' + barCount(total), 'all'));
   }
   for (const [label, count] of bars) {
-    songPart.add(new Option(`${label} · ${count} bars`, bars.length > 1 ? label : 'all'));
+    songPart.add(new Option(tr(label) + ' · ' + barCount(count), bars.length > 1 ? label : 'all'));
   }
   songPart.disabled = bars.length === 1;
   songPart.value = link?.part ?? 'all';
@@ -109,11 +126,16 @@ function selectSong(song, button, link) {
 }
 
 function filterSongs(link) {
-  const needle = $('songSearch').value.trim().toLowerCase();
+  const needle = searchText($('songSearch').value);
   const group = $('songFilter').value;
   const matches = songbook.filter((song) => {
     const included = group === 'easy' ? songChords(song).length <= 3 : !group || song.group === group;
-    return included && [song.title, song.credit, song.group].some((text) => text.toLowerCase().includes(needle));
+    return (
+      included &&
+      [song.title, song.credit, tr(song.credit), song.group, tr(song.group)].some((text) =>
+        searchText(text).includes(needle)
+      )
+    );
   });
   const list = $('songList');
   list.replaceChildren();
@@ -123,7 +145,7 @@ function filterSongs(link) {
     const button = document.createElement('button');
     const summary = document.createElement('span');
     button.textContent = song.title;
-    summary.textContent = `${song.group} · ${pretty(song.key)} · ${songChords(song).length} chords`;
+    summary.textContent = `${tr(song.group)} · ${pretty(song.key)} · ${chordCount(songChords(song).length)}`;
     button.append(summary);
     setPressed(button, false);
     button.onclick = () => selectSong(song, button);
@@ -150,7 +172,8 @@ function loadSong(playAlong) {
   if (!songTempo.reportValidity()) {
     return;
   }
-  restore({ ...songDraft, tempo: songTempo.valueAsNumber });
+  const part = songPart.value === 'all' ? (selectedSong.study ? songDraft.steps[0].section : '') : songPart.value;
+  restore({ ...songDraft, tempo: songTempo.valueAsNumber }, { title: selectedSong.title, part });
   songDialog.close();
   if (playAlong) {
     openStage();
@@ -200,7 +223,11 @@ songDialog.onclose = () => {
   }
 };
 $('songSearch').oninput = $('songFilter').onchange = () => filterSongs();
-songTempo.oninput = syncSongLink;
+songTempo.oninvalid = () => songTempo.setCustomValidity(tr('Enter a tempo from 30 to 240 BPM.'));
+songTempo.oninput = () => {
+  songTempo.setCustomValidity('');
+  syncSongLink();
+};
 songPart.onchange = showSongPart;
 $('saveFirst').onclick = () => $('saveLoop').click();
 $('loadSong').onclick = () => loadSong(false);

@@ -56,6 +56,7 @@ const scripts = [
   'shapes',
   'scales',
   'pluck',
+  'language',
   'app',
   'scale-chords',
   'map',
@@ -83,7 +84,16 @@ const css = styles
   .replace('@GRAIN@', read('assets/grain.webp', 'base64'));
 // Embed the same catalogue for the hosted page and the standalone download.
 const data = JSON.stringify(songbook).replaceAll('<', '\\u003c');
+// Store each English message once, including the longer guide and song text.
+const messages = {};
+for (const code of ['es', 'de', 'it', 'fr', 'pt', 'nl']) {
+  const locale = JSON.parse(read('locales/' + code + '.json'));
+  for (const [key, text] of Object.entries(locale)) {
+    (messages[key] ??= {})[code] = text;
+  }
+}
 const js = [
+  'const messages = ' + JSON.stringify(messages).replaceAll('<', '\\u003c') + ';',
   'const songbook = ' + data + ';',
   "const ampBytes = '" + read('assets/amp.wasm', 'base64') + "';",
   "const ampWorklet = 'data:text/javascript;base64," + read('amp-worklet.js', 'base64') + "';",

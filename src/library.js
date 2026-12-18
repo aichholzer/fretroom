@@ -1,11 +1,13 @@
 const libraryKey = 'fretroom.progressions.v1';
 let songName = '';
+let catalogueTitle;
 let replaceName = '';
 
-function nameProgression(name) {
-  songName = name;
-  $('loopTitle').textContent = name || (arrangement.named ? 'Song' : 'Progression');
-  $('loopTitle').title = name;
+function nameProgression(name, source = null) {
+  catalogueTitle = source;
+  songName = source?.part ? source.title + ' · ' + tr(source.part) : name;
+  $('loopTitle').textContent = songName || (arrangement.named ? tr('Song') : tr('Progression'));
+  $('loopTitle').title = songName;
 }
 
 function snapshot(name) {
@@ -126,7 +128,7 @@ function storeSongs(songs) {
   localStorage.setItem(libraryKey, JSON.stringify(songs));
 }
 
-function restore(song) {
+function restore(song, source) {
   if (!validSong(song)) {
     throw new Error('Invalid progression');
   }
@@ -155,7 +157,7 @@ function restore(song) {
   setMapEditing(false);
   error('');
   tuning = song.tuning;
-  $('tuningName').textContent = tuningName(tuning);
+  labelTuning();
   previousScale = song.scale;
   if (song.scale) {
     $('tonic').value = song.scale.root;
@@ -177,9 +179,15 @@ function restore(song) {
   showMeter();
   arrangement = Arrangement.restore(song, entries);
   writing = arrangement.named;
-  nameProgression(song.name);
+  if (source) {
+    for (const section of arrangement.sections) {
+      section.preset = section.name;
+    }
+  }
+  translateSections();
+  nameProgression(song.name, source);
   byStep = true;
-  renderSteps('Loaded ' + song.name);
+  renderSteps(tr('Loaded {0}', songName));
   $('steps').scrollTop = 0;
   if (scale) {
     updateScale(true, song.scale?.position ?? null);
@@ -192,7 +200,7 @@ function restore(song) {
 function describeSong(song, element) {
   const info = document.createElement('span');
   info.className = 'song-info';
-  const key = song.scale ? pretty(song.scale.root) + ' ' + song.scale.type.toLowerCase() + ' · ' : '';
+  const key = song.scale ? scaleLabel(song.scale.root, song.scale.type) + ' · ' : '';
   info.textContent =
     key +
     song.tempo +
@@ -224,10 +232,10 @@ function downloadSong(song) {
 const storageHelp = 'Browser storage is unavailable. Save to a file and use Load to open it later.';
 function resetSave() {
   replaceName = '';
-  $('confirmSave').textContent = 'Save';
+  $('confirmSave').textContent = tr('Save');
   $('songName').setCustomValidity('');
   if (!$('confirmSave').disabled) {
-    $('saveNotice').textContent = 'Save keeps a copy in this browser. Save to file creates a portable copy.';
+    $('saveNotice').textContent = tr('Save keeps a copy in this browser. Save to file creates a portable copy.');
   }
 }
 
@@ -236,15 +244,15 @@ $('saveLoop').onclick = () => {
     return;
   }
   setTempo($('tempo').valueAsNumber);
-  $('saveTitle').textContent = arrangement.named ? 'Save song' : 'Save progression';
-  $('songName').placeholder = arrangement.named ? 'Give this song a name' : 'Give this progression a name';
+  $('saveTitle').textContent = arrangement.named ? tr('Save song') : tr('Save progression');
+  $('songName').placeholder = arrangement.named ? tr('Give this song a name') : tr('Give this progression a name');
   $('songName').value = songName;
   $('confirmSave').disabled = false;
   resetSave();
   try {
     readLibrary();
   } catch {
-    $('saveNotice').textContent = storageHelp;
+    $('saveNotice').textContent = tr(storageHelp);
     $('confirmSave').disabled = true;
   }
   describeSong(snapshot(songName), $('savePreview'));
@@ -252,11 +260,12 @@ $('saveLoop').onclick = () => {
   $('songName').select();
 };
 $('songName').oninput = resetSave;
+$('songName').oninvalid = () => $('songName').setCustomValidity(tr('Enter a name.'));
 
 function namedSnapshot() {
   const field = $('songName');
   const name = field.value.trim();
-  field.setCustomValidity(name ? '' : 'Enter a name.');
+  field.setCustomValidity(name ? '' : tr('Enter a name.'));
   return field.reportValidity() ? snapshot(name) : null;
 }
 
@@ -271,8 +280,8 @@ $('saveForm').onsubmit = (event) => {
     const index = others.findIndex((s) => s.name.toLowerCase() === song.name.toLowerCase());
     if (index >= 0 && replaceName !== song.name) {
       replaceName = song.name;
-      $('saveNotice').textContent = 'This name is in use. Change the name to keep both, or replace the saved copy.';
-      $('confirmSave').textContent = 'Replace';
+      $('saveNotice').textContent = tr('This name is in use. Change the name to keep both, or replace the saved copy.');
+      $('confirmSave').textContent = tr('Replace');
       return;
     }
     if (index >= 0) {
@@ -280,10 +289,10 @@ $('saveForm').onsubmit = (event) => {
     }
     storeSongs([song, ...others]);
     nameProgression(song.name);
-    $('stepNotice').textContent = 'Saved ' + song.name;
+    $('stepNotice').textContent = tr('Saved {0}', song.name);
     $('saveDialog').close();
   } catch {
-    $('saveNotice').textContent = storageHelp;
+    $('saveNotice').textContent = tr(storageHelp);
   }
 };
 $('downloadLoop').onclick = () => {
@@ -303,21 +312,21 @@ function showLibrary() {
   try {
     songs = readLibrary();
   } catch {
-    notice.textContent = 'Could not read this browser’s library. You can still open a saved file.';
+    notice.textContent = tr('Could not read this browser’s library. You can still open a saved file.');
     return;
   }
   notice.textContent = songs.length
-    ? 'Choose a name to load its chords and settings.'
-    : 'No songs or progressions saved in this browser yet.';
+    ? tr('Choose a name to load its chords and settings.')
+    : tr('No songs or progressions saved in this browser yet.');
   if (progression.length || arrangement.named) {
-    notice.textContent += ' Loading replaces the work in this tab.';
+    notice.textContent += ' ' + tr('Loading replaces the work in this tab.');
   }
   for (const song of songs) {
     const row = document.createElement('div');
     row.className = 'saved-song';
     const load = document.createElement('button');
     load.className = 'song-open';
-    load.setAttribute('aria-label', 'Load ' + song.name);
+    load.setAttribute('aria-label', tr('Load {0}', song.name));
     load.title = song.name;
     describeSong(song, load);
     const name = document.createElement('strong');
@@ -327,11 +336,11 @@ function showLibrary() {
     const remove = document.createElement('button');
     remove.className = 'song-remove';
     remove.innerHTML = icon('Trash2');
-    remove.setAttribute('aria-label', 'Delete ' + song.name);
-    remove.title = 'Delete ' + song.name;
+    remove.setAttribute('aria-label', tr('Delete {0}', song.name));
+    remove.title = tr('Delete {0}', song.name);
     remove.onclick = () => {
       if (!remove.dataset.confirm) {
-        remove.textContent = 'Delete?';
+        remove.textContent = tr('Delete?');
         remove.dataset.confirm = 'true';
         return;
       }
@@ -339,7 +348,7 @@ function showLibrary() {
         storeSongs(readLibrary().filter((s) => s.name !== song.name));
         showLibrary();
       } catch {
-        notice.textContent = 'Could not delete this saved progression.';
+        notice.textContent = tr('Could not delete this saved progression.');
       }
     };
     row.append(load, remove);
@@ -362,7 +371,7 @@ $('importFile').onchange = async (event) => {
     const song = JSON.parse(await file.text());
     restore(song);
   } catch {
-    $('loadNotice').textContent = 'Could not open this file. Choose a Fretroom song or progression saved as JSON.';
+    $('loadNotice').textContent = tr('Could not open this file. Choose a Fretroom song or progression saved as JSON.');
   }
 };
 for (const close of document.querySelectorAll('[data-dismiss]')) {

@@ -37,6 +37,8 @@ function createAmp() {
   return node;
 }
 
+const unavailableMessage = 'Amp unavailable. Playback is dry. Try a browser with AudioWorklet and WebAssembly enabled.';
+
 function ampUnavailable() {
   disconnectInput();
   if (playbackAmp) {
@@ -46,11 +48,10 @@ function ampUnavailable() {
     playbackInput.connect(playbackVolume);
   }
   $('ampSettings').disabled = $('ampBypass').disabled = $('connectInput').disabled = true;
-  const message = 'Amp unavailable. Playback is dry. Try a browser with AudioWorklet and WebAssembly enabled.';
-  $('ampError').textContent = message;
+  $('ampError').textContent = tr(unavailableMessage);
   $('ampError').hidden = false;
   if (!ampDialog.open) {
-    error(message);
+    error(unavailableMessage);
   }
   updateAmp();
 }
@@ -67,7 +68,7 @@ async function loadAmp() {
   $('ampSettings').disabled = $('ampBypass').disabled = false;
   $('connectInput').disabled = !navigator.mediaDevices?.getUserMedia;
   if ($('connectInput').disabled) {
-    $('inputStatus').textContent = 'Audio input is unavailable. Open Fretroom over HTTPS or on localhost.';
+    inputStatus('Audio input is unavailable. Open Fretroom over HTTPS or on localhost.');
   }
   updateAmp();
 }
@@ -87,7 +88,10 @@ function updateAmp() {
 
 function showLevel(slider) {
   const amount = slider.value + '%';
-  const text = !slider.valueAsNumber && slider.closest('#pedals') ? 'Off' : amount;
+  const text =
+    !slider.valueAsNumber && slider.closest('#pedals')
+      ? tr('Off')
+      : (slider.valueAsNumber / 100).toLocaleString(document.documentElement.lang, { style: 'percent' });
   const label = slider.previousElementSibling;
   label.textContent = text;
   label.setAttribute('aria-hidden', 'true');
@@ -95,10 +99,11 @@ function showLevel(slider) {
   slider.style.setProperty('--amount', amount);
 }
 
-const pedals = ['Auto-wah', 'Grunge', 'Flanger', 'Tremolo'].map((name) => {
+const pedalNames = ['Auto-wah', 'Grunge', 'Flanger', 'Tremolo'];
+const pedals = pedalNames.map(() => {
   const pedal = document.createElement('div');
-  pedal.innerHTML = `<button aria-pressed="false">${name}</button>
-    <span></span><input type="range" aria-label="${name} amount" value="0">`;
+  pedal.innerHTML = `<button aria-pressed="false"></button>
+    <span></span><input type="range" value="0">`;
   const button = pedal.firstElementChild;
   const slider = pedal.lastElementChild;
   let amount = 55;
@@ -113,6 +118,36 @@ const pedals = ['Auto-wah', 'Grunge', 'Flanger', 'Tremolo'].map((name) => {
   $('pedals').append(pedal);
   return slider;
 });
+
+function labelPedals() {
+  pedals.forEach((slider, i) => {
+    const name = tr(pedalNames[i]);
+    slider.parentElement.firstElementChild.textContent = name;
+    slider.setAttribute('aria-label', tr('{0} amount', name));
+  });
+}
+labelPedals();
+
+function translateAmp() {
+  labelPedals();
+  for (const slider of ampDialog.querySelectorAll('input[type="range"]')) {
+    showLevel(slider);
+  }
+  if (!$('ampError').hidden) {
+    $('ampError').textContent = tr(unavailableMessage);
+  }
+  inputStatus(inputMessage);
+  $('connectInput').textContent = !liveInput ? tr('Connect input') : liveInput.stream ? tr('Disconnect') : tr('Cancel');
+  $('monitorInput').textContent = liveInput?.monitoring ? tr('Stop monitoring') : tr('Start monitoring');
+  [...$('inputChannel').options].forEach((option, i) => {
+    option.text = tr('Channel {0}', i + 1);
+  });
+  [...$('inputDevice').options].forEach((option, i) => {
+    if (!liveInput.devices[i].label) {
+      option.text = tr('Input {0}', i + 1);
+    }
+  });
+}
 
 for (const slider of ampDialog.querySelectorAll('input[type="range"]')) {
   showLevel(slider);

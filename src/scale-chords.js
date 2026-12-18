@@ -19,7 +19,7 @@ function scaleChords(tones) {
 }
 
 let chordTab = 'triads';
-function buildScaleChords() {
+function buildScaleChords(selectedRoot = '') {
   const groups = scaleChords(scale.tones);
   const tabs = [...$('chordTabs').children];
   const available = tabs.filter((button) => {
@@ -35,12 +35,13 @@ function buildScaleChords() {
   }
   const panel = $('scaleChords');
   const filter = $('chordFilter');
-  filter.replaceChildren(new Option('All roots', ''));
+  filter.replaceChildren(new Option(tr('All roots'), ''));
   for (const group of groups) {
     if (group.all.length) {
       filter.add(new Option(pretty(group.root) + ' (' + group.all.length + ')', group.root));
     }
   }
+  filter.value = selectedRoot;
   filter.onchange = showList;
   function showList() {
     panel.replaceChildren();
@@ -53,7 +54,7 @@ function buildScaleChords() {
     panel.classList.toggle('sevenths', chordTab === 'sevenths');
     $('filterWrap').hidden = !all || filter.length <= 2;
     if (!available.length) {
-      panel.textContent = 'No matching chords. Try adding another scale note.';
+      panel.textContent = tr('No matching chords. Try adding another scale note.');
       return;
     }
     for (const group of groups) {
@@ -85,8 +86,8 @@ function buildScaleChords() {
           button.append(degree);
         }
         button.append(pretty(c.symbol));
-        button.title = `Play ${pretty(c.name)} · ${c.tones.map((t) => pretty(t.name)).join(' ')}`;
-        button.setAttribute('aria-label', `Play ${pretty(c.symbol)}`);
+        button.title = tr('Play {0}', chordLabel(c)) + ' · ' + c.tones.map((t) => pretty(t.name)).join(' ');
+        button.setAttribute('aria-label', tr('Play {0}', pretty(c.symbol)));
         button.onclick = () => {
           if (lookup(c, true)) {
             document.querySelector('.instrument').scrollIntoView({ block: 'nearest' });
@@ -97,7 +98,7 @@ function buildScaleChords() {
         slot.className = 'chord-slot';
         const add = document.createElement('button');
         add.className = 'add-step';
-        add.setAttribute('aria-label', `Add ${pretty(c.symbol)} to progression`);
+        add.setAttribute('aria-label', tr('Add {0} to progression', pretty(c.symbol)));
         add.title = add.getAttribute('aria-label');
         add.innerHTML = icon('Plus');
         add.onclick = () => addStep(c);

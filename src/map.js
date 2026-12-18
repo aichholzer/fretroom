@@ -6,8 +6,9 @@ function setMapEditing(on) {
   mapEditing = on;
   board.classList.toggle('editing', on);
   setPressed($('editMap'), on);
-  $('editMap').innerHTML = on ? icon('Check') + 'Done' : icon('Pencil') + 'Edit';
-  $('editMap').title = on ? 'Return to playing notes' : 'Edit the chord on the scale map';
+  $('editMap').innerHTML = icon(on ? 'Check' : 'Pencil');
+  $('editMap').append(on ? tr('Done') : tr('Edit'));
+  $('editMap').title = on ? tr('Return to playing notes') : tr('Edit the chord on the scale map');
 }
 $('editMap').onclick = () => {
   stopLoop();
@@ -57,12 +58,20 @@ function updateScale(preserveRange = false, low = scale?.range?.low) {
     }
   }
   buildScaleChords();
+  renderPositions();
+  render();
+  if (range || preserveRange) {
+    focusRange(range);
+  }
+}
+
+function renderPositions() {
   const positions = $('positions');
   positions.replaceChildren();
   function addRange(r) {
     const b = document.createElement('button');
-    b.textContent = r ? `${r.low}–${r.high}` : 'All frets';
-    b.setAttribute('aria-label', r ? `Frets ${r.low} to ${r.high}` : 'All frets');
+    b.textContent = r ? `${r.low}–${r.high}` : tr('All frets');
+    b.setAttribute('aria-label', r ? tr('Frets {0} to {1}', r.low, r.high) : tr('All frets'));
     b.onclick = () => {
       stop();
       scale.range = r;
@@ -73,14 +82,10 @@ function updateScale(preserveRange = false, low = scale?.range?.low) {
     positions.append(b);
   }
   addRange(null);
-  for (const r of ranges) {
+  for (const r of scale.ranges) {
     if (r.high - r.low < scaleLimit) {
       addRange(r);
     }
-  }
-  render();
-  if (range || preserveRange) {
-    focusRange(range);
   }
 }
 
@@ -110,18 +115,22 @@ function renderMap() {
   const keys = [...new Set(pitches(shape, tuning).map(pc))];
   const { chordNotes, outside, degree } = compareScale(current, keys, tones, manual);
   const chordKeys = chordNotes.map((t) => t.key);
-  const scaleName = pretty(root) + ' ' + (type === 'Custom' ? 'custom scale' : type.toLowerCase());
+  const scaleName = scaleLabel(root, type);
   const fit = $('fit');
   fit.classList.toggle('foreign', !!outside.length);
   if (!keys.length) {
-    fit.textContent = mapEditing ? 'Tap a fret to add a chord note' : scaleName;
+    fit.textContent = mapEditing ? tr('Tap a fret to add a chord note') : scaleName;
   } else if (outside.length) {
     fit.textContent =
-      outside.map((t) => pretty(t.name)).join(', ') + ` outside ${scaleName}` + (degree ? ` · ${pretty(degree)}` : '');
+      tr('{0} outside {1}', outside.map((t) => pretty(t.name)).join(', '), scaleName) +
+      (degree ? ` · ${pretty(degree)}` : '');
   } else {
-    const subject = current ? pretty(current.symbol) : keys.length === 1 ? 'Note' : 'Notes';
-    fit.textContent =
-      `${subject} ${subject === 'Notes' ? 'fit' : 'fits'} ${scaleName}` + (degree ? ` · ${pretty(degree)}` : '');
+    const match = current
+      ? tr('{0} fits {1}', pretty(current.symbol), scaleName)
+      : keys.length === 1
+        ? tr('Note fits {0}', scaleName)
+        : tr('Notes fit {0}', scaleName);
+    fit.textContent = match + (degree ? ' · ' + pretty(degree) : '');
   }
   const row = $('scaleNotes');
   row.replaceChildren();
@@ -130,8 +139,9 @@ function renderMap() {
     b.textContent = pretty(intervals ? tone.degree : tone.name);
     b.classList.toggle('tonic', tone.degree === '1');
     b.classList.toggle('shared', chordKeys.includes(tone.key));
-    b.title = `${pretty(tone.name)} · ${pretty(tone.degree)}` + (chordKeys.includes(tone.key) ? ' · Chord tone' : '');
-    b.setAttribute('aria-label', `Play ${pretty(tone.name)}, interval ${pretty(tone.degree)}`);
+    b.title =
+      `${pretty(tone.name)} · ${pretty(tone.degree)}` + (chordKeys.includes(tone.key) ? ' · ' + tr('Chord tone') : '');
+    b.setAttribute('aria-label', tr('Play {0}, interval {1}', pretty(tone.name), pretty(tone.degree)));
     b.onclick = () => play('note', (range || ranges[0]).steps[index]);
     if (playback?.mode === 'runScale' && playback.step % tones.length === index) {
       b.setAttribute('aria-current', 'step');
@@ -173,12 +183,10 @@ function renderMap() {
       } else {
         b.removeAttribute('aria-pressed');
       }
-      b.title = `${name} · ${tone ? 'Scale degree ' + degreeLabel : 'Outside scale'}${shared ? ' · Chord tone' : ''}`;
-      const detail = f ? `fret ${f}` : 'open';
-      b.setAttribute(
-        'aria-label',
-        `String ${6 - i}, ${detail}, ${b.title}${mapEditing ? (active ? ', tap to mute' : '') : ', tap to play'}`
-      );
+      b.title = `${name} · ${tone ? tr('Scale degree {0}', degreeLabel) : tr('Outside scale')}${shared ? ' · ' + tr('Chord tone') : ''}`;
+      const detail = f ? tr('fret {0}', f) : tr('Open');
+      const action = mapEditing ? (active ? tr('tap to mute') : '') : tr('tap to play');
+      b.setAttribute('aria-label', [tr('String {0}', 6 - i), detail, b.title, action].filter(Boolean).join(', '));
       if (f) {
         b.tabIndex = f === (range ? Math.max(1, range.low) : Math.max(shape[i], 1)) ? 0 : -1;
       }
@@ -233,7 +241,7 @@ for (const note of scaleRoots) {
   $('tonic').add(new Option(pretty(note), note));
 }
 for (const name of Object.keys(formulas)) {
-  $('family').add(new Option(name, name));
+  $('family').add(new Option(scaleType(name), name));
 }
 const allDegrees = chromatic.split(' ');
 for (const degree of allDegrees) {

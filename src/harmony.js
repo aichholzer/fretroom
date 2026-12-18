@@ -113,7 +113,7 @@ function spell(root, degree) {
   return { key, degree, name: letters[letter] + (offset < 0 ? 'b' : '#').repeat(Math.abs(offset)) };
 }
 
-function chord(root, suffix, bass = '', [quality, pattern] = qualities[suffix]) {
+function chord(root, suffix, bass = '', [quality, pattern, alterations = ''] = qualities[suffix]) {
   const degrees = pattern.split(' ');
   const tones = degrees.map((degree) => spell(root, degree));
   const base = pitch(bass || root);
@@ -123,7 +123,6 @@ function chord(root, suffix, bass = '', [quality, pattern] = qualities[suffix]) 
     tones.push({ key: base, name: bass, degree });
   }
   const symbol = root + suffix + (bass ? `/${bass}` : '');
-  const name = root + ' ' + quality + (bass ? ` over ${bass}` : '');
   // The perfect fifth and inner extensions can be omitted in dense guitar voicings.
   const optional = (tone) =>
     tone.key !== base &&
@@ -137,7 +136,8 @@ function chord(root, suffix, bass = '', [quality, pattern] = qualities[suffix]) 
     bass,
     tones,
     symbol,
-    name,
+    quality,
+    alterations,
     mask: bits(tones.map((t) => t.key)),
     required: bits(tones.filter((t) => !optional(t)).map((t) => t.key))
   };
@@ -199,7 +199,8 @@ function parse(input) {
     .filter((q) => suffix.startsWith(q))
     .sort((a, b) => b.length - a.length)[0];
   let rest = suffix.slice(prefix.length);
-  let [title, formula] = qualities[prefix];
+  const [title, formula] = qualities[prefix];
+  let alterations = '';
   let degrees = formula.split(' ');
   while (rest) {
     const mod = rest.match(/^(add[b#]?|no|b|#)(13|11|[2345679])/);
@@ -214,14 +215,14 @@ function parse(input) {
     if (op !== 'no' && !degrees.includes(value)) {
       degrees.push(value);
     }
-    title += ' ' + mod[0];
+    alterations += ' ' + mod[0];
     rest = rest.slice(mod[0].length);
   }
   if (degrees.length < 2 || degrees.length > 9) {
     return null;
   }
   degrees.sort((a, b) => degreeNumber(a) - degreeNumber(b));
-  return chord(root, suffix, bass, [title, degrees.join(' ')]);
+  return chord(root, suffix, bass, [title, degrees.join(' '), alterations]);
 }
 
 const pitches = (shape, tuning) => shape.flatMap((f, i) => (f < 0 ? [] : [tuning[i] + f]));

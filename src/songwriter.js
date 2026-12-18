@@ -2,15 +2,24 @@ const sectionList = $('sections');
 const sectionName = $('sectionName');
 let songClip = null;
 
+// Only generated names follow the interface language. Edited or imported names stay literal.
+function translateSections() {
+  for (const section of [...arrangement.sections, songClip]) {
+    if (section?.preset) {
+      section.name = typeof section.preset === 'number' ? tr('Section {0}', section.preset) : tr(section.preset);
+    }
+  }
+}
+
 function stepSelector(id, index) {
   const label = document.createElement('label');
   label.className = 'select-step';
   const check = document.createElement('input');
   check.type = 'checkbox';
   check.value = index;
-  check.setAttribute('aria-label', 'Select ' + id);
+  check.setAttribute('aria-label', tr('Select {0}', id));
   check.onchange = updateSelection;
-  label.title = 'Select this chord to copy or split';
+  label.title = tr('Select this chord to copy or split');
   label.append(check);
   return label;
 }
@@ -27,10 +36,6 @@ function clearSelection() {
   updateSelection();
 }
 
-function chordCount(n) {
-  return n === 1 ? '1 chord' : n + ' chords';
-}
-
 function updateSelection() {
   const selected = selection();
   const last = selected.at(-1);
@@ -38,26 +43,26 @@ function updateSelection() {
   $('clearSelection').hidden = !selected.length;
   $('splitSection').hidden = last === undefined || last === steps.length - 1;
   $('copySelection').querySelector('span').textContent = selected.length
-    ? 'Copy ' + chordCount(selected.length)
-    : 'Copy section';
+    ? tr('Copy {0}', chordCount(selected.length))
+    : tr('Copy section');
   $('pasteSelection').disabled = !songClip;
   const paste = $('pasteSelection').querySelector('span');
   const hint = $('selectionHint');
   if (songClip?.name) {
-    paste.textContent = 'Paste section';
-    hint.textContent = `Paste “${songClip.name}” after this section.`;
+    paste.textContent = tr('Paste section');
+    hint.textContent = tr('Paste “{0}” after this section.', songClip.name);
   } else if (songClip) {
-    paste.textContent = 'Paste ' + chordCount(songClip.steps.length);
+    paste.textContent = tr('Paste {0}', chordCount(songClip.steps.length));
     hint.textContent =
       last === undefined
-        ? 'Paste at the end or tick a chord to paste after it.'
-        : `Paste after ${pretty(steps[last].chord.symbol)} at position ${arrangement.start + last + 1}.`;
+        ? tr('Paste at the end or tick a chord to paste after it.')
+        : tr('Paste after {0} at position {1}.', pretty(steps[last].chord.symbol), arrangement.start + last + 1);
+  } else if (selected.length) {
+    hint.textContent = selected.length === 1 ? tr('1 chord selected') : tr('{0} chords selected', selected.length);
   } else {
-    hint.textContent = !progression.length
-      ? 'Add a chord to save this song.'
-      : selected.length
-        ? chordCount(selected.length) + ' selected'
-        : 'Tick chords to copy them or split a section.';
+    hint.textContent = progression.length
+      ? tr('Tick chords to copy them or split a section.')
+      : tr('Add a chord to save this song.');
   }
 }
 
@@ -67,11 +72,11 @@ function updateSectionLengths() {
     const bars = beats / barLength();
     const label = sectionList.children[i].querySelector('small');
     if (!beats) {
-      label.textContent = 'Empty';
+      label.textContent = tr('Empty');
     } else if (Number.isInteger(bars)) {
-      label.textContent = bars === 1 ? '1 bar' : bars + ' bars';
+      label.textContent = barCount(bars);
     } else {
-      label.textContent = beats === 1 ? '1 beat' : beats + ' beats';
+      label.textContent = beatCount(beats);
     }
   });
 }
@@ -123,14 +128,14 @@ function renderSongwriter() {
   $('writerTools').hidden = !writing;
   $('songwriter').setAttribute('aria-expanded', String(writing));
   $('practice').classList.toggle('writing', writing);
-  $('beatScope').textContent = writing ? 'All in section' : 'Set all';
-  $('beats').title = writing ? 'Set the length of each chord in this section' : 'Set the length of every chord';
+  $('beatScope').textContent = writing ? tr('All in section') : tr('Set all');
+  $('beats').title = writing ? tr('Set the length of each chord in this section') : tr('Set the length of every chord');
   $('beats').setAttribute(
     'aria-label',
-    writing ? 'Set beats for all chords in this section' : 'Set beats for all chords'
+    writing ? tr('Set beats for all chords in this section') : tr('Set beats for all chords')
   );
-  $('saveLoop').setAttribute('aria-label', arrangement.named ? 'Save song' : 'Save progression');
-  const clear = arrangement.named ? 'Clear song' : 'Clear progression';
+  $('saveLoop').setAttribute('aria-label', arrangement.named ? tr('Save song') : tr('Save progression'));
+  const clear = arrangement.named ? tr('Clear song') : tr('Clear progression');
   $('emptyLoop').hidden = !progression.length && !arrangement.named;
   $('emptyLoop').setAttribute('aria-label', clear);
   $('emptyLoop').title = clear;
@@ -144,7 +149,7 @@ function renderSongwriter() {
     button.innerHTML = `<span>${index + 1}</span><strong></strong><small></small><b></b>`;
     button.querySelector('strong').textContent = section.name;
     const chords = section.steps.map((entry) => pretty(entry.chord.symbol)).join('  ');
-    button.querySelector('b').textContent = chords || 'Add chords';
+    button.querySelector('b').textContent = chords || tr('Add chords');
     button.title = section.name + (chords ? ' · ' + chords : '');
     button.onclick = () => {
       showEditorSection(index);
@@ -163,16 +168,21 @@ function renderSongwriter() {
 $('songwriter').onclick = () => {
   writing = !writing;
   if (writing && !arrangement.named) {
-    arrangement.current.name = 'Intro';
+    arrangement.current.preset = 'Intro';
+    arrangement.current.name = tr('Intro');
     nameProgression(songName);
   }
   renderSongwriter();
-  $('stepNotice').textContent = writing ? 'Editing song sections.' : 'Showing all chords in song order.';
+  $('stepNotice').textContent = writing ? tr('Editing song sections.') : tr('Showing all chords in song order.');
 };
 
 sectionName.onchange = () => {
   const section = arrangement.current;
-  section.name = sectionName.value.trim() || section.name;
+  const name = sectionName.value.trim();
+  if (name && name !== section.name) {
+    delete section.preset;
+    section.name = name;
+  }
   sectionName.value = section.name;
   const tab = sectionList.children[arrangement.index];
   tab.querySelector('strong').textContent = section.name;
@@ -191,9 +201,11 @@ sectionName.onkeydown = (event) => {
 
 function addSection(steps = []) {
   const number = arrangement.index + 2;
-  const name = ['Intro', 'Verse', 'Chorus', 'Bridge', 'Outro'][number - 1] || 'Section ' + number;
+  const preset = ['Intro', 'Verse', 'Chorus', 'Bridge', 'Outro'][number - 1];
+  const name = preset ? tr(preset) : tr('Section {0}', number);
   arrangement.insert(name, steps);
-  renderSteps('Added ' + name);
+  arrangement.current.preset = preset || number;
+  renderSteps(tr('Added {0}', name));
   sectionName.select();
 }
 
@@ -201,15 +213,19 @@ $('addSection').onclick = () => addSection();
 $('splitSection').onclick = () => addSection(arrangement.current.steps.splice(selection().at(-1) + 1));
 $('earlierSection').onclick = $('laterSection').onclick = (event) => {
   arrangement.move(arrangement.index + (event.currentTarget === $('earlierSection') ? -1 : 1));
-  renderSteps(`${arrangement.current.name} moved to position ${arrangement.index + 1}.`);
+  renderSteps(tr('{0} moved to position {1}.', arrangement.current.name, arrangement.index + 1));
 };
 $('deleteSection').onclick = () => {
   const { name, steps } = arrangement.current;
-  if (steps.length && !confirm(`Delete “${name}” and its ${chordCount(steps.length)}?`)) {
+  const warning =
+    steps.length === 1
+      ? tr('Delete “{0}” and its 1 chord?', name)
+      : tr('Delete “{0}” and its {1} chords?', name, steps.length);
+  if (steps.length && !confirm(warning)) {
     return;
   }
   arrangement.remove();
-  renderSteps('Deleted ' + name);
+  renderSteps(tr('Deleted {0}', name));
   sectionList.children[arrangement.index].focus();
 };
 
@@ -217,13 +233,13 @@ $('clearSelection').onclick = clearSelection;
 $('copySelection').onclick = () => {
   songClip = arrangement.copy(selection());
   clearSelection();
-  $('stepNotice').textContent = 'Copied ' + (songClip.name || chordCount(songClip.steps.length));
+  $('stepNotice').textContent = tr('Copied {0}', songClip.name || chordCount(songClip.steps.length));
 };
 $('pasteSelection').onclick = () => {
   const after = selection().at(-1);
   const position = after === undefined ? arrangement.current.steps.length : after + 1;
   arrangement.paste(songClip, after);
-  renderSteps('Pasted ' + (songClip.name || chordCount(songClip.steps.length)));
+  renderSteps(tr('Pasted {0}', songClip.name || chordCount(songClip.steps.length)));
   if (!songClip.name) {
     $('steps').children[arrangement.start + position].scrollIntoView({ block: 'nearest' });
   }

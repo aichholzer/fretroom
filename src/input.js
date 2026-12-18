@@ -1,5 +1,11 @@
 let liveInput = null;
 const unplug = document.querySelectorAll('[data-unplug]');
+let inputMessage = '';
+
+function inputStatus(key) {
+  inputMessage = key;
+  $('inputStatus').textContent = tr(key);
+}
 
 function showInputLevel() {
   const session = liveInput;
@@ -27,7 +33,7 @@ function setMonitoring(on) {
     liveInput.monitoring = on;
     monitorLevel();
   }
-  $('monitorInput').textContent = on ? 'Stop monitoring' : 'Start monitoring';
+  $('monitorInput').textContent = on ? tr('Stop monitoring') : tr('Start monitoring');
   setPressed($('monitorInput'), on);
   document.querySelector('.input-strip').hidden = !on;
   for (const button of unplug) {
@@ -49,8 +55,8 @@ function disconnectInput() {
   session.amp?.disconnect();
   setMonitoring(false);
   $('liveControls').hidden = true;
-  $('connectInput').textContent = 'Connect input';
-  $('inputStatus').textContent = '';
+  $('connectInput').textContent = tr('Connect input');
+  inputStatus('');
   $('inputDevice').replaceChildren();
   $('inputChannel').replaceChildren();
   $('dryPlayback').checked = false;
@@ -70,8 +76,8 @@ function selectInputChannel() {
 async function connectInput(deviceId) {
   disconnectInput();
   const session = (liveInput = {});
-  $('connectInput').textContent = 'Cancel';
-  $('inputStatus').textContent = 'Waiting for audio input…';
+  $('connectInput').textContent = tr('Cancel');
+  inputStatus('Waiting for audio input…');
   try {
     await audioReady();
     if (liveInput !== session) {
@@ -96,7 +102,7 @@ async function connectInput(deviceId) {
     track.onended = () => {
       if (liveInput === session) {
         disconnectInput();
-        $('inputStatus').textContent = 'Input disconnected. Check the device and reconnect.';
+        inputStatus('Input disconnected. Check the device and reconnect.');
       }
     };
     const devices = await navigator.mediaDevices.enumerateDevices();
@@ -108,13 +114,14 @@ async function connectInput(deviceId) {
     if (!inputs.length) {
       inputs.push({ label: track.label, deviceId: settings.deviceId || '' });
     }
+    session.devices = inputs;
     inputs.forEach((device, i) => {
       const selected = device.deviceId === (settings.deviceId || deviceId);
-      $('inputDevice').add(new Option(device.label || 'Input ' + (i + 1), device.deviceId, false, selected));
+      $('inputDevice').add(new Option(device.label || tr('Input {0}', i + 1), device.deviceId, false, selected));
     });
     const channels = settings.channelCount || 1;
     for (let i = 0; i < channels; i++) {
-      $('inputChannel').add(new Option('Channel ' + (i + 1), i));
+      $('inputChannel').add(new Option(tr('Channel {0}', i + 1), i));
     }
     $('inputChannel').hidden = channels === 1;
     session.source = context.createMediaStreamSource(stream);
@@ -132,8 +139,8 @@ async function connectInput(deviceId) {
     session.volume.connect(context.destination);
     $('monitorLevel').value = $('monitorLevel').defaultValue;
     showLevel($('monitorLevel'));
-    $('inputStatus').textContent = '';
-    $('connectInput').textContent = 'Disconnect';
+    inputStatus('');
+    $('connectInput').textContent = tr('Disconnect');
     $('liveControls').hidden = false;
     showInputLevel();
   } catch (err) {
@@ -141,10 +148,11 @@ async function connectInput(deviceId) {
       return;
     }
     disconnectInput();
-    $('inputStatus').textContent =
+    inputStatus(
       err.name === 'NotAllowedError'
         ? 'Audio access denied. Allow microphone access for Fretroom and try again.'
-        : 'Could not connect. Check your audio input and try again.';
+        : 'Could not connect. Check your audio input and try again.'
+    );
   }
 }
 

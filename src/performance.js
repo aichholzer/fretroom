@@ -42,7 +42,8 @@ function showSection(index, beat) {
       beat += duration;
     }
   }
-  cue.textContent = `${section.name} · Bar ${1 + Math.floor(beat / barLength())} of ${Math.ceil(total / barLength())}`;
+  cue.textContent =
+    section.name + ' · ' + tr('Bar {0} of {1}', 1 + Math.floor(beat / barLength()), Math.ceil(total / barLength()));
 }
 
 function openStage() {
@@ -51,9 +52,9 @@ function openStage() {
   }
   stop();
   error('');
-  $('stageTitle').textContent = songName || 'Practice';
+  $('stageTitle').textContent = songName || tr('Practice');
   const common = commonPicking(progression, defaultPicking());
-  const label = common ? common.name || pickingLabel(common.style) : 'Mixed';
+  const label = common ? common.name || pickingLabel(common.style) : tr('Mixed');
   $('stageInfo').textContent = `${tempo} BPM · ${$('meter').value} · ${label}`;
   $('stageInfo').title = label;
   chart.replaceChildren(
@@ -63,8 +64,9 @@ function openStage() {
       const beats = stepLength(entry);
       const card = document.createElement('li');
       card.className = 'chart-card';
-      card.innerHTML = `<div class="chart-meta"><span>${index + 1}</span><span>${beats} ${beats === 1 ? 'beat' : 'beats'}</span></div>
+      card.innerHTML = `<div class="chart-meta"><span>${index + 1}</span><span></span></div>
       <strong></strong>${diagram(frets, entry.chord)}<div class="chart-frets">${fingering(frets)}</div>`;
+      card.querySelector('.chart-meta span:last-child').textContent = beatCount(beats);
       const title = card.querySelector('strong');
       title.textContent = chordName;
       if (!common) {

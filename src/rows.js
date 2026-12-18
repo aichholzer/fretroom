@@ -14,11 +14,12 @@ function updateVoicingView() {
 }
 
 function setLoopButtons(playing) {
-  const label = playing ? 'Stop loop' : 'Play loop';
+  const label = playing ? tr('Stop loop') : tr('Play loop');
   const symbol = icon(playing ? 'Square' : 'Repeat2');
-  $('rowLoop').setAttribute('aria-label', label + ' in voicings');
+  $('rowLoop').setAttribute('aria-label', playing ? tr('Stop loop in voicings') : tr('Play loop in voicings'));
   for (const id of ['loop', 'rowLoop', 'stageLoop', 'ampLoop']) {
-    $(id).innerHTML = symbol + `<span>${label}</span>`;
+    $(id).innerHTML = symbol + '<span></span>';
+    $(id).lastElementChild.textContent = label;
   }
 }
 
@@ -26,7 +27,7 @@ function updateRowDuration(index) {
   const label = $('progressionRows').children[index]?.querySelector('.beat-count');
   if (label) {
     const n = stepLength(progression[index]);
-    label.textContent = n === 1 ? '1 beat' : `${n} beats`;
+    label.textContent = beatCount(n);
   }
 }
 
@@ -72,7 +73,7 @@ function pickVoice(index, voice) {
   setPressed(buttons[voice], true);
   showSelectedVoice(row);
   const frets = entry.shapes[voice];
-  $('stepNotice').textContent = `Step ${index + 1}, ${pretty(entry.chord.symbol)}, ${fingering(frets)}`;
+  $('stepNotice').textContent = tr('Step {0}, {1}, {2}', index + 1, pretty(entry.chord.symbol), fingering(frets));
   if (backing) {
     backing.engine?.setShape(index, frets);
     if (row.hasAttribute('aria-current')) {
@@ -103,17 +104,17 @@ function renderProgressionRows() {
     const strip = document.createElement('div');
     strip.className = 'voice-strip';
     strip.setAttribute('role', 'group');
-    strip.setAttribute('aria-label', `Step ${index + 1}, ${name} voicings`);
+    strip.setAttribute('aria-label', tr('Step {0}, {1} voicings', index + 1, name));
     row.append(label, strip);
     rows.append(row);
     updateRowDuration(index);
     if (!updateStepVoicings(entry, false)) {
-      strip.textContent = 'No playable shape in this tuning.';
+      strip.textContent = tr('No playable shape in this tuning.');
       return;
     }
     entry.shapes.forEach((frets, i) => {
       const b = voicingButton(entry.chord, frets, i, (choice) => pickVoice(index, choice));
-      b.setAttribute('aria-label', `${name}, step ${index + 1}, ${b.title.toLowerCase()}`);
+      b.setAttribute('aria-label', tr('{0}, step {1}, {2}', name, index + 1, b.title));
       setPressed(b, i === entry.voice);
       strip.append(b);
     });

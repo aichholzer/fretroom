@@ -8,6 +8,22 @@ const audioLabels = {
   previewOrder: 'Preview'
 };
 
+function labelAudio(mode) {
+  if (!audioLabels[mode]) {
+    return;
+  }
+  const active = playback?.mode === mode && !!playback.stopLabel;
+  const button = $(mode);
+  const symbol = active ? 'Square' : mode === 'arpeggio' ? 'AudioLines' : 'Play';
+  button.innerHTML = icon(symbol) + '<span></span>';
+  button.lastElementChild.textContent = active ? tr('Stop') : tr(audioLabels[mode]);
+  if (active) {
+    button.setAttribute('aria-label', tr(playback.stopLabel));
+  } else {
+    button.removeAttribute('aria-label');
+  }
+}
+
 function stop() {
   if (!playback) {
     return;
@@ -25,10 +41,7 @@ function stop() {
     output.gain.setTargetAtTime(0, context.currentTime, 0.007);
     sources.forEach((s) => s.stop(context.currentTime + 0.04));
   }
-  if (mode !== 'note' && mode !== 'songChord') {
-    $(mode).innerHTML = icon(mode === 'arpeggio' ? 'AudioLines' : 'Play') + `<span>${audioLabels[mode]}</span>`;
-    $(mode).removeAttribute('aria-label');
-  }
+  labelAudio(mode);
 }
 
 // The Web Audio clock decides which one fret is sounding, even after a delayed frame.
@@ -102,13 +115,9 @@ async function play(mode, selection) {
     output.connect(guitarOutput());
     const start = context.currentTime + 0.045;
     const spacing = ordered ? 30 / tempo : mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
-    if (mode !== 'note' && !preview) {
-      $(mode).innerHTML = icon('Square') + '<span>Stop</span>';
-      $(mode).setAttribute(
-        'aria-label',
-        mode === 'runScale' ? 'Stop scale' : ordered || mode === 'arpeggio' ? 'Stop arpeggio' : 'Stop chord'
-      );
-    }
+    run.stopLabel =
+      mode === 'runScale' ? 'Stop scale' : ordered || mode === 'arpeggio' ? 'Stop arpeggio' : 'Stop chord';
+    labelAudio(mode);
     const buffers = new Map();
     sequence.forEach(({ i, f }, n) => {
       const at = start + n * spacing;
@@ -187,7 +196,7 @@ function closeMenus() {
 
 function tuningName(values) {
   const preset = Object.keys(tunings).find((key) => tunings[key].every((n, i) => n === values[i]));
-  return preset === 'Standard' ? 'Standard tuning' : preset || 'Custom tuning';
+  return preset === 'Standard' ? tr('Standard tuning') : preset ? tr(preset) : tr('Custom tuning');
 }
 
 function applyTuning(values) {
@@ -200,26 +209,36 @@ function applyTuning(values) {
   } else if (!lookup(current)) {
     const previous = pretty(current.symbol);
     readShape();
-    error(`No shape found for ${previous} in this tuning. Kept your fingering and updated the notes.`);
+    error('No shape found for {0} in this tuning. Kept your fingering and updated the notes.', previous);
   }
   if (scale) {
     updateScale(true);
   }
   renderProgressionRows();
-  $('tuningName').textContent = tuningName(tuning);
+  labelTuning();
   closeMenus();
   $('tuning').focus();
 }
+
+function labelTuning() {
+  const name = tuningName(tuning);
+  $('tuningName').textContent = name;
+  $('compactTuning').textContent = name === tr('Standard tuning') ? tr('Standard') : name;
+  $('tuning').title = name;
+  $('tuning').setAttribute('aria-label', name);
+}
+labelTuning();
 for (const [name, values] of Object.entries(tunings)) {
   const b = document.createElement('button');
   b.className = 'option';
-  b.innerHTML = `${name}<span>${values.map((_, i) => stringName(values, i)).join(' ')}</span>${icon('Check')}`;
+  b.innerHTML = `<span>${values.map((_, i) => stringName(values, i)).join(' ')}</span>${icon('Check')}`;
+  b.prepend(tr(name));
   b.onclick = () => applyTuning(values);
   $('presets').append(b);
 }
 for (let i = 0; i < 6; i++) {
   const select = document.createElement('select');
-  select.setAttribute('aria-label', `String ${6 - i} pitch`);
+  select.setAttribute('aria-label', tr('String {0} pitch', 6 - i));
   for (let n = 28; n <= 76; n++) {
     select.add(new Option(pretty(noteName(n)) + (Math.floor(n / 12) - 1), n));
   }
@@ -266,6 +285,11 @@ $('guide').onclick = (e) => {
 };
 
 const input = $('search');
+function searchPlaceholder() {
+  const width = input.clientWidth;
+  input.placeholder = width < 160 ? tr('Search') : width < 240 ? tr('Find chord') : tr('Find a chord, e.g. Am7');
+}
+new ResizeObserver(searchPlaceholder).observe(input);
 let results = [],
   highlight = -1;
 function activate(index) {
@@ -281,7 +305,7 @@ function activate(index) {
 
 function suggest() {
   closeMenus();
-  const value = input.value.trim();
+  const value = chordQuery(input.value);
   const exact = parse(value);
   const root = value.match(/^([a-gA-G])([#b♯♭]?)/);
   results = [];
@@ -295,6 +319,7 @@ function suggest() {
       .replaceAll(' ', '')
       .replaceAll('♯', '#')
       .replaceAll('♭', 'b');
+    const localSearch = searchText(search);
     if (exact) {
       results.push(exact);
     }
@@ -307,7 +332,11 @@ function suggest() {
         if (!qualities[q][0].startsWith(family)) {
           continue;
         }
-      } else if (!q.toLowerCase().startsWith(search) && !qualities[q][0].replaceAll(' ', '').startsWith(search)) {
+      } else if (
+        !q.toLowerCase().startsWith(search) &&
+        !qualities[q][0].replaceAll(' ', '').startsWith(search) &&
+        !searchText(tr(qualities[q][0])).startsWith(localSearch)
+      ) {
         continue;
       }
       if (!results.some((r) => r.suffix === q)) {
@@ -317,10 +346,10 @@ function suggest() {
   }
   $('suggestions').replaceChildren();
   $('searchHint').textContent = !results.length
-    ? 'Try C, F#m7, B♭maj9, or D/F#'
+    ? tr('Try C, F#m7, B♭maj9, or D/F#')
     : !value
-      ? 'Common chords'
-      : 'Matching chords';
+      ? tr('Common chords')
+      : tr('Matching chords');
   results.forEach((c, i) => {
     const b = document.createElement('div');
     b.className = 'option';
@@ -328,7 +357,7 @@ function suggest() {
     b.id = `option${i}`;
     b.innerHTML = `<strong></strong><span></span>${icon('CornerDownLeft')}`;
     b.firstElementChild.textContent = pretty(c.symbol);
-    b.children[1].textContent = pretty(c.name);
+    b.children[1].textContent = chordLabel(c);
     b.onmousedown = (e) => e.preventDefault();
     b.onclick = () => submit(c);
     $('suggestions').append(b);
@@ -341,7 +370,7 @@ function suggest() {
 function submit(c) {
   if (!c) {
     suggest();
-    $('searchHint').textContent = 'Choose a suggestion or try a chord like F#m7 or C/E.';
+    $('searchHint').textContent = tr('Choose a suggestion or try a chord like F#m7 or C/E.');
     input.focus();
     return;
   }
@@ -358,7 +387,7 @@ function submit(c) {
 }
 $('searchForm').onsubmit = (e) => {
   e.preventDefault();
-  submit(results[highlight] || parse(input.value));
+  submit(results[highlight] || parse(chordQuery(input.value)));
 };
 input.onfocus = input.oninput = suggest;
 input.onclick = () => {
@@ -410,6 +439,40 @@ document.addEventListener('keydown', (e) => {
     }
   }
 });
+
+function refreshLanguage() {
+  closeMenus();
+  labelTuning();
+  searchPlaceholder();
+  const presets = Object.keys(tunings);
+  [...$('presets').children].forEach((button, i) => {
+    button.firstChild.data = tr(presets[i]);
+  });
+  [...$('strings').children].forEach((select, i) => {
+    select.setAttribute('aria-label', tr('String {0} pitch', 6 - i));
+  });
+  for (const option of $('family').options) {
+    option.text = scaleType(option.value);
+  }
+  if (scale) {
+    setMapEditing(mapEditing);
+    buildScaleChords($('chordFilter').value);
+    renderPositions();
+  }
+  syncPatternOptions(styles, picking);
+  patternMenu.options[0].text = tr('Saved patterns');
+  updatePatternForm();
+  translateSteps();
+  renderChoices();
+  render();
+  for (const mode of Object.keys(audioLabels)) {
+    labelAudio(mode);
+  }
+  setLoopButtons(!!backing);
+  translateAmp();
+  translateSongbook();
+  error(...errorText);
+}
 
 buildNeck();
 lookup(parse('Cadd9'));

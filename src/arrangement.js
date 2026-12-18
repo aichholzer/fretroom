@@ -52,16 +52,18 @@ class Arrangement {
   }
 
   copy(selection) {
-    const { name, steps } = this.current;
-    return structuredClone(selection.length ? { steps: selection.map((i) => steps[i]) } : { name, steps });
+    return structuredClone(selection.length ? { steps: selection.map((i) => this.current.steps[i]) } : this.current);
   }
 
   paste(clip, after) {
-    const { name, steps } = structuredClone(clip);
-    if (name) {
-      this.insert(name, steps);
+    const copy = structuredClone(clip);
+    if (copy.name) {
+      this.insert(copy.name, copy.steps);
+      if (copy.preset) {
+        this.current.preset = copy.preset;
+      }
     } else {
-      this.current.steps.splice(after === undefined ? this.current.steps.length : after + 1, 0, ...steps);
+      this.current.steps.splice(after === undefined ? this.current.steps.length : after + 1, 0, ...copy.steps);
     }
   }
 
@@ -92,7 +94,10 @@ class Arrangement {
     });
     if (sections.length > 1) {
       sections.forEach((section, i) => {
-        section.name ||= 'Section ' + (i + 1);
+        if (!section.name) {
+          section.preset = i + 1;
+          section.name = 'Section ' + section.preset;
+        }
       });
     }
     return new Arrangement(sections);

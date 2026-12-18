@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
 
-const source = new Script(readFileSync(new URL('../src/input.js', import.meta.url), 'utf8'));
+const source = new Script(
+  ['language', 'input']
+    .map((name) => readFileSync(new URL('../src/' + name + '.js', import.meta.url), 'utf8'))
+    .join('\n')
+);
 
 function inputPage() {
   const controls = {};
@@ -33,6 +37,7 @@ function inputPage() {
   };
   source.runInNewContext({
     $,
+    messages: {},
     window: { addEventListener: (name, fn) => (events[name] = fn) },
     document: { querySelector: $, querySelectorAll: () => [] },
     navigator: { mediaDevices },

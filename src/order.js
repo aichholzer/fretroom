@@ -1,7 +1,7 @@
 let picking = { style: 'bounce', order: [] };
 const editor = $('orderDialog');
 const styles = $('pickStyle');
-const builtInStyles = [...styles.options].map((option) => option.cloneNode(true));
+const builtInStyles = [...styles.options];
 let draft = [];
 let samples = [];
 let resumeLoop = false;
@@ -9,9 +9,9 @@ let editingIndex = null;
 
 function pickingLabel(style) {
   if (style === 'strum') {
-    return 'Strum';
+    return tr('Strum');
   }
-  return builtInStyles.find((option) => option.value === style).textContent;
+  return style === 'custom' ? tr('Custom') : builtInStyles.find((option) => option.value === style).textContent;
 }
 
 function setPicking(style, order, name) {
@@ -33,11 +33,12 @@ function showPickingOrder() {
     return;
   }
   const name = document.createElement('strong');
-  name.textContent = current ? pretty(current.symbol) : 'Strings';
+  name.textContent = current ? pretty(current.symbol) : tr('Strings');
   hint.append(name);
   const picks = document.createElement('span');
-  picks.textContent = mode.style === 'strum' ? 'Strum' : order.map((n) => (shape[6 - n] < 0 ? `(${n})` : n)).join(' ');
-  picks.title = 'String numbers for this shape. Parentheses mark muted strings.';
+  picks.textContent =
+    mode.style === 'strum' ? tr('Strum') : order.map((n) => (shape[6 - n] < 0 ? `(${n})` : n)).join(' ');
+  picks.title = tr('String numbers for this shape. Parentheses mark muted strings.');
   hint.append(picks);
 }
 
@@ -50,13 +51,13 @@ function showDraft() {
   const list = $('pickList');
   list.replaceChildren();
   if (!draft.length) {
-    list.textContent = 'Tap a string to add the first pick.';
+    list.textContent = tr('Tap a string to add the first pick.');
   }
   draft.forEach((n, index) => {
     const chip = document.createElement('button');
     chip.textContent = n;
     chip.className = frets[6 - n] < 0 ? 'rest' : '';
-    chip.title = `Remove pick ${index + 1}, string ${n}${chip.className ? ' (muted)' : ''}`;
+    chip.title = tr('Remove pick {0}, string {1}', index + 1, n) + (chip.className ? ' (' + tr('Muted') + ')' : '');
     chip.setAttribute('aria-label', chip.title);
     chip.onclick = () => {
       stop();
@@ -68,20 +69,23 @@ function showDraft() {
   $('undoPick').disabled = $('clearPicks').disabled = $('applyOrder').disabled = !draft.length;
   $('previewOrder').disabled = !draft.some((n) => frets[6 - n] >= 0);
   updatePatternForm();
-  $('pickNotice').textContent = `${draft.length} picks. ${draft.join(', ')}`;
+  $('pickNotice').textContent =
+    (draft.length === 1 ? tr('1 pick') : tr('{0} picks', draft.length)) + '. ' + draft.join(', ');
 
   const full = draft.length === maxPicks;
   $('pickHelp').textContent = full
-    ? 'Pattern full. Remove a pick to add another.'
+    ? tr('Pattern full. Remove a pick to add another.')
     : draft.length && $('previewOrder').disabled
-      ? 'All these strings are muted on this chord. Add a sounding string to hear a preview.'
-      : 'One pick per eighth note. The order repeats and starts over at each chord change. Muted strings leave a gap.';
+      ? tr('All these strings are muted on this chord. Add a sounding string to hear a preview.')
+      : tr(
+          'One pick per eighth note. The order repeats and starts over at each chord change. Muted strings leave a gap.'
+        );
   for (const i of strings) {
     const string = $('wire' + i);
     const n = 6 - i;
     const pitch = frets[i] < 0 ? null : tuning[i] + frets[i];
-    const note = pitch === null ? 'Muted' : pretty(noteName(pitch)) + (Math.floor(pitch / 12) - 1);
-    string.setAttribute('aria-label', `Pick string ${n}, ${note}`);
+    const note = pitch === null ? tr('Muted') : pretty(noteName(pitch)) + (Math.floor(pitch / 12) - 1);
+    string.setAttribute('aria-label', tr('Pick string {0}, {1}', n, note));
     string.classList.toggle('muted', pitch === null);
     string.disabled = full;
     string.querySelector('b').textContent = stringName(tuning, i);
@@ -144,8 +148,8 @@ function openOrder(index = null, custom = false) {
   const select = $('sampleShape');
   select.replaceChildren();
   select.disabled = !!entry;
-  $('orderScope').textContent = entry ? 'Only this step' : 'Preview on';
-  $('orderTitle').textContent = entry ? 'Edit chord picking' : 'Edit default arpeggio';
+  $('orderScope').textContent = entry ? tr('Only this step') : tr('Preview on');
+  $('orderTitle').textContent = entry ? tr('Edit chord picking') : tr('Edit default arpeggio');
   samples = [];
   for (const [index, step] of progression.entries()) {
     if (entry && step !== entry) {
@@ -156,7 +160,7 @@ function openOrder(index = null, custom = false) {
     }
   }
   if (!entry && (!samples.length || (shape.some((f) => f >= 0) && !samples.some((s) => s.frets === shape)))) {
-    samples.push({ label: current ? pretty(current.symbol) : 'Fretboard', frets: shape });
+    samples.push({ label: current ? pretty(current.symbol) : tr('Fretboard'), frets: shape });
   }
   samples.forEach(({ label }, i) => select.add(new Option(label, i)));
   const selected = samples.findIndex((s) => s.frets === shape);
@@ -231,7 +235,7 @@ const effectivePicking = (entry) => entry?.picking ?? defaultPicking();
 
 function playbackLabel(steps, fallback) {
   const mode = commonPicking(steps, fallback);
-  return mode ? mode.name || pickingLabel(mode.style) : 'Mixed';
+  return mode ? mode.name || pickingLabel(mode.style) : tr('Mixed');
 }
 
 function previewStep(entry) {
@@ -247,8 +251,8 @@ function previewStep(entry) {
 function syncStepPicking(entry, control) {
   const select = control.querySelector('select');
   const style = defaultPicking().style;
-  const shortNames = { up: 'Up', down: 'Down', travis: 'Travis', bounce: 'Up/down' };
-  select.options[0].text = 'Default · ' + (defaultPicking().name || shortNames[style] || pickingLabel(style));
+  const shortNames = { up: tr('Up'), down: tr('Down'), travis: 'Travis', bounce: tr('Up/down') };
+  select.options[0].text = tr('Default') + ' · ' + (defaultPicking().name || shortNames[style] || pickingLabel(style));
   syncPatternOptions(select, entry.picking);
   control.classList.toggle('fixed', !!entry.picking);
   const edit = control.querySelector('button');
@@ -279,19 +283,23 @@ function setStepPicking(index, mode) {
   if (arpeggioMode) {
     showPickingOrder();
   }
-  $('stepNotice').textContent =
-    `Step ${index + 1}, ${pretty(entry.chord.symbol)}, ${entry.picking?.name || pickingLabel(effectivePicking(entry).style)}`;
+  $('stepNotice').textContent = tr(
+    'Step {0}, {1}, {2}',
+    index + 1,
+    pretty(entry.chord.symbol),
+    entry.picking?.name || pickingLabel(effectivePicking(entry).style)
+  );
 }
 
 function stepPickingControl(entry, index, id) {
   const control = document.createElement('div');
   control.className = 'step-picking';
   const select = document.createElement('select');
-  select.setAttribute('aria-label', `Playback for ${id}`);
-  select.add(new Option('Default', 'default'));
-  select.add(new Option('Strum', 'strum'));
+  select.setAttribute('aria-label', tr('Playback for {0}', id));
+  select.add(new Option(tr('Default'), 'default'));
+  select.add(new Option(tr('Strum'), 'strum'));
   const presets = document.createElement('optgroup');
-  presets.label = 'Arpeggio';
+  presets.label = tr('Arpeggio');
   for (const option of builtInStyles) {
     presets.append(option.cloneNode(true));
   }
@@ -300,7 +308,7 @@ function stepPickingControl(entry, index, id) {
   label.innerHTML = icon('ChevronDown');
   label.prepend(select);
   const pencil = document.createElement('button');
-  pencil.title = `Edit picking order for ${id}`;
+  pencil.title = tr('Edit picking order for {0}', id);
   pencil.setAttribute('aria-label', pencil.title);
   pencil.setAttribute('aria-haspopup', 'dialog');
   pencil.innerHTML = icon('Pencil');

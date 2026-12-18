@@ -105,7 +105,7 @@
   color: var(--muted);
   font-size: 13px;
   padding: 0 20px 0 7px;
-  width: 87px;
+  min-width: 81px;
   border-radius: 4px;
   font-weight: 620;
 }
@@ -222,6 +222,9 @@ dialog.library-dialog {
   background: var(--tint);
   padding-inline: 6px;
 }
+.dialog-actions button {
+  white-space: normal;
+}
 .dialog-actions {
   margin-top: 18px;
   padding-top: 15px;
@@ -303,13 +306,15 @@ dialog.library-dialog {
   }
   #pattern button {
     flex: 1;
+    padding-inline: 5px;
     font-size: 13px;
     height: 27px;
   }
   #loop {
+    white-space: normal;
     min-width: 0;
     width: 100%;
-    padding-inline: 6px;
+    padding: 4px 6px;
     font-size: 14px;
     gap: 6px;
   }
@@ -334,6 +339,8 @@ dialog.library-dialog {
     align-items: center;
   }
   .loop-library {
+    flex-wrap: wrap;
+    row-gap: 3px;
     grid-column: 1 / -1;
     grid-row: 1;
   }
@@ -401,6 +408,7 @@ dialog.library-dialog {
   .loop-item .step-length {
     text-align: center;
     width: 100%;
+    min-width: 0;
     padding: 0 17px 0 6px;
   }
   .loop-item .duration .icon {
@@ -424,6 +432,7 @@ dialog.library-dialog {
     gap: 4px;
   }
   #loopTitle {
+    max-width: 100%;
     font-size: 15px;
   }
   .tempo button {

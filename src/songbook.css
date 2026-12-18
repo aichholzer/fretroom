@@ -30,6 +30,7 @@ body:has(#songDialog[open]) {
   border-bottom: 1px solid var(--line);
 }
 #copySongLink {
+  flex-shrink: 0;
   margin-left: auto;
   color: var(--accent-deep);
   gap: 6px;
@@ -87,13 +88,10 @@ body:has(#songDialog[open]) {
   min-width: 0;
   padding: 18px 12px 10px;
 }
-.book-filters,
-.book-options {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-}
 .book-filters {
+  gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
   padding: 0 4px 12px;
 }
 #songDialog select,
@@ -110,6 +108,7 @@ body:has(#songDialog[open]) {
   border-radius: var(--tiny);
 }
 .book-search {
+  flex: 1 0 148px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -128,7 +127,8 @@ body:has(#songDialog[open]) {
   font-size: 16px;
 }
 #songDialog #songFilter {
-  max-width: 112px;
+  width: auto;
+  flex: 1 0 auto;
   padding-inline: 6px;
   font-size: 14px;
 }
@@ -194,6 +194,8 @@ body:has(#songDialog[open]) {
   font-weight: 580;
 }
 .book-options {
+  display: grid;
+  gap: 10px;
   grid-template-columns: minmax(0, 1fr) 112px;
 }
 .book-options label {
@@ -242,6 +244,7 @@ body:has(#songDialog[open]) {
   gap: 10px;
 }
 .book-actions .action {
+  white-space: normal;
   padding-inline: 9px;
 }
 .book-actions p {
@@ -361,14 +364,32 @@ body:has(#songDialog[open]) {
     min-height: 44px;
   }
 }
-@media (max-width: 353px) {
+@media (max-width: 430px) {
+  .book-options {
+    grid-template-columns: 1fr 82px;
+  }
+  #songDialog #songPart {
+    font-size: 14px;
+  }
+}
+@media (max-width: 385px) {
   #copySongLink .icon {
     display: none;
   }
   #songShapes:has(button:nth-child(6)):not(:has(button:nth-child(7))) button {
     flex-basis: 30%;
   }
-  #songDialog #songPart {
-    font-size: 14px;
+  .book-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .book-options label:last-child {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  #songTempo {
+    margin-top: 0;
   }
 }

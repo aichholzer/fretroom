@@ -108,7 +108,7 @@
   height: 42px;
   width: 100%;
   display: grid;
-  grid-template-columns: 22px 26px 1fr 49px;
+  grid-template-columns: 22px 26px 1fr 64px;
   gap: 7px;
   padding: 0 10px;
   font-size: 15px;
@@ -306,7 +306,11 @@
     max-width: 100%;
     font-size: 15px;
   }
+  #patternName {
+    flex: 1 0 192px;
+  }
   #savePattern {
+    flex: 1 0 auto;
     padding: 0 9px;
   }
   #orderDialog .dialog-actions {
@@ -314,6 +318,7 @@
     padding-top: 12px;
   }
   #patternForm {
+    flex-wrap: wrap;
     margin-top: 10px;
   }
 }
@@ -354,6 +359,7 @@
   #pickingTools #pickStyle {
     font-size: 14px;
     min-width: 0;
+    max-width: min(220px, 65vw);
   }
   #pickSummary {
     font-size: 13px;
@@ -368,12 +374,14 @@
     padding: 17px;
   }
   #orderDialog .dialog-actions {
+    flex-wrap: wrap;
     gap: 10px;
   }
   #orderDialog h2 {
     font-size: 20px;
   }
   #orderDialog .dialog-actions button {
+    flex-shrink: 0;
     font-size: 14px;
   }
   #orderDialog .action {
@@ -390,7 +398,7 @@
     height: 34px;
   }
   .pick-string {
-    grid-template-columns: 20px 22px 1fr 42px;
+    grid-template-columns: 20px 22px 1fr 62px;
     padding: 0 7px;
     gap: 5px;
     height: 40px;
@@ -454,6 +462,9 @@
   }
 }
 @media (max-width: 370px) {
+  #orderDialog .dialog-actions .action {
+    flex: 1 0 auto;
+  }
   #previewOrder {
     min-width: 64px;
   }

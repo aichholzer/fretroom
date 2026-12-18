@@ -194,7 +194,8 @@
 @media (max-width: 740px) {
   .chord-tools {
     justify-content: space-between;
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: 8px 4px;
   }
   #chordTabs button {
     font-size: 13px;
@@ -251,7 +252,8 @@
 }
 @media (max-width: 385px) {
   #chordTabs button {
-    padding-inline: 6px;
+    padding-inline: 5px;
+    font-size: 12px;
   }
   #chordHeading {
     font-size: 13px;

@@ -18,7 +18,7 @@ function readPatterns() {
 function syncPatternOptions(select, mode) {
   select.querySelector('[data-patterns]')?.remove();
   const group = document.createElement('optgroup');
-  group.label = 'Saved patterns';
+  group.label = tr('Saved patterns');
   group.dataset.patterns = '';
   let value = mode?.style ?? 'default';
   for (const pattern of patterns) {
@@ -32,7 +32,7 @@ function syncPatternOptions(select, mode) {
     select.append(group);
   }
   select.querySelector('option[value="custom"]').textContent =
-    value === 'custom' && mode?.name ? mode.name + ' (copy)' : 'Custom';
+    value === 'custom' && mode?.name ? tr('{0} (copy)', mode.name) : tr('Custom');
   select.value = value;
 }
 
@@ -51,7 +51,7 @@ function refreshPatternLibrary() {
   progression.forEach((entry, index) =>
     syncStepPicking(entry, $('steps').children[index].querySelector('.step-picking'))
   );
-  patternMenu.replaceChildren(new Option('Saved patterns', ''));
+  patternMenu.replaceChildren(new Option(tr('Saved patterns'), ''));
   patternMenu.options[0].disabled = true;
   for (const pattern of patterns) {
     patternMenu.add(new Option(pattern.name, 'saved:' + pattern.name));
@@ -81,12 +81,12 @@ function updatePatternForm() {
   patternMenu.value = selected ? 'saved:' + selected.name : '';
   $('deletePattern').hidden = !selected;
   $('deletePattern').innerHTML = icon('Trash2');
-  $('savePattern').querySelector('span').textContent = 'Save pattern';
+  $('savePattern').querySelector('span').textContent = tr('Save pattern');
   $('savePattern').disabled = !draft.length || !libraryAvailable;
   nameField.disabled = !libraryAvailable;
   $('patternMessage').textContent = libraryAvailable
     ? ''
-    : 'Pattern storage is unavailable. You can still apply this order and save the progression to a file.';
+    : tr('Pattern storage is unavailable. You can still apply this order and save the progression to a file.');
 }
 
 function writePatterns(next) {
@@ -102,9 +102,9 @@ function requestPatternConfirmation(action, message) {
   pendingAction = action;
   $('patternMessage').textContent = message;
   if (action === 'replace') {
-    $('savePattern').querySelector('span').textContent = 'Replace';
+    $('savePattern').querySelector('span').textContent = tr('Replace');
   } else {
-    $('deletePattern').textContent = 'Delete?';
+    $('deletePattern').textContent = tr('Delete?');
   }
   return false;
 }
@@ -120,11 +120,12 @@ patternMenu.onchange = () => {
   showDraft();
 };
 nameField.oninput = updatePatternForm;
+nameField.oninvalid = () => nameField.setCustomValidity(tr('Enter a pattern name.'));
 
 $('patternForm').onsubmit = (event) => {
   event.preventDefault();
   const name = nameField.value.trim();
-  nameField.setCustomValidity(name ? '' : 'Enter a pattern name.');
+  nameField.setCustomValidity(name ? '' : tr('Enter a pattern name.'));
   if (!draft.length || !nameField.reportValidity()) {
     return;
   }
@@ -137,7 +138,9 @@ $('patternForm').onsubmit = (event) => {
         !samePicking(saved[index], pattern) &&
         !requestPatternConfirmation(
           'replace',
-          'This name is in use. Choose another name or replace the saved pattern. Existing chords keep their copies.'
+          tr(
+            'This name is in use. Choose another name or replace the saved pattern. Existing chords keep their copies.'
+          )
         )
       ) {
         return;
@@ -147,10 +150,11 @@ $('patternForm').onsubmit = (event) => {
     writePatterns([pattern, ...saved]);
     startPatternDraft(pattern);
     updatePatternForm();
-    $('patternMessage').textContent = 'Saved in this browser. Choose Apply order to use it here.';
+    $('patternMessage').textContent = tr('Saved in this browser. Choose Apply order to use it here.');
   } catch {
-    $('patternMessage').textContent =
-      'Could not save this pattern. You can still apply it and save the progression to a file.';
+    $('patternMessage').textContent = tr(
+      'Could not save this pattern. You can still apply it and save the progression to a file.'
+    );
   }
 };
 
@@ -158,7 +162,10 @@ $('deletePattern').onclick = () => {
   const selected = selectedPattern(patternMenu);
   if (
     !selected ||
-    !requestPatternConfirmation('delete', 'Delete this pattern from the library? Existing chords keep their copies.')
+    !requestPatternConfirmation(
+      'delete',
+      tr('Delete this pattern from the library? Existing chords keep their copies.')
+    )
   ) {
     return;
   }
@@ -166,9 +173,9 @@ $('deletePattern').onclick = () => {
     writePatterns(readPatterns().filter((item) => !samePicking(item, selected)));
     startPatternDraft(null);
     updatePatternForm();
-    $('patternMessage').textContent = 'Pattern removed. The string order is still here to edit.';
+    $('patternMessage').textContent = tr('Pattern removed. The string order is still here to edit.');
   } catch {
-    $('patternMessage').textContent = 'Could not delete the saved pattern.';
+    $('patternMessage').textContent = tr('Could not delete the saved pattern.');
   }
 };
 

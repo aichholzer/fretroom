@@ -23,7 +23,7 @@
       <form id="searchForm" role="search" autocomplete="off">
         <div class="searchbox">
           {{Search}}
-          <input type="text" id="search" spellcheck="false" maxlength="42" autocapitalize="off" autocorrect="off"
+          <input type="text" id="search" spellcheck="false" maxlength="100" autocapitalize="off" autocorrect="off"
             aria-label="Find a guitar chord" placeholder="Find a chord, e.g. Am7" role="combobox"
             aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions">
           <kbd aria-hidden="true">/</kbd>
@@ -37,7 +37,7 @@
       <div class="tools">
         <div id="tuningArea">
           <button id="tuning" class="text-button" aria-expanded="false" aria-controls="tuningMenu">
-            {{SlidersHorizontal}}<span id="tuningName">Standard tuning</span>{{ChevronDown}}
+            {{SlidersHorizontal}}<span id="tuningName">Standard tuning</span><span id="compactTuning"></span>{{ChevronDown}}
           </button>
           <div class="popover tuning-menu" id="tuningMenu" hidden>
             <h2>Tuning</h2>
@@ -50,6 +50,18 @@
           </div>
         </div>
         <span class="divider"></span>
+        <label class="language text-button">
+          <span id="languageCode" aria-hidden="true">EN</span>{{ChevronDown}}
+          <select id="language" aria-label="Language" title="Language">
+            <option value="en" lang="en-AU">EN · English</option>
+            <option value="es" lang="es-EC">ES · Español</option>
+            <option value="de" lang="de-AT">DE · Deutsch</option>
+            <option value="it" lang="it">IT · Italiano</option>
+            <option value="fr" lang="fr">FR · Français</option>
+            <option value="pt" lang="pt-BR">PT · Português</option>
+            <option value="nl" lang="nl">NL · Nederlands</option>
+          </select>
+        </label>
         <button class="icon-btn" id="help" aria-label="How to use Fretroom" title="How to use Fretroom">{{CircleHelp}}</button>
       </div>
     </div>
@@ -272,7 +284,7 @@
     <p>{{Music2}}<span>Made with harmony, by <a href="https://github.com/aichholzer" target="_blank" rel="noopener noreferrer">Stefan</a></span></p>
     <div>
       <a href="https://github.com/aichholzer/fretroom/releases/tag/v@VERSION@" target="_blank" rel="noopener noreferrer"
-        aria-label="Fretroom v@VERSION@ release notes">v@VERSION@</a>
+        id="release" aria-label="Fretroom v@VERSION@ release notes">v@VERSION@</a>
       <span class="divider" aria-hidden="true"></span>
       <a href="https://github.com/aichholzer/fretroom" target="_blank" rel="noopener noreferrer">View on GitHub {{ArrowRight}}</a>
     </div>
@@ -460,7 +472,7 @@
       <button class="icon-btn" id="closeGuide" aria-label="Close guide" autofocus>{{X}}</button>
     </div>
     <h3>Find a shape</h3>
-    <p>Enter a chord like <b>G</b>, <b>F#m7</b>, <b>B♭maj9</b>, or <b>D/F#</b>. Pick a voicing to see another way to play it. Each diagram reads from low E on the left to high E on the right in standard tuning.</p>
+    <p>Enter a chord like G, F#m7, B♭maj9, or D/F#. Pick a voicing to see another way to play it. Each diagram reads from low E on the left to high E on the right in standard tuning.</p>
     <h3>Name a chord</h3>
     <p>Clear the board, then tap a fret on each string you want to play. Tap the same fret again to mute it. On the left, tap a string name to play it open or mute it. The thinnest string is at the top.</p>
     <h3>Compare a chord with a scale</h3>

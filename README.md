@@ -8,7 +8,13 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.5.0](https://github.com/aichholzer/fretroom/releases/tag/v1.5.0) includes Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. The website and download use the same file. Open it in a browser to practise offline. [Release history](CHANGELOG.md)
+[Version 1.6.0](https://github.com/aichholzer/fretroom/releases/tag/v1.6.0) includes all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. The website and download use the same file. Open it in a browser to practise offline. [Release history](CHANGELOG.md)
+
+## Choose a language
+
+Select the language code beside **?** to switch between English, Spanish, German, Italian, French, Portuguese, and Dutch. Fretroom starts in English and remembers the selection when browser storage is available. You can change language while a loop plays.
+
+Search by symbol or by name in the selected language. For example, try `La menor` in Spanish, `D-Dur` in German, or `Ré bémol mineur` in French. Chord symbols and fretboard labels use A to G in every language, with B natural written as B.
 
 ## Try the loop in the screenshot
 
@@ -132,6 +138,10 @@ node --test
 ```
 
 Commit the regenerated `index.html` and `songs/README.md` with source changes.
+
+### Translate the interface
+
+The English text in the page, scripts, and song catalogue supplies the keys in [src/locales](src/locales/). Keep each translation on the same key, preserve numbered placeholders such as `{0}`, and use `tr()` for generated labels. Keep names entered by players and the values used in files and song links separate from translated labels.
 
 ### Rebuild the amp
 

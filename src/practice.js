@@ -41,13 +41,17 @@ const barLength = () => parseInt($('meter').value, 10);
 // Zero keeps a chord at one bar when the time signature changes.
 const stepLength = (entry) => entry.beats || barLength();
 const beatOptions = document.createElement('select');
-beatOptions.add(new Option('1 bar', '0'));
-for (let n = 1; n <= 64; n++) {
-  beatOptions.add(new Option(n === 1 ? '1 beat' : n + ' beats', n));
+function renderBeatOptions() {
+  beatOptions.replaceChildren(new Option(tr('1 bar'), '0'));
+  for (let n = 1; n <= 64; n++) {
+    beatOptions.add(new Option(beatCount(n), n));
+  }
+  const mixed = new Option(tr('Mixed'), '');
+  mixed.disabled = true;
+  $('beats').replaceChildren(mixed, ...[...beatOptions.options].map((opt) => opt.cloneNode(true)));
+  labelBar();
 }
-$('beats').add(new Option('Mixed', ''));
-$('beats').options[0].disabled = true;
-$('beats').append(...[...beatOptions.options].map((opt) => opt.cloneNode(true)));
+renderBeatOptions();
 
 const editableSteps = () => (writing ? arrangement.current.steps : progression);
 
@@ -56,7 +60,7 @@ function syncLengths() {
   const first = steps[0]?.beats ?? defaultBeats;
   $('beats').value = steps.every((e) => e.beats === first) ? String(first) : '';
   const total = progression.reduce((count, e) => count + stepLength(e), 0);
-  $('steps').title = total === 1 ? '1 beat in the progression' : total + ' beats in the progression';
+  $('steps').title = total === 1 ? tr('1 beat in the progression') : tr('{0} beats in the progression', total);
 }
 
 function setPattern(arpeggio) {
@@ -67,11 +71,15 @@ function setPattern(arpeggio) {
   refreshDefaultPicking();
 }
 
-function showMeter() {
-  const length = barLength();
-  const barLabel = '1 bar (' + length + ')';
+function labelBar() {
+  const barLabel = tr('1 bar') + ' (' + barLength() + ')';
   beatOptions.options[0].text = barLabel;
   $('beats').options[1].text = barLabel;
+}
+
+function showMeter() {
+  const length = barLength();
+  labelBar();
   const compound = $('meter').value.endsWith('/8') && length > 3 && length % 3 === 0;
   const pulse = $('barPulse');
   pulse.replaceChildren();
@@ -117,7 +125,7 @@ function updateStepVoicings(entry, report = true) {
   if (!report) {
     return false;
   }
-  error(`No playable shape for ${pretty(entry.chord.symbol)} in this tuning. Change tuning or remove that chord.`);
+  error('No playable shape for {0} in this tuning. Change tuning or remove that chord.', pretty(entry.chord.symbol));
   return false;
 }
 
@@ -207,7 +215,7 @@ async function playLoop(countIn = false) {
       picking.order,
       countIn
         ? (count) => {
-            $('sectionCue').textContent = `Count in · ${count} of ${barLength()}`;
+            $('sectionCue').textContent = tr('Count in · {0} of {1}', count, barLength());
           }
         : null,
       guitarOutput()
@@ -231,7 +239,7 @@ function addStep(c) {
   section.steps.push(item);
   byStep = true;
   const position = writing ? arrangement.start + section.steps.length : progression.length + 1;
-  renderSteps(`${pretty(c.symbol)} added at position ${position}.`);
+  renderSteps(tr('{0} added at position {1}.', pretty(c.symbol), position));
   $('steps').scrollTop = $('steps').scrollHeight;
 }
 
@@ -241,19 +249,26 @@ function moveStep(from, to) {
   }
   const item = progression[from];
   arrangement.moveStep(from, to);
-  renderSteps(`${pretty(item.chord.symbol)} moved to position ${to + 1}.`);
+  renderSteps(tr('{0} moved to position {1}.', pretty(item.chord.symbol), to + 1));
   $('steps').children[to].querySelector('.step-chord').focus({ preventScroll: true });
 }
 
 function renderSteps(message) {
   progression = arrangement.sections.flatMap((section) => section.steps);
+  $('stepNotice').textContent = message;
+  drawSteps();
+  if (backing) {
+    playLoop();
+  }
+}
+
+function drawSteps() {
   const list = $('steps');
   list.replaceChildren();
   $('loop').disabled = $('saveLoop').disabled = !progression.length;
   if (!progression.length && !arrangement.named) {
     nameProgression('');
   }
-  $('stepNotice').textContent = message;
   progression.forEach((entry, index) => {
     const name = pretty(entry.chord.symbol);
     const item = document.createElement('li');
@@ -269,9 +284,9 @@ function renderSteps(message) {
       item.append(control);
       return control;
     };
-    const id = `${name} at position ${index + 1}`;
-    button(`Move ${id} left`, icon('ChevronLeft'), () => moveStep(index, index - 1));
-    const preview = button(`Play ${id}`, '', () => {
+    const id = tr('{0} at position {1}', name, index + 1);
+    button(tr('Move {0} left', id), icon('ChevronLeft'), () => moveStep(index, index - 1));
+    const preview = button(tr('Play {0}', id), '', () => {
       if (!updateStepVoicings(entry)) {
         return;
       }
@@ -283,19 +298,19 @@ function renderSteps(message) {
     });
     preview.textContent = name;
     preview.className = 'step-chord';
-    preview.title = 'Play this chord. Drag or use the arrow keys to reorder.';
+    preview.title = tr('Play this chord. Drag or use the arrow keys to reorder.');
     preview.onkeydown = (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
         moveStep(index, index + (e.key === 'ArrowLeft' ? -1 : 1));
       }
     };
-    button(`Move ${id} right`, icon('ChevronRight'), () => moveStep(index, index + 1));
+    button(tr('Move {0} right', id), icon('ChevronRight'), () => moveStep(index, index + 1));
     const length = beatOptions.cloneNode(true);
     length.value = String(entry.beats);
     length.className = 'step-length';
-    length.setAttribute('aria-label', `Beats for ${id}`);
-    length.title = 'Beats for ' + id;
+    length.title = tr('Beats for {0}', id);
+    length.setAttribute('aria-label', length.title);
     length.onchange = () => {
       entry.beats = Number(length.value);
       syncLengths();
@@ -315,10 +330,10 @@ function renderSteps(message) {
     item.onpointerdown = (event) => {
       item.draggable = !event.target.closest('select, label');
     };
-    button(`Remove ${id}`, icon('X'), () => {
+    button(tr('Remove {0}', id), icon('X'), () => {
       const { section, offset } = arrangement.locate(index);
       section.steps.splice(offset, 1);
-      renderSteps(`${name} removed.`);
+      renderSteps(tr('{0} removed.', name));
       if (writing && !section.steps.length) {
         $('sectionName').focus();
       } else {
@@ -353,8 +368,36 @@ function renderSteps(message) {
   });
   renderSongwriter();
   renderProgressionRows();
-  if (backing) {
-    playLoop();
+}
+
+// A language change keeps the audio clock and the editor selection intact.
+function translateSteps() {
+  const list = $('steps');
+  const active = list.querySelector('[aria-current]');
+  const index = [...list.children].indexOf(active);
+  const checked = [...list.querySelectorAll('input:checked')].map((input) => input.value);
+  const scroll = list.scrollTop;
+  renderBeatOptions();
+  translateSections();
+  nameProgression(songName, catalogueTitle);
+  $('stepNotice').textContent = '';
+  drawSteps();
+  if (writing) {
+    for (const i of checked) {
+      list.children[i].querySelector('input').checked = true;
+    }
+    updateSelection();
+  }
+  list.scrollTop = scroll;
+  if (active) {
+    const fraction = active.style.getPropertyValue('--fraction');
+    list.children[index].setAttribute('aria-current', 'step');
+    list.children[index].style.setProperty('--fraction', fraction);
+    $('progressionRows').children[index].style.setProperty('--fraction', fraction);
+    markVoicingRow(index);
+    if (writing) {
+      markPlayingSection(index);
+    }
   }
 }
 
@@ -383,11 +426,11 @@ $('beats').onchange = () => {
   for (const entry of editableSteps()) {
     entry.beats = defaultBeats;
   }
-  renderSteps(writing ? 'Section chord lengths updated.' : 'All chord lengths updated.');
+  renderSteps(writing ? tr('Section chord lengths updated.') : tr('All chord lengths updated.'));
 };
 $('meter').onchange = () => {
   showMeter();
-  renderSteps('Time signature changed to ' + $('meter').value);
+  renderSteps(tr('Time signature changed to {0}', $('meter').value));
 };
 $('strum').onclick = $('pick').onclick = (event) => {
   const pick = event.currentTarget === $('pick');
@@ -398,12 +441,12 @@ $('strum').onclick = $('pick').onclick = (event) => {
   setPattern(pick);
 };
 $('emptyLoop').onclick = () => {
-  if (arrangement.named && !confirm('Clear every section and chord in this song?')) {
+  if (arrangement.named && !confirm(tr('Clear every section and chord in this song?'))) {
     return;
   }
   arrangement = new Arrangement();
   writing = false;
-  renderSteps('Progression cleared.');
+  renderSteps(tr('Progression cleared.'));
 };
 $('loop').onclick = () => {
   if (backing) {

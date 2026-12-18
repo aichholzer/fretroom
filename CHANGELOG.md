@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 (2026-12-18)
+
+### Added
+
+- Choose English, Spanish, German, Italian, French, Portuguese, or Dutch beside Help. The selection applies immediately and is saved in this browser when storage is available.
+- Search by localised chord name and read the guide, song tips, and practice instructions in the selected language. All seven languages work offline.
+
 ## 1.5.0 (2026-12-18)
 
 ### Added

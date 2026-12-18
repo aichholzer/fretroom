@@ -1,4 +1,6 @@
 const $ = (id) => document.getElementById(id);
+initialiseLanguage();
+
 const icon = (name) => `<svg class="icon i-${name}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
 const setPressed = (button, value) => button.setAttribute('aria-pressed', String(value));
 const strings = [5, 4, 3, 2, 1, 0];
@@ -82,15 +84,13 @@ function renderNeck() {
       const name = f === 0 ? stringName(tuning, i) : pretty(tone?.name ?? notes[key]);
       const label = intervals && tone ? pretty(tone.degree) : name;
       const active = f === position;
-      const detail = f === 0 ? `open ${name}` : `fret ${f}, ${name}`;
+      const detail = f === 0 ? tr('Open') : tr('fret {0}', f);
+      const action = active ? tr('tap to mute') : f === 0 && position < 0 ? tr('Muted') : '';
       cell.classList.toggle('is-root', active && tone?.degree === '1');
-      cell.setAttribute(
-        'aria-label',
-        `String ${6 - i}, ${detail}${active ? ', tap to mute' : f === 0 && position < 0 ? ', muted' : ''}`
-      );
+      cell.setAttribute('aria-label', [tr('String {0}', 6 - i), detail, name, action].filter(Boolean).join(', '));
       setPressed(cell, active);
       if (f === 0) {
-        cell.title = `String ${6 - i} · ${active ? 'Mute' : 'Open'} ${name}`;
+        cell.title = tr('String {0}', 6 - i) + ' · ' + (active ? tr('Mute {0}', name) : tr('Open {0}', name));
         if (active && intervals && tone) {
           cell.lastElementChild.textContent = label;
         }
@@ -141,15 +141,16 @@ function voicingButton(c, frets, i, select) {
   const b = document.createElement('button');
   b.className = 'voicing';
   b.innerHTML = diagram(frets, c) + `<span class="pattern">${fingering(frets)}</span>` + icon('Check');
-  b.title = `Voicing ${i + 1}, ${fingering(frets)}`;
+  b.title = tr('Voicing {0}, {1}', i + 1, fingering(frets));
   b.onclick = () => select(i);
   return b;
 }
 
 function renderChoices() {
   $('choices').replaceChildren(...voicings.map((frets, i) => voicingButton(current, frets, i, choose)));
-  $('empty').textContent =
-    'Tap a fret to select a note. Tap a string name to play it open. Tap either again to mute it.';
+  $('empty').textContent = tr(
+    'Tap a fret to select a note. Tap a string name to play it open. Tap either again to mute it.'
+  );
   updateVoicingView();
 }
 
@@ -159,41 +160,44 @@ function render() {
   let name, description;
   if (current) {
     name = pretty(current.symbol);
-    description = pretty(current.name);
+    description = chordLabel(current);
   } else if (keys.length === 0) {
-    name = 'New chord';
-    description = scale ? 'Choose a scale chord' : 'Tap a fret or a string name';
+    name = tr('New chord');
+    description = scale ? tr('Choose a scale chord') : tr('Tap a fret or a string name');
   } else if (keys.length === 1) {
     name = pretty(notes[keys[0]]);
-    description = 'Single note';
+    description = tr('Single note');
   } else if (keys.length === 2) {
     const bass = pc(Math.min(...sounding));
     const diff = pc(keys.find((k) => k !== bass) - bass);
     name = [
       '',
-      'Minor 2nd',
-      'Major 2nd',
-      'Minor 3rd',
-      'Major 3rd',
-      'Perfect 4th',
-      'Tritone',
-      'Perfect 5th',
-      'Minor 6th',
-      'Major 6th',
-      'Minor 7th',
-      'Major 7th'
+      tr('Minor 2nd'),
+      tr('Major 2nd'),
+      tr('Minor 3rd'),
+      tr('Major 3rd'),
+      tr('Perfect 4th'),
+      tr('Tritone'),
+      tr('Perfect 5th'),
+      tr('Minor 6th'),
+      tr('Major 6th'),
+      tr('Minor 7th'),
+      tr('Major 7th')
     ][diff];
-    description = 'Two-note interval';
+    description = tr('Two-note interval');
   } else {
-    name = 'Custom';
-    description = 'No exact chord match';
+    name = language === 'en' ? 'Custom' : tr('Custom chord');
+    description = tr('No exact chord match');
   }
   $('addCurrent').disabled = !current;
-  $('addCurrent').querySelector('span').textContent = current && name.length <= 10 ? 'Add ' + name : 'Add chord';
-  $('addCurrent').title = current ? 'Add this fingering to the progression' : 'Choose a recognised chord to add it';
+  $('addCurrent').querySelector('span').textContent =
+    current && name.length <= 10 ? tr('Add {0}', name) : tr('Add chord');
+  $('addCurrent').title = current
+    ? tr('Add this fingering to the progression')
+    : tr('Choose a recognised chord to add it');
   $('addHint').textContent = scale
-    ? 'Or use + beside a scale chord.'
-    : 'Find a chord or select notes on the fretboard.';
+    ? tr('Or use + beside a scale chord.')
+    : tr('Find a chord or select notes on the fretboard.');
   $('name').textContent = name;
   $('name').className = name.length >= 9 ? 'small' : name.length > 6 ? 'long' : '';
   $('fullName').textContent = description;
@@ -282,7 +286,7 @@ function displayChord(c, found, index = 0) {
 function lookup(c, fromScale = false) {
   const found = shapesFor(c, fromScale);
   if (!found.length) {
-    error(`No playable shape for ${pretty(c.symbol)} within 12 frets. Try another tuning or a simpler chord.`);
+    error('No playable shape for {0} within 12 frets. Try another tuning or a simpler chord.', pretty(c.symbol));
     return false;
   }
   error('');
@@ -320,7 +324,10 @@ function edit(i, f) {
   }
 }
 
-function error(message) {
+let errorText = [''];
+function error(key, ...args) {
+  errorText = [key, ...args];
+  const message = tr(key, ...args);
   $('error').textContent = message;
   $('error').hidden = !message;
   $('stageError').textContent = message;

@@ -241,7 +241,7 @@
     font-size: 13px;
   }
 }
-@media (max-width: 500px) {
+@media (max-width: 640px) {
   .voice-heading {
     display: contents;
   }
@@ -256,6 +256,8 @@
   #voiceViews button {
     flex: 1;
   }
+}
+@media (max-width: 500px) {
   .voice-row {
     grid-template-columns: 68px minmax(0, 1fr);
   }
