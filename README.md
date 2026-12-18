@@ -8,7 +8,7 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, or loop a progression and play along.
 
-[Version 1.3.2](https://github.com/aichholzer/fretroom/releases/tag/v1.3.2) is live on Cloudflare. The website and download use the same HTML file. Open it in a browser to practise offline. The sound engine, diagrams, and all 22 catalogue entries are built in. [Release history](CHANGELOG.md)
+[Version 1.4.0](https://github.com/aichholzer/fretroom/releases/tag/v1.4.0) includes the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. The website and download use the same file. Open it in a browser to practise offline. [Release history](CHANGELOG.md)
 
 ## Try the loop in the screenshot
 
@@ -17,6 +17,23 @@ Fretroom is a six-string guitar practice app. Look up a chord, find its notes in
 3. Open **Voicings**. Keep the first Cadd9 shape. In the G and D rows, tap the third diagram to hear each chord around fret 10.
 4. Choose **Arpeggio**, then **Custom** under Cadd9. Tap strings `5 4 4 3 1 2 2 3`, starting on the A string. Choose **Preview**, then **Apply order**.
 5. Open **Practice** and press **Space**. Follow the highlighted diagram as the loop repeats.
+
+## Try the amp and pedals
+
+Open **Amp** beside **Arpeggiate** or in **Practice**. Choose **Crunch**, tap **Flanger**, and play a chord or a loop. Adjust the sound as it plays. **Bypass** switches the whole chain off and back on.
+
+- **Direct** keeps the original guitar sound and lets you use the pedals alone. **Clean**, **Crunch**, and **High gain** model different amounts of preamp distortion, midrange response, and speaker roll-off. **Gain** sets how hard you drive the amp. **Tone** sets the brightness.
+- **Auto-wah** follows the strength of each pick. **Grunge** adds distortion and cuts the mids. After the amp, **Flanger** mixes in a short, moving delay and **Tremolo** pulses the volume. Tap a pedal name to toggle it or drag its slider to set the amount.
+- **Playback** sets the volume of Fretroom’s guitar. The count-in stays dry. Sound settings last until you reload the page.
+
+### Play through an audio interface
+
+1. Plug in headphones and turn down the volume. Disable direct monitoring on the interface if you hear a second copy of the guitar.
+2. In **Amp**, choose **Connect input** and allow microphone access. Select the interface or microphone and the channel your guitar uses. Check the meter as you play.
+3. Choose **Start monitoring** and raise **Monitor level** gradually. **Keep Fretroom playback dry** lets you play through the effects over an unprocessed loop.
+4. Close the panel to keep playing. **Disconnect** releases the input. Closing the panel with monitoring off also releases it.
+
+Fretroom processes audio locally and makes no recording. Monitoring starts off each time you connect or change channels. The amp uses WebAssembly and AudioWorklet. If a browser restricts audio access in a downloaded copy, use HTTPS or localhost.
 
 ## Learn a song
 
@@ -84,7 +101,7 @@ Each export includes the names and string orders of the patterns assigned to tha
 | `/` | Focus chord search. Use ↑ and ↓ to browse suggestions and Enter to select. |
 | Arrow keys | Move across frets and strings. On a focused progression chord, ← and → move the step. |
 | Space | Play or stop the chord in the editor, or toggle the loop in Practice. |
-| Esc | Leave Practice while the loop continues. In the editor, stop playback. |
+| Esc | Leave Practice while the loop continues. In the editor, stop playback and disconnect live input. |
 
 ## Build and contribute
 
@@ -99,6 +116,21 @@ node --test
 ```
 
 Commit the regenerated `index.html` and `songs/README.md` with source changes.
+
+### Rebuild the amp
+
+The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
+
+```sh
+rustup target add wasm32-unknown-unknown
+rustc --edition=2021 --test src/amp.rs -o /tmp/fretroom-amp-tests
+/tmp/fretroom-amp-tests
+node build.mjs --wasm
+node build.mjs --wasm --check
+node --test
+```
+
+Commit the rebuilt `src/assets/amp.wasm` and `index.html` together. The optional `--wasm --check` compares compiler output byte for byte. Use the same Rust version for both builds.
 
 ## Licence
 

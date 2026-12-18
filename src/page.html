@@ -66,8 +66,14 @@
       <div class="listen">
         <button type="button" id="together" class="action primary">{{Play}}<span>Play chord</span></button>
         <button type="button" id="arpeggio" class="action secondary">{{AudioLines}}<span>Arpeggiate</span></button>
+        <button id="openAmp" class="action secondary amp-button" aria-haspopup="dialog"
+          aria-label="Amp and effects" title="Amp and effects">{{Amp}}Amp</button>
       </div>
     </section>
+    <div class="input-strip" hidden>
+      <span>Guitar monitoring on</span>
+      <button class="text-button" data-unplug>{{Square}}Disconnect</button>
+    </div>
     <p id="error" role="alert" hidden></p>
     <section class="board" aria-labelledby="fretTitle">
       <div class="board-bar">
@@ -238,6 +244,52 @@
       <a href="https://github.com/aichholzer/fretroom" target="_blank" rel="noopener noreferrer">View on GitHub {{ArrowRight}}</a>
     </div>
   </footer>
+  <dialog id="ampDialog" aria-labelledby="ampTitle">
+    <div class="board-bar">
+      <h2 id="ampTitle">Amp &amp; effects</h2>
+      <button id="ampBypass" class="text-button" aria-pressed="false" disabled>Bypass</button>
+      <button class="icon-btn" aria-label="Close amp and effects" data-dismiss>{{X}}</button>
+    </div>
+    <fieldset id="ampSettings" aria-label="Guitar sound" disabled>
+      <div class="amp-face">
+        <div id="ampModels" role="group" aria-label="Amp model">
+          <button aria-pressed="true">Direct</button>
+          <button aria-pressed="false">Clean</button>
+          <button aria-pressed="false">Crunch</button>
+          <button aria-pressed="false">High gain</button>
+        </div>
+        <div class="amp-dials">
+          <label>Gain<span></span><input type="range" id="ampGain" value="45"></label>
+          <label>Tone<span></span><input type="range" id="ampTone" value="55"></label>
+        </div>
+      </div>
+      <div id="pedals" role="group" aria-label="Effects pedals"></div>
+    </fieldset>
+    <div class="amp-row">
+      <label class="level">Playback<span></span><input type="range" id="playbackLevel" value="100" disabled></label>
+      <button id="ampPreview" class="action secondary">{{Play}}<span>Play chord</span></button>
+      <button id="ampLoop" class="action primary">{{Repeat2}}<span>Play loop</span></button>
+    </div>
+    <p id="ampError" role="alert" hidden></p>
+    <div class="amp-row live-row">
+      <h3>Live guitar</h3>
+      <button id="connectInput" class="action secondary" disabled>Connect input</button>
+    </div>
+    <p id="inputHint">Use headphones to avoid feedback. Monitoring starts off.</p>
+    <div id="liveControls" hidden>
+      <div class="input-selects">
+        <select id="inputDevice" aria-label="Audio input"></select>
+        <select id="inputChannel" aria-label="Input channel"></select>
+      </div>
+      <meter id="inputMeter" aria-label="Guitar input level" min="0" max="1" value="0"></meter>
+      <div class="amp-row">
+        <label class="level">Monitor level<span></span><input type="range" id="monitorLevel" value="15"></label>
+        <button class="action primary" id="monitorInput" aria-pressed="false">Start monitoring</button>
+      </div>
+      <label class="input-route"><input type="checkbox" id="dryPlayback">Keep Fretroom playback dry</label>
+    </div>
+    <p id="inputStatus" role="status"></p>
+  </dialog>
   <dialog id="orderDialog" aria-labelledby="orderTitle">
     <div class="board-bar">
       <h2 id="orderTitle">Edit arpeggio order</h2>
@@ -334,7 +386,10 @@
     <ol id="chart" tabindex="0" aria-label="Selected chord voicings"></ol>
     <div class="stage-footer">
       <span id="stageInfo"></span>
+      <button id="stageAmp" class="action secondary amp-button" aria-haspopup="dialog"
+        aria-label="Amp and effects in Practice">{{Amp}}Amp</button>
       <button id="stageLoop" class="action primary" autofocus>{{Repeat2}}<span>Play loop</span></button>
+      <button class="text-button" data-unplug hidden>{{Square}}Disconnect guitar</button>
       <div id="stageError" role="alert" hidden></div>
     </div>
   </dialog>
@@ -403,6 +458,9 @@
     <p>Choose a preset or set all six pitches. A chord you looked up gets new voicings. A shape you edited stays in place and gets a new name.</p>
     <h3>Listen</h3>
     <p>Play all the strings together or arpeggiate from the sixth string to the first. Arpeggiate uses the chosen step’s picking style when available. Press the same button again to stop.</p>
+    <h3>Shape your sound</h3>
+    <p>Open Amp to try a model or switch on a pedal. Direct skips the amp. Bypass lets you compare the original sound with the whole chain. Auto-wah follows your attack.</p>
+    <p>For live guitar, plug in headphones first. Choose Connect input, allow audio access, then select an input and channel. Check the meter and start monitoring at a low level. Disconnect releases the input.</p>
     <p class="shortcuts"><kbd>/</kbd> Search <kbd>Space</kbd> Play <kbd>Esc</kbd> Stop</p>
   </dialog>
   <script>

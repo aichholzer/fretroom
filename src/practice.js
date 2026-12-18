@@ -197,7 +197,8 @@ async function playLoop(countIn = false) {
         ? (count) => {
             $('sectionCue').textContent = `Count in · ${count} of ${barLength()}`;
           }
-        : null
+        : null,
+      guitarOutput()
     );
   } catch {
     stopLoop();

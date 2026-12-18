@@ -1,6 +1,12 @@
 let context;
 let playback = null;
-const audioLabels = { together: 'Play chord', arpeggio: 'Arpeggiate', runScale: 'Play scale', previewOrder: 'Preview' };
+const audioLabels = {
+  together: 'Play chord',
+  ampPreview: 'Play chord',
+  arpeggio: 'Arpeggiate',
+  runScale: 'Play scale',
+  previewOrder: 'Preview'
+};
 
 function stop() {
   if (!playback) {
@@ -50,14 +56,14 @@ function followScale(run, sequence, start, spacing) {
 }
 
 async function audioReady() {
-  context ??= new (window.AudioContext || window.webkitAudioContext)();
+  context ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   if (context.state !== 'running') {
     await context.resume();
   }
 }
 
 async function play(mode, selection) {
-  if (mode === 'together' || mode === 'arpeggio') {
+  if (mode === 'together' || mode === 'arpeggio' || mode === 'ampPreview') {
     stopLoop();
   }
   const preview = mode === 'songChord';
@@ -93,7 +99,7 @@ async function play(mode, selection) {
       return;
     }
     const output = (run.output = context.createGain());
-    output.connect(context.destination);
+    output.connect(guitarOutput());
     const start = context.currentTime + 0.045;
     const spacing = ordered ? 30 / tempo : mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
     if (mode !== 'note' && !preview) {
@@ -384,6 +390,7 @@ document.addEventListener('keydown', (e) => {
       $('tuning').focus();
     }
     closeMenus();
+    disconnectInput();
     stopLoop();
     stop();
     input.blur();

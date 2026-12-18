@@ -4590,6 +4590,409 @@ body:has(#songDialog[open]) {
   }
 }
 
+#openAmp,
+#stageAmp {
+  min-width: 0;
+  flex: none;
+  gap: 7px;
+  padding-inline: 15px;
+}
+#stageAmp {
+  min-height: 42px;
+}
+.amp-button.active,
+#ampBypass[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-deep);
+  border-color: var(--accent);
+}
+.input-strip,
+.input-strip span,
+.amp-row,
+.input-selects,
+.input-route {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.input-strip {
+  justify-content: flex-end;
+  margin: -14px 0 12px;
+  color: var(--accent-deep);
+  font-size: 14px;
+}
+.input-strip span::before,
+#pedals button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+}
+[data-unplug] .icon {
+  width: 12px;
+}
+#ampDialog {
+  width: min(574px, calc(100vw - 20px));
+  max-width: none;
+  max-height: 96dvh;
+  padding: 20px 24px 22px;
+  overscroll-behavior: contain;
+}
+#ampBypass {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+  padding: 0 12px;
+  font-size: 14px;
+}
+#ampSettings {
+  min-width: 0;
+  margin: 15px 0 0;
+  padding: 0;
+  border: 0;
+}
+.amp-face {
+  border-radius: 13px;
+  background: linear-gradient(#363634, #222220);
+  color: #fffdf4;
+  box-shadow:
+    inset 0 1px 2px #ffffff30,
+    0 2px 3px #17161414;
+  padding: 15px 18px 0;
+  --rail: #66645e;
+  --slider: #ff8550;
+}
+.amp-face::after {
+  content: '';
+  display: block;
+  margin: 3px -18px 0;
+  height: 16px;
+  border-radius: 0 0 13px 13px;
+  border-top: 2px solid #121210;
+  background:
+    radial-gradient(#151512 1.4px, transparent 1.6px) 0 0 / 5px 5px,
+    #49463f;
+  box-shadow: inset 0 3px 6px #0008;
+}
+#ampModels,
+#pedals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#ampModels {
+  gap: 3px;
+  background: #161615;
+  border: 1px solid #44443f;
+  border-radius: 10px;
+  padding: 3px;
+}
+#ampModels button {
+  min-height: 36px;
+  border-radius: 7px;
+  font-size: 15px;
+  color: #e4e4de;
+}
+#ampModels button[aria-pressed='true'] {
+  background: var(--key);
+  color: var(--key-ink);
+  box-shadow: inset 0 1px 0 #ffffff57;
+}
+.amp-dials {
+  display: flex;
+  gap: 28px;
+  margin-top: 14px;
+}
+.amp-dials label,
+#ampDialog .level {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-weight: 650;
+  font-size: 14px;
+}
+.amp-dials label:has(:disabled) {
+  color: #b8b8b2;
+  --slider: #aaa9a2;
+}
+#ampDialog label span,
+#pedals span {
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+#ampDialog input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  height: 32px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--slider, var(--accent)) var(--amount), var(--rail, var(--border)) 0)
+    center / 100% 4px no-repeat;
+  appearance: none;
+  touch-action: pan-y;
+}
+#ampDialog input[type='range']:disabled {
+  cursor: default;
+}
+#ampDialog:has(#ampBypass[aria-pressed='true']) #ampSettings {
+  filter: grayscale(1);
+}
+#ampDialog input[type='range']:focus-visible {
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+#ampDialog input[type='range']::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  appearance: none;
+  background: var(--slider, var(--accent));
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0004;
+}
+#ampDialog input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--slider, var(--accent));
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0004;
+}
+#pedals {
+  margin-top: 14px;
+}
+#pedals > div {
+  --pedal: #087862;
+  --slider: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--paper);
+  text-align: center;
+  padding: 0 12px 3px;
+}
+#pedals > div:nth-child(2) {
+  --pedal: #b44014;
+}
+#pedals > div:nth-child(3) {
+  --pedal: #5656bd;
+}
+#pedals > div:nth-child(4) {
+  --pedal: #9b426c;
+}
+#pedals button {
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+  min-height: 42px;
+  gap: 7px;
+  color: var(--ink);
+  border-radius: 10px;
+  font-size: 15px;
+}
+#pedals span {
+  display: block;
+  color: var(--muted);
+}
+#pedals button::before {
+  background: var(--border);
+  box-shadow: inset 0 1px 2px #0003;
+}
+#pedals > div:has([aria-pressed='true']) {
+  --slider: var(--pedal);
+  background: color-mix(in srgb, var(--pedal) 10%, var(--surface));
+  border-color: var(--pedal);
+}
+#pedals button[aria-pressed='true'] {
+  color: var(--pedal);
+}
+#pedals button[aria-pressed='true']::before {
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  #pedals > div {
+    --pedal: #6ce0c0;
+  }
+  #pedals > div:nth-child(2) {
+    --pedal: #ff996f;
+  }
+  #pedals > div:nth-child(3) {
+    --pedal: #b9b5ff;
+  }
+  #pedals > div:nth-child(4) {
+    --pedal: #f7a5cd;
+  }
+}
+#ampDialog .action {
+  font-size: 15px;
+  padding-inline: 15px;
+  min-height: 42px;
+  border-radius: 10px;
+}
+.amp-row {
+  margin-top: 16px;
+}
+#ampDialog .level {
+  margin-right: 10px;
+}
+#ampDialog .level span {
+  color: var(--muted);
+}
+.live-row {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  justify-content: space-between;
+}
+.live-row h3 {
+  font-size: 18px;
+  margin: 0;
+}
+#inputHint,
+#inputStatus,
+#ampError {
+  font-size: 14px;
+  margin-top: 8px;
+}
+#inputStatus:empty {
+  display: none;
+}
+#inputStatus,
+#ampError {
+  color: var(--accent-deep);
+}
+.input-selects {
+  margin-top: 14px;
+}
+.input-selects select {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+  background-color: var(--surface);
+  text-overflow: ellipsis;
+}
+#inputDevice {
+  flex: 1;
+}
+#inputMeter {
+  display: block;
+  width: 100%;
+  height: 13px;
+  margin-top: 4px;
+}
+.input-route {
+  min-height: 32px;
+  gap: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 5px;
+}
+.input-route input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--press);
+}
+@media (hover: hover) and (pointer: fine) {
+  #ampModels button:hover:not([aria-pressed='true']) {
+    background: #393936;
+  }
+  #pedals button:hover,
+  #ampBypass:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+}
+@media (max-width: 900px) {
+  #openAmp {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 500px) {
+  .listen button {
+    min-width: 0;
+    padding-inline: 7px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  #ampDialog {
+    padding: 14px;
+  }
+  .amp-face {
+    padding: 9px 10px 0;
+  }
+  .amp-face::after {
+    margin-inline: -10px;
+  }
+  #ampModels button {
+    font-size: 13px;
+  }
+  #pedals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  #pedals > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-bottom: 0;
+  }
+  #pedals button {
+    justify-content: flex-start;
+    margin: 0 0 0 -12px;
+    width: auto;
+    padding-left: 12px;
+    min-height: 36px;
+    font-size: 14px;
+  }
+  #pedals input[type='range'] {
+    margin-top: -5px;
+  }
+  .amp-row:not(.live-row) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+    margin-top: 10px;
+  }
+  #ampDialog .level,
+  #monitorInput {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+  #ampDialog .action {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .input-selects {
+    gap: 6px;
+  }
+  .input-selects select {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 355px) {
+  .listen .icon {
+    display: none;
+  }
+  #pedals > div {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 570px) {
+  #stageAmp {
+    min-height: 34px;
+  }
+}
+@media (forced-colors: active) {
+  #ampDialog input[type='range'] {
+    appearance: auto;
+  }
+  #ampDialog button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -4619,6 +5022,7 @@ body:has(#songDialog[open]) {
 <symbol id="i-Maximize2" viewBox="0 0 24 24"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></symbol>
 <symbol id="i-Download" viewBox="0 0 24 24"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></symbol>
 <symbol id="i-Upload" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></symbol>
+<symbol id="i-Amp" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="16" rx="2.5"/><path d="M8 5V3h8v2M2 11h20M6 8h.1M10 8h.1M18 8h.1M6 15h12M6 18h12"/></symbol>
 <symbol id="i-ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
 <symbol id="i-Music2" viewBox="0 0 24 24"><circle cx="8" cy="18" r="4"></circle><path d="M12 18V2l7 4"></path></symbol>
 <symbol id="i-Link2" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></symbol></defs>
@@ -4682,8 +5086,14 @@ body:has(#songDialog[open]) {
       <div class="listen">
         <button type="button" id="together" class="action primary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg><span>Play chord</span></button>
         <button type="button" id="arpeggio" class="action secondary"><svg class="icon i-AudioLines" aria-hidden="true"><use href="#i-AudioLines"></use></svg><span>Arpeggiate</span></button>
+        <button id="openAmp" class="action secondary amp-button" aria-haspopup="dialog"
+          aria-label="Amp and effects" title="Amp and effects"><svg class="icon i-Amp" aria-hidden="true"><use href="#i-Amp"></use></svg>Amp</button>
       </div>
     </section>
+    <div class="input-strip" hidden>
+      <span>Guitar monitoring on</span>
+      <button class="text-button" data-unplug><svg class="icon i-Square" aria-hidden="true"><use href="#i-Square"></use></svg>Disconnect</button>
+    </div>
     <p id="error" role="alert" hidden></p>
     <section class="board" aria-labelledby="fretTitle">
       <div class="board-bar">
@@ -4848,12 +5258,58 @@ body:has(#songDialog[open]) {
   <footer class="wrap">
     <p><svg class="icon i-Music2" aria-hidden="true"><use href="#i-Music2"></use></svg><span>Made with harmony, by <a href="https://github.com/aichholzer" target="_blank" rel="noopener noreferrer">Stefan</a></span></p>
     <div>
-      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.3.2" target="_blank" rel="noopener noreferrer"
-        aria-label="Fretroom v1.3.2 release notes">v1.3.2</a>
+      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.4.0" target="_blank" rel="noopener noreferrer"
+        aria-label="Fretroom v1.4.0 release notes">v1.4.0</a>
       <span class="divider" aria-hidden="true"></span>
       <a href="https://github.com/aichholzer/fretroom" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon i-ArrowRight" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></a>
     </div>
   </footer>
+  <dialog id="ampDialog" aria-labelledby="ampTitle">
+    <div class="board-bar">
+      <h2 id="ampTitle">Amp &amp; effects</h2>
+      <button id="ampBypass" class="text-button" aria-pressed="false" disabled>Bypass</button>
+      <button class="icon-btn" aria-label="Close amp and effects" data-dismiss><svg class="icon i-X" aria-hidden="true"><use href="#i-X"></use></svg></button>
+    </div>
+    <fieldset id="ampSettings" aria-label="Guitar sound" disabled>
+      <div class="amp-face">
+        <div id="ampModels" role="group" aria-label="Amp model">
+          <button aria-pressed="true">Direct</button>
+          <button aria-pressed="false">Clean</button>
+          <button aria-pressed="false">Crunch</button>
+          <button aria-pressed="false">High gain</button>
+        </div>
+        <div class="amp-dials">
+          <label>Gain<span></span><input type="range" id="ampGain" value="45"></label>
+          <label>Tone<span></span><input type="range" id="ampTone" value="55"></label>
+        </div>
+      </div>
+      <div id="pedals" role="group" aria-label="Effects pedals"></div>
+    </fieldset>
+    <div class="amp-row">
+      <label class="level">Playback<span></span><input type="range" id="playbackLevel" value="100" disabled></label>
+      <button id="ampPreview" class="action secondary"><svg class="icon i-Play" aria-hidden="true"><use href="#i-Play"></use></svg><span>Play chord</span></button>
+      <button id="ampLoop" class="action primary"><svg class="icon i-Repeat2" aria-hidden="true"><use href="#i-Repeat2"></use></svg><span>Play loop</span></button>
+    </div>
+    <p id="ampError" role="alert" hidden></p>
+    <div class="amp-row live-row">
+      <h3>Live guitar</h3>
+      <button id="connectInput" class="action secondary" disabled>Connect input</button>
+    </div>
+    <p id="inputHint">Use headphones to avoid feedback. Monitoring starts off.</p>
+    <div id="liveControls" hidden>
+      <div class="input-selects">
+        <select id="inputDevice" aria-label="Audio input"></select>
+        <select id="inputChannel" aria-label="Input channel"></select>
+      </div>
+      <meter id="inputMeter" aria-label="Guitar input level" min="0" max="1" value="0"></meter>
+      <div class="amp-row">
+        <label class="level">Monitor level<span></span><input type="range" id="monitorLevel" value="15"></label>
+        <button class="action primary" id="monitorInput" aria-pressed="false">Start monitoring</button>
+      </div>
+      <label class="input-route"><input type="checkbox" id="dryPlayback">Keep Fretroom playback dry</label>
+    </div>
+    <p id="inputStatus" role="status"></p>
+  </dialog>
   <dialog id="orderDialog" aria-labelledby="orderTitle">
     <div class="board-bar">
       <h2 id="orderTitle">Edit arpeggio order</h2>
@@ -4950,7 +5406,10 @@ body:has(#songDialog[open]) {
     <ol id="chart" tabindex="0" aria-label="Selected chord voicings"></ol>
     <div class="stage-footer">
       <span id="stageInfo"></span>
+      <button id="stageAmp" class="action secondary amp-button" aria-haspopup="dialog"
+        aria-label="Amp and effects in Practice"><svg class="icon i-Amp" aria-hidden="true"><use href="#i-Amp"></use></svg>Amp</button>
       <button id="stageLoop" class="action primary" autofocus><svg class="icon i-Repeat2" aria-hidden="true"><use href="#i-Repeat2"></use></svg><span>Play loop</span></button>
+      <button class="text-button" data-unplug hidden><svg class="icon i-Square" aria-hidden="true"><use href="#i-Square"></use></svg>Disconnect guitar</button>
       <div id="stageError" role="alert" hidden></div>
     </div>
   </dialog>
@@ -5019,11 +5478,16 @@ body:has(#songDialog[open]) {
     <p>Choose a preset or set all six pitches. A chord you looked up gets new voicings. A shape you edited stays in place and gets a new name.</p>
     <h3>Listen</h3>
     <p>Play all the strings together or arpeggiate from the sixth string to the first. Arpeggiate uses the chosen step’s picking style when available. Press the same button again to stop.</p>
+    <h3>Shape your sound</h3>
+    <p>Open Amp to try a model or switch on a pedal. Direct skips the amp. Bypass lets you compare the original sound with the whole chain. Auto-wah follows your attack.</p>
+    <p>For live guitar, plug in headphones first. Choose Connect input, allow audio access, then select an input and channel. Check the meter and start monitoring at a low level. Disconnect releases the input.</p>
     <p class="shortcuts"><kbd>/</kbd> Search <kbd>Space</kbd> Play <kbd>Esc</kbd> Stop</p>
   </dialog>
   <script>
   'use strict';
 const songbook = [{"title":"Amazing Grace","credit":"Traditional · New Britain","group":"Hymns","key":"G","meter":"3/4","tempo":72,"tip":"Let beat one carry the bass. Try singing the pickup just before the first full bar.","sections":[["Opening","G G7 C G G Em D D7","bounce"],["Closing","G G7 C G Em G D7 G","bounce"]],"id":"amazing-grace"},{"title":"Auld Lang Syne","credit":"Traditional Scottish air","group":"Folk","key":"D","meter":"4/4","tempo":78,"tip":"Count two beats on G and two on A7 before landing on the last D.","sections":[["Verse","D A7 D G D A7 G,A7 D","bounce"],["Chorus","D A7 D G D A7 G,A7 D"]],"id":"auld-lang-syne"},{"title":"Canon in D","credit":"Johann Pachelbel","group":"Classical","key":"D","meter":"4/4","tempo":68,"tip":"Follow the repeating bass pattern. Practise the two minor barre chords slowly before raising the tempo.","sections":[["Ground bass","D A Bm F#m G D G A","up"]],"id":"canon-in-d"},{"title":"Danny Boy","credit":"Londonderry Air · Traditional Irish air","group":"Folk","key":"G","meter":"4/4","tempo":66,"tip":"Listen for the lift into C in the second half. Keep the high strings ringing through each change.","sections":[["Opening","G G7 C C G Em A7 D7 G G7 C C G,Em Am,D7 G G","bounce"],["High strain","G C G G G Em A7 D7 G G7 C Cm G,Em Am,D7 G G","bounce"]],"id":"danny-boy"},{"title":"Deck the Halls","credit":"Nos Galan · Traditional Welsh air","group":"Carols","key":"D","meter":"4/4","tempo":104,"tip":"Count two beats on each half of a split bar. Try the opening without stopping at the repeat.","sections":[["Opening","D D A7,D D D D A7,D D"],["Closing","A D A E7,A D D G,A7 D"]],"id":"deck-the-halls"},{"title":"Drunken Sailor","credit":"Traditional sea shanty","group":"Sea songs","key":"Em","scale":"Dorian","meter":"4/4","tempo":116,"tip":"Two shapes carry the tune. Hold each for two bars until the quick D to Em change at the end.","sections":[["Verse","Em Em D D Em Em D Em"],["Refrain","Em Em D D Em Em D Em","travis"]],"id":"drunken-sailor"},{"title":"Greensleeves","credit":"Traditional English ballad","group":"Folk","key":"Am","meter":"6/8","tempo":84,"tip":"Feel the six pulses in two groups of three. Let the G♯ in E7 lead back into Am.","sections":[["Verse","Am G F E7 Am G F,E7 Am","bounce"],["Refrain","C G F E7 C G F,E7 Am","up"]],"id":"greensleeves"},{"title":"Hallelujah","credit":"Leonard Cohen","group":"Song studies","key":"C","meter":"6/8","tempo":72,"tip":"Practise these five shapes in an original exercise. Count two groups of three, then try the song with the official recording.","sections":[["Chord drill","C F C G Am E7 Am G","up"]],"study":{"video":"ttEMYvpoR-k","chart":"https://www.musicnotes.com/sheetmusic/leonard-cohen/hallelujah/MN0280870"},"id":"hallelujah"},{"title":"Home on the Range","credit":"Daniel E. Kelley","group":"Folk","key":"G","meter":"3/4","tempo":90,"tip":"Keep a steady three-count. Only the high E string changes fret between G and G7.","sections":[["Verse","G G G7 C G A7 D D7 G G G7 C G D7 G G","bounce"],["Chorus","D7 D7 G G G A7 D D7 G G G7 C G D7 G G"]],"id":"home-on-the-range"},{"title":"Jingle Bells","credit":"James Lord Pierpont","group":"Carols","key":"G","meter":"4/4","tempo":108,"tip":"Practise the chorus first. The A7 takes you to D7 before the phrase starts over.","sections":[["Verse","G G G C Am D7 D7 G G G G C Am D7 G D7"],["Chorus","G G G G C G A7 D7 G G G G C G D7 G"]],"id":"jingle-bells"},{"title":"Molly Malone","credit":"James Yorkston","group":"Folk","key":"C","meter":"3/4","tempo":96,"tip":"Try a bass note on beat one and light brushes on two and three. Keep the Dm shape compact.","sections":[["Verse","C Am Dm G7 C Am D7 G7 C Am Dm G7 C Am G7 C"],["Refrain","C Am Dm G7 C Am G7 C","bounce"]],"id":"molly-malone"},{"title":"Ode to Joy","credit":"Ludwig van Beethoven","group":"Classical","key":"D","meter":"4/4","tempo":88,"tip":"The two opening phrases have different endings. Listen for the first one to hang on A7.","sections":[["Theme","D A7 D A7 D A7 D,A7 D"],["Bridge and return","A7 D,A7 D,A7 A7 D A7 D,A7 D"]],"id":"ode-to-joy"},{"title":"Red River Valley","credit":"Traditional North American song","group":"Folk","key":"D","meter":"4/4","tempo":84,"tip":"Keep your thumb moving through the held chords. D7 prepares the move to G.","sections":[["Opening","D D D D D D A7 A7","travis"],["Closing","D D7 G G D A7 D D","travis"]],"id":"red-river-valley"},{"title":"Shenandoah","credit":"Traditional American shanty","group":"Sea songs","key":"G","meter":"4/4","tempo":64,"tip":"This version has a steady pulse. Leave space between chord changes and let the open strings sustain.","sections":[["Opening","G G C G C Em D D7","bounce"],["Closing","G G C G Em C,D7 G G","bounce"]],"id":"shenandoah"},{"title":"Silent Night","credit":"Franz Xaver Gruber","group":"Carols","key":"C","meter":"3/4","tempo":74,"tip":"Keep the picking even across all three beats. Save the strongest bass note for the first beat.","sections":[["Opening","C C C C G7 G7 C C","bounce"],["Middle","F F C C F F C C","bounce"],["Closing","G7 G7 C Am C G7 C C","down"]],"id":"silent-night"},{"title":"Swing Low, Sweet Chariot","credit":"Traditional African American spiritual","group":"Hymns","key":"D","meter":"4/4","tempo":80,"tip":"Keep the bass pulse steady through the response. Try a lighter brush on the second and fourth beats.","sections":[["Refrain","D G,D D A7 D G,D D,A7 D"],["Verse","D G,D D A7 D G,D D,A7 D","travis"]],"id":"swing-low-sweet-chariot"},{"title":"The Skye Boat Song","credit":"Traditional Scottish air","group":"Folk","key":"C","meter":"6/8","tempo":78,"tip":"Lean on counts one and four. The verse moves into the relative minor before returning to C.","sections":[["Refrain","C Am F G7 C Am F,G7 C","up"],["Verse","Am Am Dm Em Am Am F G7","bounce"]],"id":"the-skye-boat-song"},{"title":"The Wild Rover","credit":"Traditional folk ballad","group":"Folk","key":"G","meter":"3/4","tempo":120,"tip":"Count in threes. Play the bass on one, then brush the upper strings on two and three. Hold D for four bars at the start of the chorus.","sections":[["Verse","G G G C G D G G G G G C G D G G"],["Chorus","D D D D G G C C G G C C D D G G"]],"id":"the-wild-rover"},{"title":"Waltzing Matilda","credit":"Australian folk song","group":"Folk","key":"G","meter":"4/4","tempo":94,"tip":"Start with the verse. Hold the A string at the second fret as you move from G to Em7.","sections":[["Verse","G D G C G Em7 A7 D7 G D G C G,Em7 A7,D7 G G","travis"],["Chorus","G C G C G Em7 A7 D7 G D G C G,Em7 A7,D7 G G"]],"id":"waltzing-matilda"},{"title":"When Johnny Comes Marching Home","credit":"Patrick S. Gilmore","group":"Folk","key":"Em","meter":"6/8","tempo":100,"tip":"Count the dotted pulse in two. Listen for B7 pulling the last phrase back to Em.","sections":[["Opening","Em Em G G Em Em D D"],["Closing","G D G B7 Em D Em,B7 Em"]],"id":"when-johnny-comes-marching-home"},{"title":"Whiskey in the Jar","credit":"Traditional Irish ballad","group":"Folk","key":"G","meter":"4/4","tempo":102,"tip":"Use the open G, Em and C shapes. Keep your strumming hand moving through the changes.","sections":[["Verse","G G Em Em C C G G G G Em Em C C G G"],["Refrain","D D G G C C G,D G"]],"id":"whiskey-in-the-jar"},{"title":"Will the Circle Be Unbroken?","credit":"Charles H. Gabriel","group":"Hymns","key":"G","meter":"4/4","tempo":90,"tip":"Start with the alternating bass on the verse, then switch to a full strum for the chorus.","sections":[["Verse","G G G G7 C C G G G G Em Em G D7 G G","travis"],["Chorus","G G G G7 C C G G G G Em Em G D7 G G"]],"id":"will-the-circle-be-unbroken"}];
+const ampBytes = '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gBA3AhQgAkEUakG4hMCAACADKAIAIgMoAgAgAygCBBC3gICAABogAiACKAIcIgM2AhAgAiACKQIUIgQ3AwggASADNgIIIAEgBDcCAAsgAEHkhsCAADYCBCAAIAE2AgAgAkEgaiSAgICAAAuJAgICfwF+I4CAgIAAQTBrIgIkgICAgAACQCABKAIAQYCAgIB4Rw0AIAEoAgwhAyACQQA2AiwgAkKAgICAEDcCJCACQSRqQbiEwIAAIAMoAgAiAygCACADKAIEELeAgIAAGiACIAIoAiwiAzYCICACIAIpAiQiBDcDGCABIAM2AgggASAENwIACyABKAIIIQMgAUEANgIIIAEpAgAhBCABQoCAgIAQNwIAIAIgAzYCECACIAQ3AwgQh4CAgAACQEEMQQQQhICAgAAiAQ0AQQRBDBCygICAAAALIAEgAigCEDYCCCABIAIpAwg3AgAgAEHkhsCAADYCBCAAIAE2AgAgAkEwaiSAgICAAAsJACAAQQA2AgALFAAgAEG4hMCAACABIAIQt4CAgAALYAECfwJAAkAgAkEQdiACQf//A3FBAEdqIgJAACIDQX9HDQBBACECQQAhBAwBCyACQRB0IgRBcGogBCADQRB0IgJBACAEa0YbIQQLIABBADYCCCAAIAQ2AgQgACACNgIACxwAAkAgAEUNACAAIAEQsoCAgAAACxCzgICAAAALDQAgASAAEJ+AgIAAAAsXAEGsh8CAAEEjQcCHwIAAELWAgIAAAAsVACAAIAFBAXRBAXIgAhC1gICAAAALRwEBfyOAgICAAEEgayIDJICAgIAAIAMgATYCECADIAA2AgwgA0EBOwEcIAMgAjYCGCADIANBDGo2AhQgA0EUahCegICAAAALFAAgASAAKAIAIAAoAgQQvICAgAAL9AQBCH8jgICAgABBEGsiBCSAgICAAAJAAkACQCADQQFxDQAgAi0AACIFDQFBACEFDAILIAAgAiADQQF2IAEoAgwRgYCAgACAgICAACEFDAELIAEoAgwhBkEAIQcDQCACQQFqIQgCQAJAAkACQAJAIAXAQX9KDQAgBUH/AXEiCUGAAUYNASAJQcABRw0DIAQgATYCBCAEIAA2AgAgBEKggICABjcCCCADIAdBA3RqIgUoAgAgBCAFKAIEEYKAgIAAgICAgABFDQJBASEFDAYLAkAgACAIIAVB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AQsgCUH+/wNxQQF2IQQLIANB////AHEhByAAKAIEIQYgACgCACEAAkADQCAFQf//A3EgBEH//wNxTw0BQQEhCCAFQQFqIQUgACAHIAYoAhARgoCAgACAgICAAA0DDAALC0EBIQggACABIAIgBigCDBGBgICAAICAgIAADQFBACEFIAkgBGtB//8DcSECA0AgBUH//wNxIgQgAkkhCCAEIAJPDQIgBUEBaiEFIAAgByAGKAIQEYKAgIAAgICAgAANAgwACwsgACgCACABIAIgACgCBCgCDBGBgICAAICAgIAAIQgLIAgLHgAgACgCACABIAIgACgCBCgCDBGBgICAAICAgIAAC78CAQd/I4CAgIAAQRBrIgIkgICAgABBCiEDIAAoAgAiBCEFAkAgBEHoB0kNAEEKIQMgBCEFA0AgAkEGaiADaiIGQXxqIAUiACAAQZDOAG4iBUGQzgBsayIHQf//A3FB5ABuIghBAXQvANCHwIAAOwAAIAZBfmogByAIQeQAbGtB//8DcUEBdC8A0IfAgAA7AAAgA0F8aiEDIABB/6ziBEsNAAsLAkACQCAFQQlLDQAgBSEADAELIAJBBmogA0F+aiIDaiAFIAVB//8DcUHkAG4iAEHkAGxrQf//A3FBAXQvANCHwIAAOwAACwJAAkAgBEUNACAARQ0BCyACQQZqIANBf2oiA2ogAEEBdC0A0YfAgAA6AAALIAFBAUEBQQAgAkEGaiADakEKIANrELmAgIAAIQMgAkEQaiSAgICAACADCzwBAX8jgICAgABBEGsiASSAgICAACABQZKAgIAArUIghiABQQ9qrYQ3AwBBtYDAgAAgASAAELWAgIAAAAsSACABQZiJwIAAQRgQvICAgAALSgEBfyOAgICAAEEQayIDJICAgIAAIAMgATYCBCADIAA2AgAgA0GTgICAAK1CIIYgA62ENwMIQbWAwIAAIANBCGogAhC1gICAAAALqR8IB38BfAh/AXwFfwF8BX8BfCOAgICAAEGwBGsiBiSAgICAACAGQgA3A5gBIAZCADcDkAEgBkIANwOIASAGQgA3A4ABIAZCADcDeCAGQgA3A3AgBkIANwNoIAZCADcDYCAGQgA3A1ggBkIANwNQIAZCADcDSCAGQgA3A0AgBkIANwM4IAZCADcDMCAGQgA3AyggBkIANwMgIAZCADcDGCAGQgA3AxAgBkIANwMIIAZCADcDACAGQgA3A7gCIAZCADcDsAIgBkIANwOoAiAGQgA3A6ACIAZCADcDmAIgBkIANwOQAiAGQgA3A4gCIAZCADcDgAIgBkIANwP4ASAGQgA3A/ABIAZCADcD6AEgBkIANwPgASAGQgA3A9gBIAZCADcD0AEgBkIANwPIASAGQgA3A8ABIAZCADcDuAEgBkIANwOwASAGQgA3A6gBIAZCADcDoAEgBkIANwPYAyAGQgA3A9ADIAZCADcDyAMgBkIANwPAAyAGQgA3A7gDIAZCADcDsAMgBkIANwOoAyAGQgA3A6ADIAZCADcDmAMgBkIANwOQAyAGQgA3A4gDIAZCADcDgAMgBkIANwP4AiAGQgA3A/ACIAZCADcD6AIgBkIANwPgAiAGQgA3A9gCIAZCADcD0AIgBkIANwPIAiAGQgA3A8ACIAZB4ANqQQBB0AD8CwAgBUECdCgCsInAgAAiByABQX9qIghqIQkgBEF9akEYbSIKQQAgCkEAShsiCyAIayEKIAtBAnQgAUECdGtBxInAgABqIQxBACEBA0ACQAJAIApBAE4NAEQAAAAAAAAAACENDAELIAwoAgC3IQ0LIAYgAUEDdGogDTkDAAJAIAEgCU8NACAMQQRqIQwgCkEBaiEKIAEgASAJSWoiASAJTQ0BCwtBACEKA0AgCiAIaiEJRAAAAAAAAAAAIQ1BACEBAkADQCANIAAgAUEDdGorAwAgBiAJIAFrQQN0aisDAKKgIQ0gASAITw0BIAEgASAISWoiASAITQ0ACwsgBkHAAmogCkEDdGogDTkDAAJAIAogB08NACAKIAogB0lqIgogB00NAQsLRAAAAAAAAPB/RAAAAAAAAOB/IAQgC0FobGoiDkFoaiIPQf4PSyIQG0QAAAAAAAAAAEQAAAAAAABgAyAPQblwSSIRG0QAAAAAAADwPyAPQYJ4SCISGyAPQf8HSiITGyAPQf0XIA9B/RdJG0GCcGogDkHpd2ogEBsiFCAPQfBoIA9B8GhLG0GSD2ogDkGxB2ogERsiFSAPIBIbIBMbQf8Haq1CNIa/oiEWIAdBAnQgBkHgA2pqQXxqIRdBLyAOa0EfcSEYQTAgDmtBH3EhGSAPQQBKIRogD0F/aiEbIAchCgJAA0AgBkHAAmogCiIEQQN0aisDACENAkAgBEUNACAGQeADaiEJIAQhAQNAIAkgDSANRAAAAAAAAHA+ovwCtyIcRAAAAAAAAHDBoqD8AjYCACAGQcACaiABQQN0akF4aisDACAcoCENIAFBAUYiCg0BIAlBBGohCUEBIAFBf2ogChsiAQ0ACwsCQAJAAkAgEw0AIBINASAPIQEMAgsgDUQAAAAAAADgf6IiDUQAAAAAAADgf6IgDSAQGyENIBQhAQwBCyANRAAAAAAAAGADoiINRAAAAAAAAGADoiANIBEbIQ0gFSEBCyANIAFB/wdqrUI0hr+iIg0gDUQAAAAAAADAP6KcRAAAAAAAACDAoqAiDSAN/AIiHbehIQ0CQAJAAkACQAJAAkAgGg0AAkAgDw0AIAZB4ANqIARBAnRqQXxqKAIAQRd1IR4MAgtBAiEeQQAhHyANRAAAAAAAAOA/ZkUNBQwCCyAGQeADaiAEQQJ0akF8aiIBIAEoAgAiASABIBl1IgEgGXRrIgk2AgAgCSAYdSEeIAEgHWohHQsgHkEBSA0BC0EBIQkCQCAERQ0AQQAhCkEAIQwCQCAEQQFGDQAgBEEBcSEgIARBHnEhH0EAIQogBkHgA2ohAUEAIQwDQCABKAIAIQkCQAJAAkACQCAMRQ0AQf///wchDAwBCyAJRQ0BQYCAgAghDAsgASAMIAlrNgIAQQAhDAwBC0EBIQwLIAFBBGoiISgCACEJAkACQAJAAkAgDA0AQf///wchDAwBCyAJRQ0BQYCAgAghDAsgISAMIAlrNgIAQQEhDEEAIQkMAQtBACEMQQEhCQsgAUEIaiEBIB8gCkECaiIKRw0ACyAgRQ0BCyAGQeADaiAKQQJ0aiIKKAIAIQECQAJAIAxFDQBB////ByEJDAELQQEhCSABRQ0BQYCAgAghCQsgCiAJIAFrNgIAQQAhCQsCQCAaRQ0AQf///wMhAQJAAkAgGw4CAQACC0H///8BIQELIAZB4ANqIARBAnRqQXxqIgogCigCACABcTYCAAsgHUEBaiEdIB5BAkYNAQsgHiEfDAELRAAAAAAAAPA/IA2hIg0gDSAWoSAJGyENQQIhHwsCQCANRAAAAAAAAAAAYg0AIBchASAEIQoCQCAHIARBf2oiCUsNAEEAIQwCQANAIAZB4ANqIAlBAnRqKAIAIAxyIQwgByAJTw0BIAcgCSAHIAlJayIJTQ0ACwsgFyEBIAQhCiAMRQ0AIAZB4ANqIARBAnRqQXxqIQEDQCAEQX9qIQQgD0FoaiEPIAEoAgAhCCABQXxqIQEgCEUNAAwECwsDQCAKQQFqIQogASgCACEJIAFBfGohASAJRQ0ACyAEIApPDQEgBEEBaiEMA0AgBiAMIAhqIglBA3RqIAwgC2pBAnQoAsCJwIAAtzkDAEEAIQFEAAAAAAAAAAAhDQJAA0AgDSAAIAFBA3RqKwMAIAYgCSABa0EDdGorAwCioCENIAEgCE8NASABIAEgCElqIgEgCE0NAAsLIAZBwAJqIAxBA3RqIA05AwAgDCAMIApJaiEBIAwgCk8NAiABIQwgASAKTQ0ADAILCwsCQAJAAkACQEEAIA9rIgFB/wdKDQAgAUGCeE4NAyANRAAAAAAAAGADoiENIAFBuHBNDQFByQcgD2shAQwDCyANRAAAAAAAAOB/oiENIAFB/g9LDQFBgXggD2shAQwCCyANRAAAAAAAAGADoiENIAFB8GggAUHwaEsbQZIPaiEBDAELIA1EAAAAAAAA4H+iIQ0gAUH9FyABQf0XSRtBgnBqIQELAkACQCANIAFB/wdqrUI0hr+iIg1EAAAAAAAAcEFmDQAgDSEcDAELIAZB4ANqIARBAnRqIA0gDUQAAAAAAABwPqL8ArciHEQAAAAAAABwwaKg/AI2AgAgBEEBaiEEIA4hDwsgBkHgA2ogBEECdGogHPwCNgIACwJAAkACQAJAIA9B/wdKDQAgD0GCeEgNAUQAAAAAAADwPyENDAMLIA9B/g9LDQEgD0GBeGohD0QAAAAAAADgfyENDAILAkAgD0G4cE0NACAPQckHaiEPRAAAAAAAAGADIQ0MAgsgD0HwaCAPQfBoSxtBkg9qIQ9EAAAAAAAAAAAhDQwBCyAPQf0XIA9B/RdJG0GCcGohD0QAAAAAAADwfyENCyANIA9B/wdqrUI0hr+iIQ0CQAJAIARBAXFFDQAgBCEADAELIAZBwAJqIARBA3RqIA0gBkHgA2ogBEECdGooAgC3ojkDACANRAAAAAAAAHA+oiENIARBf2ohAAsCQCAERQ0AIABBA3QgBkHAAmpqQXhqIQEgAEECdCAGQeADampBfGohCANAIAEgDUQAAAAAAABwPqIiHCAIKAIAt6I5AwAgAUEIaiANIAhBBGooAgC3ojkDACABQXBqIQEgCEF4aiEIIBxEAAAAAAAAcD6iIQ0gAEEBRyEJIABBfmohACAJDQALCyAEQQFqIR4gBkHAAmogBEEDdGohCSAEIQEDQAJAAkACQCAHIAQgASIMayILIAcgC0kbIgENAEQAAAAAAAAAACENQQAhCAwBCyABQQFqIgFBAXEhISABQX5xIQpEAAAAAAAAAAAhDUEAIQFBACEIA0AgDSABQciLwIAAaisDACAJIAFqIgArAwCioCABQdCLwIAAaisDACAAQQhqKwMAoqAhDSABQRBqIQEgCiAIQQJqIghHDQALICFFDQELIA0gCEEDdCsDyIvAgAAgBkHAAmogCCAMakEDdGorAwCioCENCyAGQaABaiALQQN0aiANOQMAIAlBeGohCSAMQX9qIQEgDA0ACwJAAkACQAJAIAUOBAECAgABC0QAAAAAAAAAACEiAkAgBEUNACAEIQECQANAIAZBoAFqIAFBA3RqIghBeGoiACAAKwMAIg0gCCsDACIcoCIWOQMAIAggHCANIBahoDkDACABQQFGIggNAUEBIAFBf2ogCBsiAQ0ACwsgBEEBRg0AIAQhAQJAA0AgBkGgAWogAUEDdGoiCEF4aiIAIAArAwAiDSAIKwMAIhygIhY5AwAgCCAcIA0gFqGgOQMAIAFBAkYiCA0BQQIgAUF/aiAIGyIBQQFLDQALC0QAAAAAAAAAACEiA0AgIiAGQaABaiAEQQN0aisDAKAhIiAEQQJGIgENAUECIARBf2ogARsiBEEBSw0ACwsgBisDoAEhDQJAIB8NACACIA05AwAgAiAiOQMQIAIgBisDqAE5AwgMAwsgAiANmjkDACACICKaOQMQIAIgBisDqAGaOQMIDAILAkACQCAeQQNxIgANAEQAAAAAAAAAACENIAQhCAwBCyAGQaABaiAEQQN0aiEBRAAAAAAAAAAAIQ0gBCEIA0AgCEF/aiEIIA0gASsDAKAhDSABQXhqIQEgAEF/aiIADQALCwJAIARBA0kNACAIQQN0IAZBoAFqakFoaiEBA0AgDSABQRhqKwMAoCABQRBqKwMAoCABQQhqKwMAoCABKwMAoCENIAFBYGohASAIQQNHIQAgCEF8aiEIIAANAAsLIAIgDZogDSAfGzkDAAwBCwJAAkAgHkEDcSIADQBEAAAAAAAAAAAhDSAEIQgMAQsgBkGgAWogBEEDdGohAUQAAAAAAAAAACENIAQhCANAIAhBf2ohCCANIAErAwCgIQ0gAUF4aiEBIABBf2oiAA0ACwsCQCAEQQNJDQAgCEEDdCAGQaABampBaGohAQNAIA0gAUEYaisDAKAgAUEQaisDAKAgAUEIaisDAKAgASsDAKAhDSABQWBqIQEgCEEDRyEAIAhBfGohCCAADQALCyACIA2aIA0gHxs5AwAgBisDoAEgDaEhDQJAIARFDQBBASEBA0AgDSAGQaABaiABQQN0aisDAKAhDSABIARPDQEgASABIARJaiIBIARNDQALCyACIA2aIA0gHxs5AwgLIAZBsARqJICAgIAAIB1BB3EL5goGAX8BfAJ/AXwBfwF8I4CAgIAAQRBrIgEkgICAgAAgALshAgJAAkAgALwiA0H/////B3EiBEHbn6T6A0kNAAJAIARB0qftgwRJDQACQCAEQdbjiIcESQ0AAkACQAJAAkACQCAEQf////sHSw0AIAFCADcDCAJAAkAgBEHan6TuBEsNACACIAJEg8jJbTBf5D+iRAAAAAAAADhDoEQAAAAAAAA4w6AiBUQAAABQ+yH5v6KgIAVEY2IaYbQQUb6ioCECIAX8AiEEDAELIAEgBCAEQRd2Qep+aiIGQRd0a767OQMAIAFBASABQQhqQQEgBkEAEMKAgIAAIQQCQCADQQBIDQAgASsDCCECDAELQQAgBGshBCABKwMImiECCyAEQQNxDgQCAwQBAgsgACAAkyEADAcLIAIgAqIiAkSBXgz9///fv6JEAAAAAAAA8D+gIAIgAqIiBURCOgXhU1WlP6KgIAIgBaIgAkRpUO7gQpP5PqJEJx4P6IfAVr+goqC2jCEADAYLIAIgAiACoiIFoiIHIAUgBaKiIAVEp0Y7jIfNxj6iRHTnyuL5ACq/oKIgAiAHIAVEsvtuiRARgT+iRHesy1RVVcW/oKKgoLYhAAwFCyACIAKiIgJEgV4M/f//37+iRAAAAAAAAPA/oCACIAKiIgVEQjoF4VNVpT+ioCACIAWiIAJEaVDu4EKT+T6iRCceD+iHwFa/oKKgtiEADAQLIAIgAqIiBSACmqIiByAFIAWioiAFRKdGO4yHzcY+okR058ri+QAqv6CiIAcgBUSy+26JEBGBP6JEd6zLVFVVxb+goiACoaC2IQAMAwsCQCAEQeDbv4UESQ0ARBgtRFT7IRnARBgtRFT7IRlAIANBf0obIAKgIgUgBSAFoiICoiIHIAIgAqKiIAJEp0Y7jIfNxj6iRHTnyuL5ACq/oKIgBSAHIAJEsvtuiRARgT+iRHesy1RVVcW/oKKgoLYhAAwDCwJAIANBAEgNACACRNIhM3982RLAoCICIAKiIgJEgV4M/f//37+iRAAAAAAAAPA/oCACIAKiIgVEQjoF4VNVpT+ioCACIAWiIAJEaVDu4EKT+T6iRCceD+iHwFa/oKKgtowhAAwDCyACRNIhM3982RJAoCICIAKiIgJEgV4M/f//37+iRAAAAAAAAPA/oCACIAKiIgVEQjoF4VNVpT+ioCACIAWiIAJEaVDu4EKT+T6iRCceD+iHwFa/oKKgtiEADAILAkAgBEHkl9uABEkNAEQYLURU+yEJwEQYLURU+yEJQCADQX9KGyACoCIFIAWiIgIgBZqiIgcgAiACoqIgAkSnRjuMh83GPqJEdOfK4vkAKr+goiAHIAJEsvtuiRARgT+iRHesy1RVVcW/oKIgBaGgtiEADAILAkAgA0EASA0AIAJEGC1EVPsh+b+gIgIgAqIiAkSBXgz9///fv6JEAAAAAAAA8D+gIAIgAqIiBURCOgXhU1WlP6KgIAIgBaIgAkRpUO7gQpP5PqJEJx4P6IfAVr+goqC2IQAMAgsgAkQYLURU+yH5P6AiAiACoiICRIFeDP3//9+/okQAAAAAAADwP6AgAiACoiIFREI6BeFTVaU/oqAgAiAFoiACRGlQ7uBCk/k+okQnHg/oh8BWv6CioLaMIQAMAQsCQCAEQYCAgMwDSQ0AIAIgAqIiBSACoiIHIAUgBaKiIAVEp0Y7jIfNxj6iRHTnyuL5ACq/oKIgByAFRLL7bokQEYE/okR3rMtUVVXFv6CiIAKgoLYhAAwBCyABIABDAACAA5QgAEMAAIB7kiAEQYCAgARJGzgCCCABKgIIGgsgAUEQaiSAgICAACAACwoAIAAQw4CAgAALC5IMAQBBgIDAAAuIDCBpbmRleCBvdXQgb2YgYm91bmRzOiB0aGUgbGVuIGlzIMASIGJ1dCB0aGUgaW5kZXggaXMgwAAvcnVzdGMvYWM2OGZhYTIwYzU4Y2JjY2QwMWVlNzIwOGJmM2I2ZTkzYTdkN2Y5Ni9saWJyYXJ5L3N0ZC9zcmMvc3lzL3RocmVhZF9sb2NhbC9ub190aHJlYWRzLnJzAC9ydXN0Yy9hYzY4ZmFhMjBjNThjYmNjZDAxZWU3MjA4YmYzYjZlOTNhN2Q3Zjk2L2xpYnJhcnkvc3RkL3NyYy9zeXMvc3luYy9yd2xvY2svbm9fdGhyZWFkcy5ycwBhbXAucnMAL3J1c3RjL2FjNjhmYWEyMGM1OGNiY2NkMDFlZTcyMDhiZjNiNmU5M2E3ZDdmOTYvbGlicmFyeS9zdGQvc3JjL3RocmVhZC9sb2NhbC5ycwAvcnVzdGMvYWM2OGZhYTIwYzU4Y2JjY2QwMWVlNzIwOGJmM2I2ZTkzYTdkN2Y5Ni9saWJyYXJ5L2FsbG9jL3NyYy9yYXdfdmVjL21vZC5ycwAvcnVzdC9kZXBzL2RsbWFsbG9jLTAuMi4xMS9zcmMvZGxtYWxsb2MucnMAAPQAEAAGAAAAsQAAAAkAAABBdHRlbXB0ZWQgdG8gaW5pdGlhbGl6ZSB0aHJlYWQtbG9jYWwgd2hpbGUgaXQgaXMgYmVpbmcgZHJvcHBlZAAANwAQAF4AAABrAAAADQAAAPsAEABPAAAAwgIAACYAAAACAAAADAAAAAQAAAADAAAABAAAAAUAAAAAAAAACAAAAAQAAAAGAAAABwAAAAgAAAAJAAAACgAAABAAAAAEAAAACwAAAAwAAAANAAAADgAAAG1dy9YsUOtjeEGmV3Ebi7krgVsBvYZR7Ay0wpzkyccEYXNzZXJ0aW9uIGZhaWxlZDogcHNpemUgPj0gc2l6ZSArIG1pbl9vdmVyaGVhZAAAnAEQACoAAACxBAAACQAAAGFzc2VydGlvbiBmYWlsZWQ6IHBzaXplIDw9IHNpemUgKyBtYXhfb3ZlcmhlYWQAAJwBEAAqAAAAtwQAAA0AAAByd2xvY2sgb3ZlcmZsb3dlZCByZWFkIGxvY2tzlgAQAF0AAAAVAAAALAAAAAAAAAAIAAAABAAAAA8AAAACAAAADAAAAAQAAAAQAAAAcndsb2NrIGhhcyBub3QgYmVlbiBsb2NrZWQgZm9yIHJlYWRpbmcAAJYAEABdAAAAPgAAAAkAAABjYXBhY2l0eSBvdmVyZmxvdwAAAEsBEABQAAAAHAAAAAUAAAAwMDAxMDIwMzA0MDUwNjA3MDgwOTEwMTExMjEzMTQxNTE2MTcxODE5MjAyMTIyMjMyNDI1MjYyNzI4MjkzMDMxMzIzMzM0MzUzNjM3MzgzOTQwNDE0MjQzNDQ0NTQ2NDc0ODQ5NTA1MTUyNTM1NDU1NTY1NzU4NTk2MDYxNjI2MzY0NjU2NjY3Njg2OTcwNzE3MjczNzQ3NTc2Nzc3ODc5ODA4MTgyODM4NDg1ODY4Nzg4ODk5MDkxOTI5Mzk0OTU5Njk3OTg5OVJlZkNlbGwgYWxyZWFkeSBib3Jyb3dlZAMAAAAEAAAABAAAAAYAAACD+aIARE5uAPwpFQDRVycA3TT1AGLbwAA8mZUAQZBDAGNR/gC73qsAt2HFADpuJADSTUIASQbgAAnqLgAcktEA6x3+ACmxHADoPqcA9TWCAES7LgCc6YQAtCZwAEF+XwDWkTkAU4M5AJz0OQCLX4QAKPm9APgfOwDe/5cAD5gFABEv7wAKWosAbR9tAM9+NgAJyycARk+3AJ5mPwAt6l8Auid1AOXrxwA9e/EA9zkHAJJSigD7a+oAH7FfAAhdjQAwA1YAe/xGAPCrawAgvM8ANvSaAOOpHQBeYZEACBvmAIWZZQCgFF8AjUBoAIDY/wAnc00ABgYxAMpWFQDJqHMAe+JgAGuMwAAAAABA+yH5PwAAAAAtRHQ+AAAAgJhG+DwAAABgUcx4OwAAAICDG/A5AAAAQCAlejgAAACAIoLjNgAAAAAd82k1';
+const ampWorklet = 'data:text/javascript;base64,Ly8gRWFjaCBpbnB1dCBoYXMgaXRzIG93biBhbXBsaWZpZXIsIGVudmVsb3BlIGZvbGxvd2VyIGFuZCBkZWxheSBsaW5lLgpjbGFzcyBHdWl0YXJBbXAgZXh0ZW5kcyBBdWRpb1dvcmtsZXRQcm9jZXNzb3IgewogIGNvbnN0cnVjdG9yKHsgcHJvY2Vzc29yT3B0aW9uczogeyBtb2R1bGUsIHNldHRpbmdzIH0gfSkgewogICAgc3VwZXIoKTsKICAgIHRoaXMuYW1wID0gbmV3IFdlYkFzc2VtYmx5Lkluc3RhbmNlKG1vZHVsZSkuZXhwb3J0czsKICAgIHRoaXMuYnVmZmVyID0gbmV3IEZsb2F0MzJBcnJheSh0aGlzLmFtcC5tZW1vcnkuYnVmZmVyLCB0aGlzLmFtcC5pbml0KHNhbXBsZVJhdGUpLCAxMDI0KTsKICAgIHRoaXMuYW1wLmNvbmZpZ3VyZSguLi5zZXR0aW5ncyk7CiAgICB0aGlzLnRhaWwgPSAwOwogICAgdGhpcy5wb3J0Lm9ubWVzc2FnZSA9ICh7IGRhdGEgfSkgPT4gewogICAgICBpZiAoZGF0YSkgewogICAgICAgIHRoaXMuYW1wLmNvbmZpZ3VyZSguLi5kYXRhKTsKICAgICAgfSBlbHNlIHsKICAgICAgICB0aGlzLmFtcCA9IG51bGw7CiAgICAgICAgdGhpcy5wb3J0LmNsb3NlKCk7CiAgICAgIH0KICAgIH07CiAgfQoKICBwcm9jZXNzKGlucHV0cywgb3V0cHV0cykgewogICAgaWYgKCF0aGlzLmFtcCkgewogICAgICByZXR1cm4gZmFsc2U7CiAgICB9CiAgICBjb25zdCBpbnB1dCA9IGlucHV0c1swXVswXTsKICAgIGNvbnN0IG91dHB1dCA9IG91dHB1dHNbMF1bMF07CiAgICBpZiAoaW5wdXQpIHsKICAgICAgdGhpcy50YWlsID0gc2FtcGxlUmF0ZSAqIDAuMTU7CiAgICB9IGVsc2UgaWYgKHRoaXMudGFpbCA8PSAwKSB7CiAgICAgIHJldHVybiB0cnVlOwogICAgfSBlbHNlIHsKICAgICAgdGhpcy50YWlsIC09IG91dHB1dC5sZW5ndGg7CiAgICB9CgogICAgLy8gVGhlIHJlbmRlciBxdWFudHVtIGNhbiB2YXJ5LiBSZXVzZSB0aGUgc2FtZSBibG9jayBpbiBXQVNNIG1lbW9yeS4KICAgIGNvbnN0IGJsb2NrID0gdGhpcy5idWZmZXI7CiAgICBmb3IgKGxldCBzdGFydCA9IDA7IHN0YXJ0IDwgb3V0cHV0Lmxlbmd0aDsgc3RhcnQgKz0gYmxvY2subGVuZ3RoKSB7CiAgICAgIGNvbnN0IGNvdW50ID0gTWF0aC5taW4oYmxvY2subGVuZ3RoLCBvdXRwdXQubGVuZ3RoIC0gc3RhcnQpOwogICAgICBmb3IgKGxldCBpID0gMDsgaSA8IGNvdW50OyBpKyspIHsKICAgICAgICBibG9ja1tpXSA9IGlucHV0ID8gaW5wdXRbc3RhcnQgKyBpXSA6IDA7CiAgICAgIH0KICAgICAgdGhpcy5hbXAucHJvY2Vzcyhjb3VudCk7CiAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgY291bnQ7IGkrKykgewogICAgICAgIG91dHB1dFtzdGFydCArIGldID0gYmxvY2tbaV07CiAgICAgIH0KICAgIH0KICAgIHJldHVybiB0cnVlOwogIH0KfQoKcmVnaXN0ZXJQcm9jZXNzb3IoJ2d1aXRhci1hbXAnLCBHdWl0YXJBbXApOwo=';
 const tunings = {
   Standard: [40, 45, 50, 55, 59, 64],
   'Drop D': [38, 45, 50, 55, 59, 64],
@@ -6458,7 +6922,8 @@ function startBacking(
   onBeat,
   style = 'bounce',
   order = [],
-  onCount = null
+  onCount = null,
+  output = context.destination
 ) {
   const [meter, unit] = signature.split('/').map(Number);
   const compound = unit === 8 && meter > 3 && meter % 3 === 0;
@@ -6499,7 +6964,9 @@ function startBacking(
   }
 
   const bus = context.createGain();
-  bus.connect(context.destination);
+  bus.connect(output);
+  const clicks = context.createGain();
+  clicks.connect(context.destination);
   const cache = new Map();
   const voices = new Set();
   const cues = [];
@@ -6518,7 +6985,7 @@ function startBacking(
         channel.gain.setValueAtTime(0.13, time);
         channel.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
         click.connect(channel);
-        channel.connect(bus);
+        channel.connect(clicks);
         click.start(time);
         click.stop(time + 0.06);
         cues.push({ time, count });
@@ -6631,8 +7098,10 @@ function startBacking(
       clearInterval(timer);
       timer = null;
       const now = context.currentTime;
-      bus.gain.setValueAtTime(1, now);
-      bus.gain.linearRampToValueAtTime(0, now + 0.015);
+      for (const node of [bus, clicks]) {
+        node.gain.setValueAtTime(1, now);
+        node.gain.linearRampToValueAtTime(0, now + 0.015);
+      }
       for (const { source } of voices) {
         source.stop(now + 0.015);
       }
@@ -6841,7 +7310,8 @@ async function playLoop(countIn = false) {
         ? (count) => {
             $('sectionCue').textContent = `Count in · ${count} of ${barLength()}`;
           }
-        : null
+        : null,
+      guitarOutput()
     );
   } catch {
     stopLoop();
@@ -7056,7 +7526,7 @@ function setLoopButtons(playing) {
   const label = playing ? 'Stop loop' : 'Play loop';
   const symbol = icon(playing ? 'Square' : 'Repeat2');
   $('rowLoop').setAttribute('aria-label', label + ' in voicings');
-  for (const id of ['loop', 'rowLoop', 'stageLoop']) {
+  for (const id of ['loop', 'rowLoop', 'stageLoop', 'ampLoop']) {
     $(id).innerHTML = symbol + `<span>${label}</span>`;
   }
 }
@@ -7664,7 +8134,7 @@ $('stageLoop').onclick = () => {
   }
 };
 stage.onkeydown = (e) => {
-  if (e.code === 'Space') {
+  if (e.code === 'Space' && !e.target.closest('#stageAmp, [data-unplug]')) {
     e.preventDefault();
     if (!e.repeat) {
       $('stageLoop').click();
@@ -8504,9 +8974,338 @@ new ResizeObserver(centreSong).observe($('songList'));
 window.addEventListener('hashchange', followSongLink);
 window.addEventListener('DOMContentLoaded', followSongLink);
 
+const ampDialog = $('ampDialog');
+const ampModels = [...$('ampModels').children];
+const drySettings = [0, 0, 0, 0, 0, 0, 0];
+let ampModel = 0;
+let bypass = false;
+let ampModule;
+let ampLoading;
+let playbackInput;
+let playbackVolume;
+let playbackAmp;
+
+// The loop and individual plucks keep the same input while the worklet loads.
+function guitarOutput() {
+  if (!playbackInput) {
+    playbackInput = context.createGain();
+    playbackVolume = context.createGain();
+    playbackInput.connect(playbackVolume);
+    playbackVolume.connect(context.destination);
+  }
+  return playbackInput;
+}
+
+function ampSettings() {
+  const value = (id) => $(id).valueAsNumber / 100;
+  const effects = pedals.map((slider) => slider.valueAsNumber / 100);
+  return bypass ? drySettings : [ampModel, value('ampGain'), value('ampTone'), ...effects];
+}
+
+function createAmp() {
+  const node = new AudioWorkletNode(context, 'guitar-amp', {
+    channelCount: 1,
+    channelCountMode: 'explicit',
+    outputChannelCount: [1],
+    processorOptions: { module: ampModule, settings: ampSettings() }
+  });
+  node.onprocessorerror = ampUnavailable;
+  return node;
+}
+
+function ampUnavailable() {
+  disconnectInput();
+  if (playbackAmp) {
+    playbackInput.disconnect();
+    playbackAmp.disconnect();
+    playbackAmp = null;
+    playbackInput.connect(playbackVolume);
+  }
+  $('ampSettings').disabled = $('ampBypass').disabled = $('connectInput').disabled = true;
+  const message = 'Amp unavailable. Playback is dry. Try a browser with AudioWorklet and WebAssembly enabled.';
+  $('ampError').textContent = message;
+  $('ampError').hidden = false;
+  if (!ampDialog.open) {
+    error(message);
+  }
+  updateAmp();
+}
+
+async function loadAmp() {
+  const bytes = Uint8Array.from(atob(ampBytes), (c) => c.charCodeAt(0));
+  ampModule = await WebAssembly.compile(bytes);
+  await context.audioWorklet.addModule(ampWorklet);
+  guitarOutput();
+  playbackAmp = createAmp();
+  playbackInput.disconnect();
+  playbackInput.connect(playbackAmp);
+  playbackAmp.connect(playbackVolume);
+  $('ampSettings').disabled = $('ampBypass').disabled = false;
+  $('connectInput').disabled = !navigator.mediaDevices?.getUserMedia;
+  if ($('connectInput').disabled) {
+    $('inputStatus').textContent = 'Audio input is unavailable. Open Fretroom over HTTPS or on localhost.';
+  }
+  updateAmp();
+}
+
+function updateAmp() {
+  const settings = ampSettings();
+  const active = playbackAmp && (settings[0] || settings.slice(3).some(Boolean));
+  for (const button of [$('openAmp'), $('stageAmp')]) {
+    button.classList.toggle('active', !!active);
+  }
+  setPressed($('ampBypass'), bypass);
+  ampModels.forEach((button, i) => setPressed(button, i === ampModel));
+  $('ampGain').disabled = $('ampTone').disabled = !ampModel;
+  playbackAmp?.port.postMessage($('dryPlayback').checked ? drySettings : settings);
+  liveInput?.amp?.port.postMessage(settings);
+}
+
+function showLevel(slider) {
+  const amount = slider.value + '%';
+  const text = !slider.valueAsNumber && slider.closest('#pedals') ? 'Off' : amount;
+  const label = slider.previousElementSibling;
+  label.textContent = text;
+  label.setAttribute('aria-hidden', 'true');
+  slider.setAttribute('aria-valuetext', text);
+  slider.style.setProperty('--amount', amount);
+}
+
+const pedals = ['Auto-wah', 'Grunge', 'Flanger', 'Tremolo'].map((name) => {
+  const pedal = document.createElement('div');
+  pedal.innerHTML = `<button aria-pressed="false">${name}</button>
+    <span></span><input type="range" aria-label="${name} amount" value="0">`;
+  const button = pedal.firstElementChild;
+  const slider = pedal.lastElementChild;
+  let amount = 55;
+  slider.oninput = () => {
+    amount = slider.valueAsNumber || amount;
+    setPressed(button, slider.valueAsNumber > 0);
+  };
+  button.onclick = () => {
+    slider.value = slider.valueAsNumber ? 0 : amount;
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  $('pedals').append(pedal);
+  return slider;
+});
+
+for (const slider of ampDialog.querySelectorAll('input[type="range"]')) {
+  showLevel(slider);
+  slider.addEventListener('input', () => showLevel(slider));
+}
+$('ampSettings').oninput = () => {
+  bypass = false;
+  updateAmp();
+};
+ampModels.forEach((button, i) => {
+  button.onclick = () => {
+    ampModel = i;
+    bypass = false;
+    updateAmp();
+  };
+});
+$('ampBypass').onclick = () => {
+  bypass = !bypass;
+  updateAmp();
+};
+$('playbackLevel').oninput = (e) => {
+  guitarOutput();
+  playbackVolume.gain.setTargetAtTime(e.target.valueAsNumber / 100, context.currentTime, 0.01);
+};
+$('ampPreview').onclick = () => play('ampPreview');
+$('ampLoop').onclick = () => (backing ? stopLoop() : playLoop());
+$('stageAmp').onclick = $('openAmp').onclick = async () => {
+  closeMenus();
+  $('ampPreview').disabled = $('together').disabled;
+  $('ampLoop').disabled = !progression.length;
+  ampDialog.showModal();
+  showInputLevel();
+  try {
+    await audioReady();
+    $('playbackLevel').disabled = false;
+    ampLoading ??= loadAmp();
+    await ampLoading;
+  } catch {
+    ampUnavailable();
+  }
+};
+ampDialog.onclose = () => {
+  if (!ampDialog.open && liveInput && !liveInput.monitoring) {
+    disconnectInput();
+  }
+};
+
+let liveInput = null;
+const unplug = document.querySelectorAll('[data-unplug]');
+
+function showInputLevel() {
+  const session = liveInput;
+  if (!session?.meter || !ampDialog.open) {
+    return;
+  }
+  cancelAnimationFrame(session.frame);
+  session.meter.getFloatTimeDomainData(session.samples);
+  let peak = 0;
+  for (const sample of session.samples) {
+    peak = Math.max(peak, Math.abs(sample));
+  }
+  // Show the upper 60 dB of the selected channel before the amp.
+  $('inputMeter').value = Math.max(0, 1 + Math.log10(peak) / 3);
+  session.frame = requestAnimationFrame(showInputLevel);
+}
+
+function monitorLevel() {
+  const level = liveInput.monitoring ? $('monitorLevel').valueAsNumber / 100 : 0;
+  liveInput.volume.gain.setTargetAtTime(level, context.currentTime, 0.01);
+}
+
+function setMonitoring(on) {
+  if (liveInput?.volume) {
+    liveInput.monitoring = on;
+    monitorLevel();
+  }
+  $('monitorInput').textContent = on ? 'Stop monitoring' : 'Start monitoring';
+  setPressed($('monitorInput'), on);
+  document.querySelector('.input-strip').hidden = !on;
+  for (const button of unplug) {
+    button.hidden = !on;
+  }
+}
+
+function disconnectInput() {
+  const session = liveInput;
+  if (!session) {
+    return;
+  }
+  liveInput = null;
+  cancelAnimationFrame(session.frame);
+  session.stream?.getTracks().forEach((track) => track.stop());
+  session.source?.disconnect();
+  session.volume?.disconnect();
+  session.amp?.port.postMessage(null);
+  session.amp?.disconnect();
+  setMonitoring(false);
+  $('liveControls').hidden = true;
+  $('connectInput').textContent = 'Connect input';
+  $('inputStatus').textContent = '';
+  $('inputDevice').replaceChildren();
+  $('inputChannel').replaceChildren();
+  $('dryPlayback').checked = false;
+  updateAmp();
+}
+
+function selectInputChannel() {
+  setMonitoring(false);
+  // Mute immediately. A fade would briefly play the newly selected channel.
+  liveInput.volume.gain.cancelScheduledValues(0);
+  liveInput.volume.gain.value = 0;
+  const channel = Number($('inputChannel').value);
+  liveInput.splitter.disconnect();
+  liveInput.splitter.connect(liveInput.meter, channel);
+}
+
+async function connectInput(deviceId) {
+  disconnectInput();
+  const session = (liveInput = {});
+  $('connectInput').textContent = 'Cancel';
+  $('inputStatus').textContent = 'Waiting for audio input…';
+  try {
+    await audioReady();
+    if (liveInput !== session) {
+      return;
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        ...(deviceId && { deviceId: { exact: deviceId } }),
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+        channelCount: { ideal: 2 }
+      }
+    });
+    // The page or dialog can close while the permission prompt is open.
+    if (liveInput !== session) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    session.stream = stream;
+    const [track] = stream.getAudioTracks();
+    track.onended = () => {
+      if (liveInput === session) {
+        disconnectInput();
+        $('inputStatus').textContent = 'Input disconnected. Check the device and reconnect.';
+      }
+    };
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    if (liveInput !== session) {
+      return;
+    }
+    const settings = track.getSettings();
+    const inputs = devices.filter((device) => device.kind === 'audioinput');
+    if (!inputs.length) {
+      inputs.push({ label: track.label, deviceId: settings.deviceId || '' });
+    }
+    inputs.forEach((device, i) => {
+      const selected = device.deviceId === (settings.deviceId || deviceId);
+      $('inputDevice').add(new Option(device.label || 'Input ' + (i + 1), device.deviceId, false, selected));
+    });
+    const channels = settings.channelCount || 1;
+    for (let i = 0; i < channels; i++) {
+      $('inputChannel').add(new Option('Channel ' + (i + 1), i));
+    }
+    $('inputChannel').hidden = channels === 1;
+    session.source = context.createMediaStreamSource(stream);
+    session.splitter = context.createChannelSplitter(channels);
+    session.meter = context.createAnalyser();
+    session.meter.fftSize = 1024;
+    session.samples = new Float32Array(session.meter.fftSize);
+    session.amp = createAmp();
+    session.volume = context.createGain();
+    session.volume.gain.value = 0;
+    session.source.connect(session.splitter);
+    selectInputChannel();
+    session.meter.connect(session.amp);
+    session.amp.connect(session.volume);
+    session.volume.connect(context.destination);
+    $('monitorLevel').value = $('monitorLevel').defaultValue;
+    showLevel($('monitorLevel'));
+    $('inputStatus').textContent = '';
+    $('connectInput').textContent = 'Disconnect';
+    $('liveControls').hidden = false;
+    showInputLevel();
+  } catch (err) {
+    if (liveInput !== session) {
+      return;
+    }
+    disconnectInput();
+    $('inputStatus').textContent =
+      err.name === 'NotAllowedError'
+        ? 'Audio access denied. Allow microphone access for Fretroom and try again.'
+        : 'Could not connect. Check your audio input and try again.';
+  }
+}
+
+$('connectInput').onclick = () => (liveInput ? disconnectInput() : connectInput());
+$('inputDevice').onchange = (e) => connectInput(e.target.value);
+$('inputChannel').onchange = selectInputChannel;
+$('monitorInput').onclick = () => setMonitoring(!liveInput.monitoring);
+$('monitorLevel').oninput = monitorLevel;
+$('dryPlayback').onchange = updateAmp;
+for (const button of unplug) {
+  button.onclick = disconnectInput;
+}
+window.addEventListener('pagehide', disconnectInput);
+
 let context;
 let playback = null;
-const audioLabels = { together: 'Play chord', arpeggio: 'Arpeggiate', runScale: 'Play scale', previewOrder: 'Preview' };
+const audioLabels = {
+  together: 'Play chord',
+  ampPreview: 'Play chord',
+  arpeggio: 'Arpeggiate',
+  runScale: 'Play scale',
+  previewOrder: 'Preview'
+};
 
 function stop() {
   if (!playback) {
@@ -8556,14 +9355,14 @@ function followScale(run, sequence, start, spacing) {
 }
 
 async function audioReady() {
-  context ??= new (window.AudioContext || window.webkitAudioContext)();
+  context ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   if (context.state !== 'running') {
     await context.resume();
   }
 }
 
 async function play(mode, selection) {
-  if (mode === 'together' || mode === 'arpeggio') {
+  if (mode === 'together' || mode === 'arpeggio' || mode === 'ampPreview') {
     stopLoop();
   }
   const preview = mode === 'songChord';
@@ -8599,7 +9398,7 @@ async function play(mode, selection) {
       return;
     }
     const output = (run.output = context.createGain());
-    output.connect(context.destination);
+    output.connect(guitarOutput());
     const start = context.currentTime + 0.045;
     const spacing = ordered ? 30 / tempo : mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
     if (mode !== 'note' && !preview) {
@@ -8890,6 +9689,7 @@ document.addEventListener('keydown', (e) => {
       $('tuning').focus();
     }
     closeMenus();
+    disconnectInput();
     stopLoop();
     stop();
     input.blur();

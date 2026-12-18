@@ -15,7 +15,7 @@ const step = (shape, beats, picking) => ({ shape, beats, picking });
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, actual + ' ≠ ' + expected);
 
 // Run the page's scheduler and synthesiser with a controllable audio clock.
-function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = true, onCount } = {}) {
+function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = true, onCount, output } = {}) {
   const notes = [];
   const clicks = [];
   const cues = [];
@@ -28,14 +28,20 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
     createGain() {
       return {
         gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
-        connect() {}
+        connect(node) {
+          this.destination = node;
+        }
       };
     },
     createOscillator() {
       return {
         frequency: {},
-        connect() {},
+        connect(channel) {
+          this.channel = channel;
+        },
         start(time) {
+          const bus = this.channel.destination;
+          assert.equal(bus.destination, context.destination);
           clicks.push(time);
         },
         stop() {}
@@ -47,8 +53,10 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
     },
     createBufferSource() {
       return {
-        connect(output) {
-          this.level = output.gain.value;
+        connect(channel) {
+          this.level = channel.gain.value;
+          const bus = channel.destination;
+          this.route = bus.destination;
         },
         start(time) {
           this.startAt = time;
@@ -78,7 +86,19 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
     }
   });
   const onBeat = (...beat) => cues.push(beat);
-  const player = startBacking(context, steps, standard, bpm, signature, arpeggio, onBeat, style, order, onCount);
+  const player = startBacking(
+    context,
+    steps,
+    standard,
+    bpm,
+    signature,
+    arpeggio,
+    onBeat,
+    style,
+    order,
+    onCount,
+    output
+  );
   function advance(until) {
     while (context.currentTime < until) {
       context.currentTime = Math.min(until, context.currentTime + 0.02);
@@ -93,6 +113,16 @@ function play(steps, { style, order, bpm = 120, signature = '4/4', arpeggio = tr
   }
   return { player, cues, notes, clicks, advance, strings: () => notes.map((source) => source.buffer.string) };
 }
+
+test('Only guitar voices reach the amp during a counted loop, including cached plucks', () => {
+  const output = {};
+  const run = play([step(C, 2)], { output, onCount() {}, arpeggio: false });
+  run.advance(3);
+  assert.equal(run.clicks.length, 4);
+  assert.ok(run.notes.length >= 10);
+  assert.ok(run.notes.every((note) => note.route === output));
+  run.player.stop();
+});
 
 test('Play along counts one bar in the selected meter and loops without a second count', () => {
   for (const signature of ['3/4', '4/4', '6/8']) {
