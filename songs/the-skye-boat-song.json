@@ -1,0 +1,13 @@
+{
+  "title": "The Skye Boat Song",
+  "credit": "Traditional Scottish air",
+  "group": "Folk",
+  "key": "C",
+  "meter": "6/8",
+  "tempo": 78,
+  "tip": "Lean on counts one and four. The verse moves into the relative minor before returning to C.",
+  "sections": [
+    ["Refrain", "C Am F G7 C Am F,G7 C", "up"],
+    ["Verse", "Am Am Dm Em Am Am F G7", "bounce"]
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Drunken Sailor",
+  "credit": "Traditional sea shanty",
+  "group": "Sea songs",
+  "key": "Em",
+  "scale": "Dorian",
+  "meter": "4/4",
+  "tempo": 116,
+  "tip": "Two shapes carry the tune. Hold each for two bars until the quick D to Em change at the end.",
+  "sections": [
+    ["Verse", "Em Em D D Em Em D Em"],
+    ["Refrain", "Em Em D D Em Em D Em", "travis"]
+  ]
+}

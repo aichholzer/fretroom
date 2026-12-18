@@ -1,0 +1,13 @@
+{
+  "title": "Shenandoah",
+  "credit": "Traditional American shanty",
+  "group": "Sea songs",
+  "key": "G",
+  "meter": "4/4",
+  "tempo": 64,
+  "tip": "This version has a steady pulse. Leave space between chord changes and let the open strings sustain.",
+  "sections": [
+    ["Opening", "G G C G C Em D D7", "bounce"],
+    ["Closing", "G G C G Em C,D7 G G", "bounce"]
+  ]
+}

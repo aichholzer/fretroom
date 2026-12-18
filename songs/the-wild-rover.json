@@ -1,0 +1,13 @@
+{
+  "title": "The Wild Rover",
+  "credit": "Traditional folk ballad",
+  "group": "Folk",
+  "key": "G",
+  "meter": "3/4",
+  "tempo": 120,
+  "tip": "Count in threes. Play the bass on one, then brush the upper strings on two and three. Hold D for four bars at the start of the chorus.",
+  "sections": [
+    ["Verse", "G G G C G D G G G G G C G D G G"],
+    ["Chorus", "D D D D G G C C G G C C D D G G"]
+  ]
+}

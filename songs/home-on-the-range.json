@@ -1,0 +1,13 @@
+{
+  "title": "Home on the Range",
+  "credit": "Daniel E. Kelley",
+  "group": "Folk",
+  "key": "G",
+  "meter": "3/4",
+  "tempo": 90,
+  "tip": "Keep a steady three-count. Only the high E string changes fret between G and G7.",
+  "sections": [
+    ["Verse", "G G G7 C G A7 D D7 G G G7 C G D7 G G", "bounce"],
+    ["Chorus", "D7 D7 G G G A7 D D7 G G G7 C G D7 G G"]
+  ]
+}

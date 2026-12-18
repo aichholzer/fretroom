@@ -1,0 +1,13 @@
+{
+  "title": "Auld Lang Syne",
+  "credit": "Traditional Scottish air",
+  "group": "Folk",
+  "key": "D",
+  "meter": "4/4",
+  "tempo": 78,
+  "tip": "Count two beats on G and two on A7 before landing on the last D.",
+  "sections": [
+    ["Verse", "D A7 D G D A7 G,A7 D", "bounce"],
+    ["Chorus", "D A7 D G D A7 G,A7 D"]
+  ]
+}

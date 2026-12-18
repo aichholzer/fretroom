@@ -1,21 +1,75 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { songbook, songIndex } from '../src/catalogue.mjs';
 
 const source = ['harmony', 'shapes', 'scales', 'picking', 'songs']
   .map((file) => readFileSync(new URL('../src/' + file + '.js', import.meta.url), 'utf8'))
   .join('\n');
-const { songbook, buildSong, songChords, parse, pitches, pc, bits, tunings, formulas, validPicking } = Function(
-  "'use strict';\n" +
-    source +
-    '\nreturn {songbook, buildSong, songChords, parse, pitches, pc, bits, tunings, formulas, validPicking};'
-)();
+const { readSongLink, songHash, buildSong, songChords, parse, pitches, pc, bits, tunings, formulas, validPicking } =
+  Function(
+    "'use strict';\n" +
+      source +
+      '\nreturn {readSongLink, songHash, buildSong, songChords, parse, pitches, pc, bits, tunings, formulas, validPicking};'
+  )();
+
+test('All public song and section links open the matching rehearsal without stored data', () => {
+  const index = songIndex();
+  assert.equal(new Set(songbook.map((s) => s.id)).size, songbook.length);
+  for (const song of songbook) {
+    const full = '#songs/' + song.id;
+    assert.equal(songHash(song), full);
+    assert.ok(index.includes('(https://fretroom.randombits.cc/' + full + ')'));
+    assert.ok(index.includes('[JSON](' + song.id + '.json)'));
+    assert.deepEqual(readSongLink(full, songbook), { song, part: 'all', tempo: song.tempo });
+    for (const [label] of song.sections) {
+      const part = song.sections.length > 1 ? label : 'all';
+      const hash = full + '?part=' + encodeURIComponent(label);
+      assert.ok(index.includes(hash + ')'));
+      assert.deepEqual(readSongLink(hash, songbook), { song, part, tempo: song.tempo });
+      const link = songHash(song, part, 53);
+      assert.deepEqual(readSongLink(link, songbook), { song, part, tempo: 53 });
+    }
+  }
+});
+
+test('Only a known song, section and valid practice tempo are accepted from a URL', () => {
+  assert.equal(readSongLink('#other', songbook), null);
+  assert.deepEqual(readSongLink('#songs', songbook), { missing: false });
+  assert.deepEqual(readSongLink('#songs/not-a-song', songbook), { missing: true });
+  const song = songbook.find((s) => s.id === 'the-wild-rover');
+  const path = '#songs/the-wild-rover';
+  assert.equal(songHash(song, 'Chorus', 90), path + '?part=Chorus&bpm=90');
+  for (const bpm of ['29', '241', 'invalid', '81.5', '']) {
+    const parsed = readSongLink(path + '?part=unknown&bpm=' + bpm + '&autoplay=1', songbook);
+    assert.deepEqual(parsed, { song, part: 'all', tempo: song.tempo });
+  }
+});
+
+test('The Wild Rover has two playable sections and Hallelujah loads as an independent drill', () => {
+  const rover = songbook.find((s) => s.id === 'the-wild-rover');
+  assert.deepEqual(songChords(rover), ['G', 'C', 'D']);
+  assert.equal(rover.meter, '3/4');
+  for (const section of ['Verse', 'Chorus']) {
+    assert.equal(
+      buildSong(rover, section).steps.reduce((n, s) => n + s.beats, 0),
+      48
+    );
+  }
+  const study = songbook.find((s) => s.id === 'hallelujah');
+  assert.equal(study.credit, 'Leonard Cohen');
+  assert.equal(study.meter, '6/8');
+  assert.equal(study.sections.length, 1);
+  assert.equal(buildSong(study).name, 'Hallelujah · Chord drill');
+  assert.equal(new URL(study.study.chart).origin, 'https://www.musicnotes.com');
+  assert.equal(study.study.video, 'ttEMYvpoR-k');
+});
 
 test('Every arrangement has playable chord shapes, a known key and complete bars', () => {
   assert.equal(new Set(songbook.map((song) => song.title)).size, songbook.length);
   for (const song of songbook) {
     const full = buildSong(song);
-    assert.equal(full.name, song.title);
+    assert.equal(full.name, song.study ? song.title + ' · ' + song.sections[0][0] : song.title);
     assert.deepEqual(full.tuning, tunings.Standard);
     assert.ok(Object.hasOwn(formulas, full.scale.type));
     assert.equal(full.scale.root, song.key.replace(/m$/, ''));

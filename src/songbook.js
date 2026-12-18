@@ -3,10 +3,38 @@ const songPart = $('songPart');
 const songTempo = $('songTempo');
 let selectedSong;
 let songDraft;
+const onWebsite = ['https:', 'http:'].includes(location.protocol);
 
 for (const group of new Set(songbook.map((song) => song.group).sort())) {
   $('songFilter').add(new Option(group, group));
 }
+
+function currentSongHash() {
+  return songHash(selectedSong, songPart.value, songTempo.valueAsNumber);
+}
+
+function syncSongLink() {
+  const ready = !$('songDetails').hidden && songTempo.validity.valid;
+  $('copySongLink').disabled = !ready;
+  $('copySongLink').querySelector('span').textContent = 'Copy link';
+  $('songLink').hidden = true;
+  if (onWebsite) {
+    history.replaceState(null, '', ready ? currentSongHash() : '#songs');
+  }
+}
+
+$('copySongLink').onclick = async () => {
+  const link = 'https://fretroom.randombits.cc/' + currentSongHash();
+  try {
+    await navigator.clipboard.writeText(link);
+    $('copySongLink').querySelector('span').textContent = 'Copied';
+  } catch {
+    const field = $('songLink');
+    field.value = link;
+    field.hidden = false;
+    field.select();
+  }
+};
 
 function showSongPart() {
   if (playback?.mode === 'songChord') {
@@ -39,22 +67,33 @@ function showSongPart() {
     shapes.append(button);
   }
   shapes.scrollLeft = 0;
+  syncSongLink();
 }
 
-function selectSong(song, button) {
+function selectSong(song, button, link) {
+  $('missingSong').hidden = true;
   const last = $('songList').querySelector('[aria-pressed="true"]');
   if (last) {
     setPressed(last, false);
   }
   setPressed(button, true);
-  if (selectedSong === song) {
+  if (selectedSong === song && !link) {
+    syncSongLink();
     return;
   }
   selectedSong = song;
+  $('songStudy').hidden = !song.study;
+  if (song.study) {
+    $('songAudio').href = 'https://www.youtube.com/watch?v=' + song.study.video;
+    $('songAudio').title = song.title + ' by ' + song.credit + ' on YouTube (opens in a new tab)';
+    $('songScore').href = song.study.chart;
+  }
+  $('playSong').querySelector('span').textContent = song.study ? 'Play drill' : 'Play along';
+  $('loadSong').textContent = song.study ? 'Load drill' : 'Load song';
   $('songTitle').textContent = song.title;
   $('songCredit').textContent = song.credit;
   $('songTip').textContent = song.tip;
-  songTempo.value = song.tempo;
+  songTempo.value = link?.tempo ?? song.tempo;
   const bars = song.sections.map(([label, chart]) => [label, chart.split(' ').length]);
   songPart.replaceChildren();
   if (bars.length > 1) {
@@ -65,10 +104,11 @@ function selectSong(song, button) {
     songPart.add(new Option(`${label} · ${count} bars`, bars.length > 1 ? label : 'all'));
   }
   songPart.disabled = bars.length === 1;
+  songPart.value = link?.part ?? 'all';
   showSongPart();
 }
 
-function filterSongs() {
+function filterSongs(link) {
   const needle = $('songSearch').value.trim().toLowerCase();
   const group = $('songFilter').value;
   const matches = songbook.filter((song) => {
@@ -90,9 +130,19 @@ function filterSongs() {
     list.append(button);
   }
   if (matches.length) {
-    const index = Math.max(0, matches.indexOf(selectedSong));
-    selectSong(matches[index], list.children[index]);
-    list.scrollTop = list.children[index].offsetTop;
+    const index = Math.max(0, matches.indexOf(link?.song ?? selectedSong));
+    selectSong(matches[index], list.children[index], link);
+    centreSong();
+  } else {
+    syncSongLink();
+  }
+}
+
+function centreSong() {
+  const list = $('songList');
+  const active = list.querySelector('[aria-pressed="true"]');
+  if (active) {
+    list.scrollTop = active.offsetTop - (list.clientHeight - active.offsetHeight) / 2;
   }
 }
 
@@ -111,22 +161,49 @@ function loadSong(playAlong) {
   }
 }
 
-$('songs').onclick = () => {
+function openSongbook(link) {
   closeMenus();
   $('songWarning').hidden = !progression.length;
   $('songSearch').autofocus = !matchMedia('(pointer: coarse)').matches;
-  songDialog.showModal();
-  if (!selectedSong) {
-    filterSongs();
+  if (!songDialog.open) {
+    songDialog.showModal();
   }
-};
+  if (link || !selectedSong) {
+    $('songSearch').value = $('songFilter').value = '';
+    filterSongs(link);
+    $('missingSong').hidden = !link?.missing;
+  } else {
+    syncSongLink();
+  }
+}
+
+function followSongLink() {
+  const link = readSongLink(location.hash, songbook);
+  if (link) {
+    openSongbook(link);
+  } else if (songDialog.open) {
+    songDialog.close();
+  }
+}
+
+$('songs').onclick = () => openSongbook();
 songDialog.onclose = () => {
+  if (songDialog.open) {
+    return;
+  }
+  if (onWebsite && readSongLink(location.hash, songbook)) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   if (playback?.mode === 'songChord') {
     stop();
   }
 };
-$('songSearch').oninput = $('songFilter').onchange = filterSongs;
+$('songSearch').oninput = $('songFilter').onchange = () => filterSongs();
+songTempo.oninput = syncSongLink;
 songPart.onchange = showSongPart;
 $('saveFirst').onclick = () => $('saveLoop').click();
 $('loadSong').onclick = () => loadSong(false);
 $('playSong').onclick = () => loadSong(true);
+new ResizeObserver(centreSong).observe($('songList'));
+window.addEventListener('hashchange', followSongLink);
+window.addEventListener('DOMContentLoaded', followSongLink);

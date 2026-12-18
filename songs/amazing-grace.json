@@ -1,0 +1,13 @@
+{
+  "title": "Amazing Grace",
+  "credit": "Traditional · New Britain",
+  "group": "Hymns",
+  "key": "G",
+  "meter": "3/4",
+  "tempo": 72,
+  "tip": "Let beat one carry the bass. Try singing the pickup just before the first full bar.",
+  "sections": [
+    ["Opening", "G G7 C G G Em D D7", "bounce"],
+    ["Closing", "G G7 C G Em G D7 G", "bounce"]
+  ]
+}

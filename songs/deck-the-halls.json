@@ -1,0 +1,13 @@
+{
+  "title": "Deck the Halls",
+  "credit": "Nos Galan · Traditional Welsh air",
+  "group": "Carols",
+  "key": "D",
+  "meter": "4/4",
+  "tempo": 104,
+  "tip": "Count two beats on each half of a split bar. Try the opening without stopping at the repeat.",
+  "sections": [
+    ["Opening", "D D A7,D D D D A7,D D"],
+    ["Closing", "A D A E7,A D D G,A7 D"]
+  ]
+}

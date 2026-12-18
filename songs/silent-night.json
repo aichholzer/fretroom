@@ -1,0 +1,14 @@
+{
+  "title": "Silent Night",
+  "credit": "Franz Xaver Gruber",
+  "group": "Carols",
+  "key": "C",
+  "meter": "3/4",
+  "tempo": 74,
+  "tip": "Keep the picking even across all three beats. Save the strongest bass note for the first beat.",
+  "sections": [
+    ["Opening", "C C C C G7 G7 C C", "bounce"],
+    ["Middle", "F F C C F F C C", "bounce"],
+    ["Closing", "G7 G7 C Am C G7 C C", "down"]
+  ]
+}

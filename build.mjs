@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { songbook, songIndex } from './src/catalogue.mjs';
 
 const read = (name, encoding = 'utf8') => readFileSync(new URL('./src/' + name, import.meta.url), encoding);
 const styles = ['style', 'map', 'scale-chords', 'practice', 'library', 'rows', 'performance', 'order', 'songbook'];
@@ -28,7 +29,9 @@ const css = styles
   .join('\n')
   .replace('@FONT@', read('assets/hanken-grotesk.woff2', 'base64'))
   .replace('@GRAIN@', read('assets/grain.webp', 'base64'));
-const js = scripts.map((name) => read(name + '.js')).join('\n');
+// Embed the same catalogue for the hosted page and the standalone download.
+const data = JSON.stringify(songbook).replaceAll('<', '\\u003c');
+const js = 'const songbook = ' + data + ';\n' + scripts.map((name) => read(name + '.js')).join('\n');
 const icons = read('assets/icons.svg').trim();
 const notices = ['Lucide', 'Hanken-Grotesk'].map((name) => read('assets/' + name + '-LICENSE.txt')).join('\n');
 const page = read('page.html')
@@ -43,11 +46,16 @@ const page = read('page.html')
   .replace('/*SCRIPT*/', () => js)
   .replace('<!--LICENSES-->', () => '<!--\n' + notices.replaceAll('--', '==') + '\n-->');
 
-const output = new URL('index.html', import.meta.url);
-if (process.argv.includes('--check')) {
-  if (readFileSync(output, 'utf8') !== page) {
-    throw new Error('Run node build.mjs to update index.html.');
+for (const [path, content] of [
+  ['index.html', page],
+  ['songs/README.md', songIndex()]
+]) {
+  const output = new URL(path, import.meta.url);
+  if (process.argv.includes('--check')) {
+    if (readFileSync(output, 'utf8') !== content) {
+      throw new Error('Run node build.mjs to update ' + path);
+    }
+  } else {
+    writeFileSync(output, content);
   }
-} else {
-  writeFileSync(output, page);
 }

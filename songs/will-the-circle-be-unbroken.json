@@ -1,0 +1,13 @@
+{
+  "title": "Will the Circle Be Unbroken?",
+  "credit": "Charles H. Gabriel",
+  "group": "Hymns",
+  "key": "G",
+  "meter": "4/4",
+  "tempo": 90,
+  "tip": "Start with the alternating bass on the verse, then switch to a full strum for the chorus.",
+  "sections": [
+    ["Verse", "G G G G7 C C G G G G Em Em G D7 G G", "travis"],
+    ["Chorus", "G G G G7 C C G G G G Em Em G D7 G G"]
+  ]
+}

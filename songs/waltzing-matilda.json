@@ -1,0 +1,13 @@
+{
+  "title": "Waltzing Matilda",
+  "credit": "Australian folk song",
+  "group": "Folk",
+  "key": "G",
+  "meter": "4/4",
+  "tempo": 94,
+  "tip": "Start with the verse. Hold the A string at the second fret as you move from G to Em7.",
+  "sections": [
+    ["Verse", "G D G C G Em7 A7 D7 G D G C G,Em7 A7,D7 G G", "travis"],
+    ["Chorus", "G C G C G Em7 A7 D7 G D G C G,Em7 A7,D7 G G"]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Jingle Bells",
+  "credit": "James Lord Pierpont",
+  "group": "Carols",
+  "key": "G",
+  "meter": "4/4",
+  "tempo": 108,
+  "tip": "Practise the chorus first. The A7 takes you to D7 before the phrase starts over.",
+  "sections": [
+    ["Verse", "G G G C Am D7 D7 G G G G C Am D7 G D7"],
+    ["Chorus", "G G G G C G A7 D7 G G G G C G D7 G"]
+  ]
+}

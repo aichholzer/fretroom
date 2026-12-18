@@ -11,7 +11,12 @@ A six-string guitar chord finder, scale explorer, and practice looper. [Open Fre
 
 ## Play along with a song
 
-Open **Songs** to browse 20 simplified guitar accompaniments in standard tuning. Search by title or filter for **2 or 3 chords**. Choose a section, change the tempo, and tap a diagram to hear a chord.
+[Open Songs online](https://fretroom.randombits.cc/#songs) or [browse the catalogue on GitHub](songs/README.md). Choose any title or section to start in Fretroom. Set the tempo, tap a diagram to hear a chord, and use **Copy link** to share that song, section, and tempo.
+
+- [The Wild Rover](https://fretroom.randombits.cc/#songs/the-wild-rover) uses G, C, and D. Try the [chorus at 90 BPM](https://fretroom.randombits.cc/#songs/the-wild-rover?part=Chorus&bpm=90).
+- [Hallelujah](https://fretroom.randombits.cc/#songs/hallelujah) pairs an original 6/8 chord drill with links to Leonard Cohen’s official audio and the licensed Musicnotes chart. The drill works offline. The full recording and chart open on their own sites.
+
+### Practice controls
 
 - **Play along** opens Practice. A one-bar count-in leads into the loop. The section, bar, and active chord follow playback.
 - **Load song** opens the same loop in the progression editor. Change the voicings, durations, or picking patterns, then save a personal copy.
@@ -42,7 +47,7 @@ Save and Load use local browser storage. The online and downloaded copies have s
 
 ## Develop
 
-Edit the template, styles, scripts, and assets in [src](src). Node.js 22 or newer can rebuild the standalone page and run the tests. There are no packages to install.
+Edit the template, styles, scripts, and assets in [src](src). Each entry in [songs](songs/) has one JSON file. The filename gives it a stable link. Node.js 22 or newer can rebuild the standalone page and run the tests. There are no packages to install.
 
 ```sh
 node build.mjs
@@ -50,7 +55,7 @@ node build.mjs --check
 node --test
 ```
 
-Commit the regenerated `index.html` with source changes.
+Commit the regenerated `index.html` and `songs/README.md` with source changes. The hosted app and release download use the same HTML file.
 
 ## Licence
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (2026-12-18)
+
+### Added
+
+- Open a song or section from the [catalogue on GitHub](songs/README.md). Copy a link in Fretroom to share the selected section and tempo.
+- Play the verse and chorus of The Wild Rover in 3/4.
+- Practise five chords for Leonard Cohen’s Hallelujah with an original 6/8 drill and links to the official audio and licensed chord chart.
+
 ## 1.2.0 (2026-12-18)
 
 ### Added

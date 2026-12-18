@@ -1,0 +1,13 @@
+{
+  "title": "Greensleeves",
+  "credit": "Traditional English ballad",
+  "group": "Folk",
+  "key": "Am",
+  "meter": "6/8",
+  "tempo": 84,
+  "tip": "Feel the six pulses in two groups of three. Let the G♯ in E7 lead back into Am.",
+  "sections": [
+    ["Verse", "Am G F E7 Am G F,E7 Am", "bounce"],
+    ["Refrain", "C G F E7 C G F,E7 Am", "up"]
+  ]
+}

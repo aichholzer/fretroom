@@ -1,0 +1,13 @@
+{
+  "title": "Whiskey in the Jar",
+  "credit": "Traditional Irish ballad",
+  "group": "Folk",
+  "key": "G",
+  "meter": "4/4",
+  "tempo": 102,
+  "tip": "Use the open G, Em and C shapes. Keep your strumming hand moving through the changes.",
+  "sections": [
+    ["Verse", "G G Em Em C C G G G G Em Em C C G G"],
+    ["Refrain", "D D G G C C G,D G"]
+  ]
+}

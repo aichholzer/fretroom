@@ -1,0 +1,13 @@
+{
+  "title": "Ode to Joy",
+  "credit": "Ludwig van Beethoven",
+  "group": "Classical",
+  "key": "D",
+  "meter": "4/4",
+  "tempo": 88,
+  "tip": "The two opening phrases have different endings. Listen for the first one to hang on A7.",
+  "sections": [
+    ["Theme", "D A7 D A7 D A7 D,A7 D"],
+    ["Bridge and return", "A7 D,A7 D,A7 A7 D A7 D,A7 D"]
+  ]
+}

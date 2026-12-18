@@ -29,6 +29,52 @@ body:has(#songDialog[open]) {
   padding: 15px 26px;
   border-bottom: 1px solid var(--line);
 }
+#copySongLink {
+  margin-left: auto;
+  color: var(--accent-deep);
+  gap: 6px;
+}
+#songLink,
+#missingSong {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 12px auto;
+  padding: 10px;
+  background: var(--tint);
+  border-radius: var(--tiny);
+  color: var(--ink);
+}
+.study-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.study-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-deep);
+  text-decoration: none;
+  font-weight: 680;
+  font-size: 15px;
+  min-height: 36px;
+}
+.study-links a:hover {
+  text-decoration: underline;
+}
+#songAudio {
+  border-radius: var(--tiny);
+  background: var(--tint);
+  padding: 0 12px;
+}
+.study-links .icon {
+  height: 15px;
+  width: 15px;
+}
+.study-links .i-ArrowRight {
+  transform: rotate(-45deg);
+}
 .book-layout {
   display: grid;
   grid-template-columns: 37% minmax(0, 1fr);
@@ -246,7 +292,21 @@ body:has(#songDialog[open]) {
     min-height: 44px;
   }
   #songDialog .board-bar {
-    padding: 8px 18px;
+    padding: 8px 16px;
+    gap: 10px;
+  }
+  #songHeading {
+    font-size: 18px;
+  }
+  #copySongLink,
+  .study-links a {
+    font-size: 14px;
+  }
+  .study-links {
+    gap: 5px 10px;
+  }
+  #songAudio {
+    padding-inline: 8px;
   }
   .book-layout {
     display: block;
@@ -302,6 +362,9 @@ body:has(#songDialog[open]) {
   }
 }
 @media (max-width: 353px) {
+  #copySongLink .icon {
+    display: none;
+  }
   #songShapes:has(button:nth-child(6)):not(:has(button:nth-child(7))) button {
     flex-basis: 30%;
   }

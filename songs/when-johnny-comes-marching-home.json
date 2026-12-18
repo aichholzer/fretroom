@@ -1,0 +1,13 @@
+{
+  "title": "When Johnny Comes Marching Home",
+  "credit": "Patrick S. Gilmore",
+  "group": "Folk",
+  "key": "Em",
+  "meter": "6/8",
+  "tempo": 100,
+  "tip": "Count the dotted pulse in two. Listen for B7 pulling the last phrase back to Em.",
+  "sections": [
+    ["Opening", "Em Em G G Em Em D D"],
+    ["Closing", "G D G B7 Em D Em,B7 Em"]
+  ]
+}

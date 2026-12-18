@@ -1,0 +1,13 @@
+{
+  "title": "Red River Valley",
+  "credit": "Traditional North American song",
+  "group": "Folk",
+  "key": "D",
+  "meter": "4/4",
+  "tempo": 84,
+  "tip": "Keep your thumb moving through the held chords. D7 prepares the move to G.",
+  "sections": [
+    ["Opening", "D D D D D D A7 A7", "travis"],
+    ["Closing", "D D7 G G D A7 D D", "travis"]
+  ]
+}
