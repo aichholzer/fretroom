@@ -1,7 +1,5 @@
 const ampDialog = $('ampDialog');
-const ampModels = [...$('ampModels').children];
-const drySettings = [0, 0, 0, 0, 0, 0, 0];
-let ampModel = 0;
+const drySettings = toneParameters(initialTone);
 let bypass = false;
 let ampModule;
 let ampLoading;
@@ -21,16 +19,14 @@ function guitarOutput() {
 }
 
 function ampSettings() {
-  const value = (id) => $(id).valueAsNumber / 100;
-  const effects = pedals.map((slider) => slider.valueAsNumber / 100);
-  return bypass ? drySettings : [ampModel, value('ampGain'), value('ampTone'), ...effects];
+  return bypass ? drySettings : toneParameters(currentTone());
 }
 
 function createAmp() {
   const node = new AudioWorkletNode(context, 'guitar-amp', {
     channelCount: 1,
     channelCountMode: 'explicit',
-    outputChannelCount: [1],
+    outputChannelCount: [2],
     processorOptions: { module: ampModule, settings: ampSettings() }
   });
   node.onprocessorerror = ampUnavailable;
@@ -73,63 +69,267 @@ async function loadAmp() {
   updateAmp();
 }
 
-function updateAmp() {
-  const settings = ampSettings();
-  const active = playbackAmp && (settings[0] || settings.slice(3).some(Boolean));
-  for (const button of [$('openAmp'), $('stageAmp')]) {
-    button.classList.toggle('active', !!active);
-  }
-  setPressed($('ampBypass'), bypass);
-  ampModels.forEach((button, i) => setPressed(button, i === ampModel));
-  $('ampGain').disabled = $('ampTone').disabled = !ampModel;
-  playbackAmp?.port.postMessage($('dryPlayback').checked ? drySettings : settings);
-  liveInput?.amp?.port.postMessage(settings);
+const toneControls = {
+  model: $('ampModel'),
+  cab: $('ampCab'),
+  gain: $('ampGain'),
+  bass: $('ampBass'),
+  mids: $('ampMids'),
+  treble: $('ampTone'),
+  time: $('delayTime'),
+  feedback: $('delayFeedback')
+};
+const toneMenu = $('tonePreset');
+const toneName = $('toneName');
+let savedTones = [];
+let toneIndex = 0;
+
+function currentTone() {
+  return Object.fromEntries(Object.entries(toneControls).map(([id, control]) => [id, Number(control.value)]));
 }
 
 function showLevel(slider) {
-  const amount = slider.value + '%';
-  const text =
-    !slider.valueAsNumber && slider.closest('#pedals')
+  const value = slider.valueAsNumber;
+  const unit = slider.dataset.unit;
+  const lang = document.documentElement.lang;
+  const text = unit
+    ? value.toLocaleString(lang) + ' ' + unit
+    : value === 0 && slider.classList.contains('pedal-amount')
       ? tr('Off')
-      : (slider.valueAsNumber / 100).toLocaleString(document.documentElement.lang, { style: 'percent' });
+      : (value / 100).toLocaleString(lang, { style: 'percent' });
   const label = slider.previousElementSibling;
   label.textContent = text;
   label.setAttribute('aria-hidden', 'true');
   slider.setAttribute('aria-valuetext', text);
-  slider.style.setProperty('--amount', amount);
+  const fraction = (value - Number(slider.min)) / (Number(slider.max || 100) - Number(slider.min));
+  slider.style.setProperty('--amount', 100 * fraction + '%');
 }
 
-const pedalNames = ['Auto-wah', 'Grunge', 'Flanger', 'Tremolo'];
-const pedals = pedalNames.map(() => {
-  const pedal = document.createElement('div');
-  pedal.innerHTML = `<button aria-pressed="false"></button>
-    <span></span><input type="range" value="0">`;
-  const button = pedal.firstElementChild;
-  const slider = pedal.lastElementChild;
-  let amount = 55;
-  slider.oninput = () => {
-    amount = slider.valueAsNumber || amount;
-    setPressed(button, slider.valueAsNumber > 0);
-  };
-  button.onclick = () => {
-    slider.value = slider.valueAsNumber ? 0 : amount;
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-  $('pedals').append(pedal);
-  return slider;
-});
+function updateAmp() {
+  const tone = currentTone();
+  const active = playbackAmp && !bypass && (tone.model || tone.cab > 1 || pedalKeys.some((id) => tone[id]));
+  for (const button of [$('openAmp'), $('stageAmp')]) {
+    button.classList.toggle('active', !!active);
+  }
+  setPressed($('ampBypass'), bypass);
+  for (const control of document.querySelectorAll('.amp-dials input')) {
+    control.disabled = !tone.model;
+  }
+  const match = matchedCab[tone.model];
+  $('ampCab').options[0].text = match === 1 ? tr('Matched') : tr('Matched') + ' · ' + cabinets[match];
+  for (const id of pedalKeys) {
+    const slider = toneControls[id];
+    setPressed(slider.parentElement.firstElementChild, tone[id] > 0);
+    if (tone[id]) {
+      slider.dataset.last = tone[id];
+    }
+  }
+  pedalGroups.forEach(([name, group], i) => {
+    const count = Object.keys(group).filter((id) => tone[id]).length;
+    const button = $('pedalGroups').children[i];
+    button.lastElementChild.textContent = count || '';
+    button.setAttribute('aria-label', tr(name) + ', ' + tr('{0} active', count));
+  });
+  const settings = bypass ? drySettings : toneParameters(tone);
+  playbackAmp?.port.postMessage($('dryPlayback').checked ? drySettings : settings);
+  liveInput?.amp?.port.postMessage(settings);
+}
+
+function showPedalGroup(index) {
+  pedalGroups.forEach(([, group], i) => {
+    setPressed($('pedalGroups').children[i], i === index);
+    for (const id of Object.keys(group)) {
+      toneControls[id].parentElement.hidden = i !== index;
+    }
+  });
+  $('echoControls').hidden = index !== 3;
+}
+
+function buildPedals() {
+  $('delayTime').dataset.unit = 'ms';
+  pedalGroups.forEach(([, group], i) => {
+    const tab = document.createElement('button');
+    tab.innerHTML = '<span></span><span aria-hidden="true"></span>';
+    tab.onclick = () => showPedalGroup(i);
+    $('pedalGroups').append(tab);
+    for (const id of Object.keys(group)) {
+      const pedal = document.createElement('div');
+      pedal.innerHTML = `<button aria-pressed="false"></button>
+        <span></span><input class="pedal-amount" type="range" value="0">`;
+      const button = pedal.firstElementChild;
+      const slider = pedal.lastElementChild;
+      toneControls[id] = slider;
+      button.onclick = () => {
+        slider.value = slider.valueAsNumber ? 0 : slider.dataset.last || 55;
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      if (rateRanges[id]) {
+        const [min, max, value] = rateRanges[id];
+        const label = document.createElement('label');
+        label.innerHTML = `<b></b><span></span>
+          <input type="range" min="${min}" max="${max}" step="0.01" value="${value}" data-unit="Hz">`;
+        toneControls[id + 'Rate'] = label.lastElementChild;
+        pedal.append(label);
+      }
+      $('pedals').append(pedal);
+    }
+  });
+  showPedalGroup(0);
+}
 
 function labelPedals() {
-  pedals.forEach((slider, i) => {
-    const name = tr(pedalNames[i]);
-    slider.parentElement.firstElementChild.textContent = name;
-    slider.setAttribute('aria-label', tr('{0} amount', name));
+  for (const [control, options] of [
+    [toneControls.model, ampVoices],
+    [toneControls.cab, cabinets]
+  ]) {
+    const selected = control.value || '0';
+    control.replaceChildren(...options.map((name, i) => new Option(tr(name), i)));
+    control.value = selected;
+  }
+  pedalGroups.forEach(([name, group], i) => {
+    $('pedalGroups').children[i].firstElementChild.textContent = tr(name);
+    for (const [id, key] of Object.entries(group)) {
+      const slider = toneControls[id];
+      const effect = tr(key);
+      slider.parentElement.firstElementChild.textContent = effect;
+      slider.setAttribute('aria-label', tr('{0} amount', effect));
+      if (rateRanges[id]) {
+        const rate = toneControls[id + 'Rate'];
+        rate.parentElement.firstElementChild.textContent = tr('Rate');
+        rate.setAttribute('aria-label', tr('{0} rate', effect));
+      }
+    }
   });
 }
-labelPedals();
+
+function ownTone() {
+  return savedTones[toneIndex - factoryTones.length];
+}
+
+function labelTones() {
+  const selected = toneMenu.value || '0';
+  const custom = new Option(tr('Custom tone'), 'custom');
+  custom.disabled = true;
+  toneMenu.replaceChildren(custom);
+  for (const [title, tones] of [
+    ['Factory tones', factoryTones],
+    ['My tones', savedTones]
+  ]) {
+    if (tones.length) {
+      const group = document.createElement('optgroup');
+      group.label = tr(title);
+      const factory = tones === factoryTones;
+      tones.forEach(({ name }, i) =>
+        group.append(new Option(factory ? tr(name) : name, factory ? i : i + factoryTones.length))
+      );
+      toneMenu.append(group);
+    }
+  }
+  toneMenu.value = selected;
+}
+
+function editToneName(open) {
+  $('toneForm').hidden = !open;
+  $('saveTone').setAttribute('aria-expanded', String(open));
+  if (!$('saveTone').disabled) {
+    $('toneNotice').textContent = '';
+  }
+  if (open) {
+    toneName.value = ownTone()?.name || '';
+    toneName.oninput();
+    toneName.select();
+  }
+}
+
+function selectTone(index) {
+  const length = factoryTones.length + savedTones.length;
+  toneIndex = (index + length) % length;
+  const { values } = factoryTones[toneIndex] ?? ownTone();
+  for (const [key, control] of Object.entries(toneControls)) {
+    control.value = values[key];
+    if (control.type === 'range') {
+      showLevel(control);
+      delete control.dataset.last;
+    }
+  }
+  const first = pedalGroups.findIndex(([, group]) => Object.keys(group).some((key) => values[key]));
+  showPedalGroup(Math.max(0, first));
+  toneMenu.value = toneIndex;
+  $('deleteTone').hidden = !ownTone();
+  $('resetTone').hidden = true;
+  editToneName(false);
+  bypass = false;
+  updateAmp();
+}
+
+function storeTones(next) {
+  localStorage.setItem(toneKey, JSON.stringify(next));
+  savedTones = next;
+  labelTones();
+}
+
+function toneStorageError() {
+  $('toneNotice').textContent = tr('Tone storage is unavailable in this browser.');
+}
+
+toneMenu.onchange = () => selectTone(Number(toneMenu.value));
+$('prevTone').onclick = () => selectTone(toneIndex - 1);
+$('nextTone').onclick = () => selectTone(toneIndex + 1);
+$('resetTone').onclick = () => {
+  selectTone(toneIndex);
+  toneMenu.focus();
+};
+$('saveTone').onclick = () => editToneName($('toneForm').hidden);
+$('cancelTone').onclick = () => {
+  editToneName(false);
+  $('saveTone').focus();
+};
+toneName.oninput = () => {
+  const name = toneName.value.trim().toLowerCase();
+  const exists = savedTones.some((entry) => entry.name.toLowerCase() === name);
+  $('storeTone').textContent = exists ? tr('Replace') : tr('Save');
+  $('storeTone').disabled = !name;
+};
+$('toneForm').onsubmit = (event) => {
+  event.preventDefault();
+  const name = toneName.value.trim();
+  if (!name) {
+    return;
+  }
+  try {
+    const rest = readTones().filter((entry) => entry.name.toLowerCase() !== name.toLowerCase());
+    storeTones([{ name, values: currentTone() }, ...rest]);
+    toneIndex = factoryTones.length;
+    toneMenu.value = toneIndex;
+    $('deleteTone').hidden = false;
+    $('resetTone').hidden = true;
+    editToneName(false);
+    $('toneNotice').textContent = tr('Saved “{0}”.', name);
+    toneMenu.focus();
+  } catch {
+    toneStorageError();
+  }
+};
+$('deleteTone').onclick = () => {
+  const { name } = ownTone();
+  if (window.confirm(tr('Delete “{0}”?', name))) {
+    try {
+      storeTones(readTones().filter((entry) => entry.name !== name));
+      selectTone(0);
+      toneMenu.focus();
+    } catch {
+      toneStorageError();
+    }
+  }
+};
 
 function translateAmp() {
   labelPedals();
+  labelTones();
+  updateAmp();
+  if ($('saveTone').disabled) {
+    toneStorageError();
+  }
   for (const slider of ampDialog.querySelectorAll('input[type="range"]')) {
     showLevel(slider);
   }
@@ -149,20 +349,33 @@ function translateAmp() {
   });
 }
 
+buildPedals();
+labelPedals();
+try {
+  savedTones = readTones();
+} catch {
+  $('saveTone').disabled = true;
+  toneStorageError();
+}
+labelTones();
+
 for (const slider of ampDialog.querySelectorAll('input[type="range"]')) {
   showLevel(slider);
-  slider.addEventListener('input', () => showLevel(slider));
 }
-$('ampSettings').oninput = () => {
-  bypass = false;
-  updateAmp();
-};
-ampModels.forEach((button, i) => {
-  button.onclick = () => {
-    ampModel = i;
+ampDialog.addEventListener('input', ({ target }) => {
+  if (target.type === 'range') {
+    showLevel(target);
+  }
+  if (target.closest('.amp-face, #pedals, #echoControls')) {
+    toneMenu.value = 'custom';
+    $('deleteTone').hidden = true;
+    $('resetTone').hidden = false;
+    if (!$('saveTone').disabled) {
+      $('toneNotice').textContent = '';
+    }
     bypass = false;
     updateAmp();
-  };
+  }
 });
 $('ampBypass').onclick = () => {
   bypass = !bypass;
@@ -173,6 +386,7 @@ $('playbackLevel').oninput = (e) => {
   playbackVolume.gain.setTargetAtTime(e.target.valueAsNumber / 100, context.currentTime, 0.01);
 };
 $('ampPreview').onclick = () => play('ampPreview');
+$('ampRiff').onclick = () => play('ampRiff');
 $('ampLoop').onclick = () => (backing ? stopLoop() : playLoop());
 $('stageAmp').onclick = $('openAmp').onclick = async () => {
   closeMenus();
@@ -190,7 +404,54 @@ $('stageAmp').onclick = $('openAmp').onclick = async () => {
   }
 };
 ampDialog.onclose = () => {
-  if (!ampDialog.open && liveInput && !liveInput.monitoring) {
+  if (ampDialog.open) {
+    return;
+  }
+  editToneName(false);
+  if (playback?.mode === 'ampRiff') {
+    stop();
+  }
+  if (liveInput && !liveInput.monitoring) {
     disconnectInput();
   }
 };
+
+// Two bars at 120 BPM in standard tuning. Reuse the dry take on every pass.
+let riffBuffer;
+async function ampRiffBuffer() {
+  if (riffBuffer) {
+    return riffBuffer;
+  }
+  const rate = context.sampleRate;
+  const take = new OfflineAudioContext(1, rate * 4, rate);
+  const riff = [
+    [0, [0, 2, 2], 0.26],
+    [0.375, [0], 0.11],
+    [0.5, [3], 0.12],
+    [0.75, [-1, 0], 0.18],
+    [1, [-1, 2], 0.16],
+    [1.25, [-1, -1, 0], 0.17],
+    [1.5, [-1, -1, 2], 0.36],
+    [2, [3, 5, 5], 0.28],
+    [2.375, [3, 5], 0.1],
+    [2.5, [5, 7, 7], 0.36],
+    [3, [0, 2, 2, 0], 0.96]
+  ];
+  for (const [time, frets, length] of riff) {
+    frets.forEach((fret, i) => {
+      if (fret < 0) {
+        return;
+      }
+      const note = take.createGain();
+      const start = 0.015 + time + i * 0.009;
+      const end = start + length;
+      note.gain.setValueAtTime(i === 0 ? 0.93 : 1, start);
+      note.gain.setValueAtTime(1, end - Math.min(0.08, length * 0.36));
+      note.gain.linearRampToValueAtTime(0, end - 0.016);
+      note.connect(take.destination);
+      pluck(take, note, tunings.Standard[i] + fret, start, i);
+    });
+  }
+  riffBuffer = await take.startRendering();
+  return riffBuffer;
+}

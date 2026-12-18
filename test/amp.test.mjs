@@ -11,8 +11,14 @@ const asset = (name) => {
 };
 const module = new WebAssembly.Module(asset('ampBytes'));
 const worklet = new Script(asset('ampWorklet').toString());
-const dry = [0, 0, 0, 0, 0, 0, 0];
-const wet = [2, 0.4, 0.6, 0.8, 0.4, 0.7, 0.3];
+const tones = readFileSync(new URL('../src/tones.js', import.meta.url), 'utf8');
+const { initialTone, toneParameters, ampVoices, matchedCab, pedalKeys, factoryTones, pedalGroups, cabinets } =
+  new Script(
+    tones + '\n({ initialTone, toneParameters, ampVoices, matchedCab, pedalKeys, factoryTones, pedalGroups, cabinets })'
+  ).runInNewContext();
+const settings = (values) => toneParameters({ ...initialTone, ...values });
+const dry = settings({});
+const wet = settings({ model: 2, wah: 80, grunge: 40, flanger: 70, tremolo: 30, delay: 60, time: 50, hall: 42 });
 
 function amp(settings, sampleRate = 48000) {
   let Processor;
@@ -29,33 +35,104 @@ function amp(settings, sampleRate = 48000) {
   return new Processor({ processorOptions: { module, settings } });
 }
 
-function render(processor, input, size = 128) {
-  const output = new Float32Array(input.length);
-  for (let start = 0; start < input.length; start += size) {
+function stereo(processor, input, size = 128, length = input.length) {
+  const channels = [new Float32Array(length), new Float32Array(length)];
+  for (let start = 0; start < length; start += size) {
     const end = start + size;
-    const block = output.subarray(start, end);
-    assert.equal(processor.process([[input.subarray(start, end)]], [[block]]), true);
+    const block = channels.map((channel) => channel.subarray(start, end));
+    const source = input ? [input.subarray(start, end)] : [];
+    assert.equal(processor.process([source], [block]), true);
   }
-  return output;
+  return channels;
 }
+const render = (processor, input, size) => stereo(processor, input, size)[0];
 
 const riff = Float32Array.from({ length: 8192 }, (_, i) => 0.15 * Math.sin(i * 0.046) + 0.08 * Math.sin(i * 0.11));
 
-test('The embedded amp keeps the original samples in Direct and changes the signal for every voice and pedal', () => {
+test('All amp models have distinct responses and a matching speaker cabinet', () => {
   assert.deepEqual(WebAssembly.Module.imports(module), []);
-  assert.deepEqual(render(amp(dry), riff), riff);
+  assert.deepEqual(stereo(amp(dry), riff), [riff, riff]);
   const sounds = [riff];
-  for (const settings of [
-    ...[1, 2, 3].map((model) => [model, 0.5, 0.5, 0, 0, 0, 0]),
-    ...[3, 4, 5, 6].map((pedal) => dry.with(pedal, 0.8))
-  ]) {
-    const samples = render(amp(settings), riff);
+  for (let model = 1; model < ampVoices.length; model++) {
+    const samples = render(amp(settings({ model })), riff);
     assert.ok(samples.every((x) => Number.isFinite(x) && Math.abs(x) <= 1));
+    assert.deepEqual(samples, render(amp(settings({ model, cab: matchedCab[model] })), riff));
     for (const other of sounds) {
       const difference = samples.reduce((sum, x, i) => sum + Math.abs(x - other[i]), 0) / samples.length;
-      assert.ok(difference > 0.005, settings.join(', '));
+      assert.ok(difference > 0.002, ampVoices[model]);
     }
     sounds.push(samples);
+  }
+  const boxes = cabinets.slice(1).map((_, i) => render(amp(settings({ model: 2, cab: i + 1 })), riff));
+  boxes.forEach((box, i) => boxes.slice(0, i).forEach((other) => assert.notDeepEqual(box, other)));
+});
+
+test('Each pedal affects its own signal and all presets have finite stereo output', () => {
+  const impulse = new Float32Array(24000);
+  impulse.set(riff);
+  for (const key of pedalKeys) {
+    const input = key === 'gate' ? impulse.map((x) => x / 500) : impulse;
+    const [left, right] = stereo(amp(settings({ [key]: 80 })), input);
+    assert.ok(
+      left.some((x, i) => Math.abs(input[i] - x) > 0.0001),
+      key
+    );
+    if (['delay', 'room', 'hall'].includes(key)) {
+      assert.ok(
+        right.some((x, i) => Math.abs(left[i] - x) > 0.0001),
+        key
+      );
+    }
+  }
+  for (const { name, values } of factoryTones) {
+    const parameters = toneParameters(values);
+    assert.equal(parameters.length, 28);
+    assert.ok(parameters.every(Number.isFinite), name);
+    for (const channel of stereo(amp(parameters), impulse)) {
+      assert.ok(channel.every((x) => Math.abs(x) < 1) && channel.some((x) => Math.abs(x) > 0.01), name);
+    }
+  }
+});
+
+test('The stereo delay alternates after input stops and channel reset discards the tail', () => {
+  const processor = amp(settings({ delay: 100, feedback: 80, time: 250 }));
+  render(processor, Float32Array.of(1));
+  const [left, right] = stereo(processor, null, 128, 24000);
+  assert.ok(left[11999] > 0.01 && right[11999] === 0);
+  assert.ok(right[23999] > 0.01);
+  processor.port.onmessage({ data: 'reset' });
+  for (const channel of stereo(processor, new Float32Array(32000))) {
+    assert.ok(channel.every((x) => x === 0));
+  }
+});
+
+test('The offline tone menu and pedal names are translated in every language', () => {
+  const messages = JSON.parse(page.match(/^const messages = (.+);$/m)[1]);
+  const labels = [
+    ...ampVoices,
+    ...cabinets.slice(0, 2),
+    ...factoryTones.map((t) => t.name),
+    ...pedalGroups.flatMap(([group, pedals]) => [group, ...Object.values(pedals)])
+  ];
+  for (const label of labels) {
+    assert.equal(Object.keys(messages[label] ?? {}).length, 6, label);
+  }
+});
+
+test('Saved tones round-trip every sound control and reject incomplete entries', () => {
+  let data = null;
+  const readTones = new Script(tones + '\nreadTones').runInNewContext({
+    localStorage: { getItem: () => data }
+  });
+  assert.equal(readTones().length, 0);
+  const values = { ...initialTone, model: 8, cab: 3, delay: 58, time: 570, feedback: 70, phaserRate: 1.2 };
+  data = JSON.stringify([{ name: 'Lead', values }]);
+  const [tone] = readTones();
+  assert.equal(tone.name, 'Lead');
+  assert.deepEqual(toneParameters(tone.values), toneParameters(values));
+  for (const change of [{ cab: 99 }, { model: -1 }, { time: '500' }, { bass: null }, { chorusRate: undefined }]) {
+    data = JSON.stringify([{ name: 'Lead', values: { ...values, ...change } }]);
+    assert.throws(readTones, /Invalid tone library/);
   }
 });
 
@@ -74,7 +151,7 @@ test('Bypass settles to dry, idle processors stay usable, and disconnect release
   processor.port.onmessage({ data: dry });
   const output = render(processor, riff);
   assert.deepEqual(output.subarray(600), riff.subarray(600));
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 90; i++) {
     assert.equal(processor.process([[]], [[new Float32Array(128)]]), true);
   }
   assert.deepEqual(render(processor, riff), riff);

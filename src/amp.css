@@ -41,11 +41,16 @@
   width: 12px;
 }
 #ampDialog {
-  width: min(574px, calc(100vw - 20px));
+  --amp-top: max(2dvh, (100dvh - 724px) / 2);
+  width: min(728px, calc(100vw - 20px));
   max-width: none;
-  max-height: 96dvh;
+  margin-block: var(--amp-top) auto;
+  max-height: calc(98dvh - var(--amp-top));
   padding: 20px 24px 22px;
   overscroll-behavior: contain;
+}
+#ampDialog:has(#liveControls:not([hidden])) {
+  --amp-top: max(2dvh, (100dvh - 898px) / 2);
 }
 #ampBypass {
   margin-left: auto;
@@ -83,43 +88,148 @@
     #49463f;
   box-shadow: inset 0 3px 6px #0008;
 }
-#ampModels,
-#pedals {
+.tone-picker,
+.tone-choices,
+#toneForm,
+.amp-selects,
+#echoControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tone-picker {
+  margin-bottom: 12px;
+}
+.tone-choices {
+  flex: 1;
+  min-width: 0;
+  gap: 0;
+  background: var(--paper);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.tone-choices button {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+}
+.tone-choices select {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-overflow: ellipsis;
+  border-inline: 1px solid var(--border);
+}
+#saveTone {
+  color: var(--accent-deep);
+  padding-inline: 6px;
+}
+#toneForm {
+  margin: 0 0 12px;
+}
+#toneName {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--tiny);
+  padding: 9px;
+}
+#toneNotice:not(:empty) {
+  margin: 0 0 10px;
+  color: var(--accent-deep);
+}
+.amp-selects label {
+  flex: 1;
+  min-width: 0;
+  color: #cecdc7;
+  font-size: 13px;
+  font-weight: 600;
+}
+.amp-selects select {
+  display: block;
+  width: 100%;
+  border: 1px solid #5c5b55;
+  color-scheme: dark;
+  background-color: #1b1b19;
+  color: #fffdf4;
+  min-height: 39px;
+  padding: 0 9px;
+  border-radius: 8px;
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+#ampModel {
+  color: #ff9969;
+}
+#pedalGroups,
+#pedals,
+.amp-dials {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
-#ampModels {
-  gap: 3px;
-  background: #161615;
-  border: 1px solid #44443f;
-  border-radius: 10px;
-  padding: 3px;
+#pedalGroups {
+  border-bottom: 1px solid var(--line);
+  margin-top: 8px;
+  gap: 0;
 }
-#ampModels button {
-  min-height: 36px;
-  border-radius: 7px;
+#pedalGroups button {
+  min-height: 42px;
   font-size: 15px;
-  color: #e4e4de;
+  gap: 6px;
+  white-space: normal;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
 }
-#ampModels button[aria-pressed='true'] {
-  background: var(--key);
-  color: var(--key-ink);
-  box-shadow: inset 0 1px 0 #ffffff57;
+#pedalGroups button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+#pedalGroups span:last-child:not(:empty) {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  background: var(--tint);
+  color: var(--accent-deep);
+  border-radius: 50%;
+  font-size: 12px;
 }
 .amp-dials {
-  display: flex;
-  gap: 28px;
-  margin-top: 14px;
+  gap: 18px;
+  margin-top: 12px;
 }
+#echoControls {
+  margin-top: 10px;
+  gap: 18px;
+}
+#pedals label,
+#echoControls label,
 .amp-dials label,
 #ampDialog .level {
+  min-width: 0;
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: 4px;
   font-weight: 650;
   font-size: 14px;
+}
+#pedals label {
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+  margin-top: 2px;
+  text-align: left;
+  font-size: 13px;
+}
+#pedals b {
+  font-weight: 600;
 }
 .amp-dials label:has(:disabled) {
   color: #b8b8b2;
@@ -181,16 +291,17 @@
   text-align: center;
   padding: 0 12px 3px;
 }
-#pedals > div:nth-child(2) {
+#pedals > div:nth-child(4n + 2) {
   --pedal: #b44014;
 }
-#pedals > div:nth-child(3) {
+#pedals > div:nth-child(4n + 3) {
   --pedal: #5656bd;
 }
-#pedals > div:nth-child(4) {
+#pedals > div:nth-child(4n) {
   --pedal: #9b426c;
 }
 #pedals button {
+  white-space: normal;
   width: calc(100% + 24px);
   margin: 0 -12px;
   min-height: 42px;
@@ -223,13 +334,13 @@
   #pedals > div {
     --pedal: #6ce0c0;
   }
-  #pedals > div:nth-child(2) {
+  #pedals > div:nth-child(4n + 2) {
     --pedal: #ff996f;
   }
-  #pedals > div:nth-child(3) {
+  #pedals > div:nth-child(4n + 3) {
     --pedal: #b9b5ff;
   }
-  #pedals > div:nth-child(4) {
+  #pedals > div:nth-child(4n) {
     --pedal: #f7a5cd;
   }
 }
@@ -303,8 +414,10 @@
   accent-color: var(--press);
 }
 @media (hover: hover) and (pointer: fine) {
-  #ampModels button:hover:not([aria-pressed='true']) {
-    background: #393936;
+  .tone-choices button:hover,
+  #pedalGroups button:hover {
+    background: var(--soft);
+    color: var(--ink);
   }
   #pedals button:hover,
   #ampBypass:hover {
@@ -316,6 +429,63 @@
     padding-inline: 10px;
   }
 }
+@media (max-width: 680px) {
+  #ampDialog {
+    padding: 14px;
+    --amp-top: 2dvh;
+    scroll-padding-bottom: 115px;
+  }
+  .amp-face {
+    padding: 10px 12px 0;
+  }
+  .amp-face::after {
+    margin-inline: -12px;
+  }
+  .amp-dials,
+  #pedals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-top: 10px;
+  }
+  .amp-dials {
+    row-gap: 0;
+  }
+  #pedals > div {
+    padding-inline: 10px;
+  }
+  #pedals button {
+    margin: 0 -10px;
+    width: calc(100% + 20px);
+    min-height: 34px;
+    font-size: 14px;
+  }
+  #pedalGroups button {
+    font-size: 14px;
+    gap: 3px;
+    min-height: 40px;
+  }
+  .amp-row.amp-transport {
+    position: sticky;
+    bottom: -14px;
+    background: var(--surface);
+    padding-block: 9px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 8px;
+    margin-top: 10px;
+  }
+  #ampDialog .level {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+  #ampDialog .action {
+    padding-inline: 8px;
+    font-size: 14px;
+    white-space: normal;
+    gap: 5px;
+  }
+}
 @media (max-width: 500px) {
   .listen button {
     min-width: 0;
@@ -323,91 +493,86 @@
     gap: 6px;
     font-size: 14px;
   }
-  #ampDialog {
-    padding: 14px;
-  }
-  .amp-face {
-    padding: 9px 10px 0;
-  }
-  .amp-face::after {
-    margin-inline: -10px;
-  }
-  #ampModels button,
   .listen button,
-  #ampDialog .action {
+  #pedals button {
     white-space: normal;
   }
-  #ampModels button {
-    font-size: 13px;
-  }
-  #pedals {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-  }
-  #pedals > div {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding-bottom: 0;
-  }
-  #pedals button {
-    justify-content: flex-start;
-    margin: 0 0 0 -12px;
-    width: auto;
-    padding-left: 12px;
-    min-height: 36px;
-    font-size: 14px;
-  }
-  #pedals input[type='range'] {
-    margin-top: -5px;
-  }
-  .amp-row:not(.live-row) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px 8px;
-    margin-top: 10px;
-  }
-  #ampDialog .level,
-  #monitorInput {
-    grid-column: 1 / -1;
-    margin-right: 0;
-  }
-  #ampDialog .action {
-    padding-inline: 8px;
-    font-size: 14px;
-  }
-  .input-selects {
+  .tone-picker {
     gap: 6px;
   }
-  .input-selects select {
-    padding-inline: 5px;
+  #saveTone span,
+  #ampDialog .amp-transport .icon {
+    display: none;
   }
-}
-@media (max-width: 420px) {
-  #pedals > div {
+  #saveTone,
+  #resetTone,
+  #deleteTone {
+    min-width: 36px;
+    margin: 0;
+  }
+  #pedalGroups button {
+    flex-direction: column;
+    font-size: 13px;
+    min-height: 50px;
+    overflow-wrap: anywhere;
+  }
+  #pedalGroups span:last-child {
     display: block;
+    min-height: 4px;
+  }
+  #pedalGroups span:last-child:not(:empty) {
+    font-size: 11px;
+    height: 15px;
   }
   #pedals button {
-    width: 100%;
-    justify-content: center;
-    padding-left: 0;
-    margin: 0;
-    min-height: 29px;
+    min-height: 31px;
   }
-  #pedals input[type='range'] {
+  #pedals label,
+  #echoControls label {
+    grid-template-columns: auto;
+    text-align: center;
+  }
+  #ampDialog #liveControls .amp-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .input-selects,
+  .amp-selects {
+    gap: 6px;
+  }
+  .amp-selects {
+    display: grid;
+    grid-template-columns: minmax(0, 29%) minmax(0, 1fr);
+  }
+  .amp-selects label {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  .amp-selects select {
     margin-top: 0;
+    min-height: 36px;
+  }
+  .input-selects select,
+  .amp-selects select {
+    padding-inline: 5px;
   }
 }
 @media (max-width: 355px) {
   .listen .icon {
     display: none;
   }
-  #pedals > div {
-    padding-inline: 8px;
+  .tone-choices button {
+    width: 32px;
   }
 }
 @media (max-height: 570px) {
+  .amp-row.amp-transport {
+    position: static;
+  }
   #stageAmp {
     min-height: 34px;
   }

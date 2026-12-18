@@ -72,6 +72,7 @@ const scripts = [
   'patterns',
   'songs',
   'songbook',
+  'tones',
   'amp',
   'input',
   'controls'

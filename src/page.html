@@ -296,24 +296,48 @@
       <button class="icon-btn" aria-label="Close amp and effects" data-dismiss>{{X}}</button>
     </div>
     <fieldset id="ampSettings" aria-label="Guitar sound" disabled>
+      <div class="tone-picker">
+        <div class="tone-choices">
+          <button id="prevTone" aria-label="Previous tone">{{ChevronLeft}}</button>
+          <select id="tonePreset" aria-label="Tone preset"></select>
+          <button id="nextTone" aria-label="Next tone">{{ChevronRight}}</button>
+        </div>
+        <button class="text-button" id="saveTone" aria-label="Save tone" aria-controls="toneForm" aria-expanded="false">{{Save}}<span>Save tone</span></button>
+        <button class="icon-btn" id="resetTone" aria-label="Reset tone" title="Reset tone" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.6 7"/></svg>
+        </button>
+        <button class="icon-btn" id="deleteTone" aria-label="Delete tone" hidden>{{Trash2}}</button>
+      </div>
+      <form id="toneForm" hidden>
+        <input id="toneName" placeholder="Tone name" aria-label="Tone name" required maxlength="48" autocomplete="off">
+        <button type="submit" id="storeTone" class="action primary">Save</button>
+        <button type="button" id="cancelTone" class="text-button">Cancel</button>
+      </form>
+      <p id="toneNotice" role="status"></p>
       <div class="amp-face">
-        <div id="ampModels" role="group" aria-label="Amp model">
-          <button aria-pressed="true">Direct</button>
-          <button aria-pressed="false">Clean</button>
-          <button aria-pressed="false">Crunch</button>
-          <button aria-pressed="false">High gain</button>
+        <div class="amp-selects">
+          <label>Amp<select id="ampModel" aria-label="Amp model"></select></label>
+          <label>Cabinet<select id="ampCab"></select></label>
         </div>
         <div class="amp-dials">
           <label>Gain<span></span><input type="range" id="ampGain" value="45"></label>
-          <label>Tone<span></span><input type="range" id="ampTone" value="55"></label>
+          <label>Bass<span></span><input type="range" id="ampBass" value="50"></label>
+          <label>Mids<span></span><input type="range" id="ampMids" value="50"></label>
+          <label>Treble<span></span><input type="range" id="ampTone" value="55"></label>
         </div>
       </div>
+      <div id="pedalGroups" role="group" aria-label="Pedal groups"></div>
       <div id="pedals" role="group" aria-label="Effects pedals"></div>
+      <div id="echoControls" hidden>
+        <label>Delay time<span></span><input type="range" id="delayTime" min="50" max="1000" step="5" value="375"></label>
+        <label>Feedback<span></span><input type="range" id="delayFeedback" value="42"></label>
+      </div>
     </fieldset>
-    <div class="amp-row">
+    <div class="amp-row amp-transport">
       <label class="level">Playback<span></span><input type="range" id="playbackLevel" value="100" disabled></label>
+      <button id="ampRiff" class="action primary" title="Loop the E minor riff at 120 BPM">{{Play}}<span>Play riff</span></button>
       <button id="ampPreview" class="action secondary">{{Play}}<span>Play chord</span></button>
-      <button id="ampLoop" class="action primary">{{Repeat2}}<span>Play loop</span></button>
+      <button id="ampLoop" class="action secondary">{{Repeat2}}<span>Play loop</span></button>
     </div>
     <p id="ampError" role="alert" hidden></p>
     <div class="amp-row live-row">
@@ -507,6 +531,8 @@
     <h3>Listen</h3>
     <p>Play all the strings together or arpeggiate from the sixth string to the first. Arpeggiate uses the chosen step’s picking style when available. Press the same button again to stop.</p>
     <h3>Shape your sound</h3>
+    <p>Choose a tone and play the E minor riff to compare sounds. Change the amp, cabinet, or EQ while it plays. Save tone keeps a named copy in this browser.</p>
+    <p>Open a pedal group to adjust its effects. Tap a pedal name to switch it on or off. Effects in other groups keep playing.</p>
     <p>Open Amp to try a model or switch on a pedal. Direct skips the amp. Bypass lets you compare the original sound with the whole chain. Auto-wah follows your attack.</p>
     <p>For live guitar, plug in headphones first. Choose Connect input, allow audio access, then select an input and channel. Check the meter and start monitoring at a low level. Disconnect releases the input.</p>
     <p class="shortcuts"><kbd>/</kbd> Search <kbd>Space</kbd> Play <kbd>Esc</kbd> Stop</p>

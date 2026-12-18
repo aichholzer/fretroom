@@ -3,6 +3,7 @@ let playback = null;
 const audioLabels = {
   together: 'Play chord',
   ampPreview: 'Play chord',
+  ampRiff: 'Play riff',
   arpeggio: 'Arpeggiate',
   runScale: 'Play scale',
   previewOrder: 'Preview'
@@ -76,7 +77,8 @@ async function audioReady() {
 }
 
 async function play(mode, selection) {
-  if (mode === 'together' || mode === 'arpeggio' || mode === 'ampPreview') {
+  const riff = mode === 'ampRiff';
+  if (mode === 'together' || mode === 'arpeggio' || mode === 'ampPreview' || riff) {
     stopLoop();
   }
   const preview = mode === 'songChord';
@@ -102,7 +104,7 @@ async function play(mode, selection) {
   } else {
     sequence = (preview ? selection : shape).flatMap((f, i) => (f < 0 ? [] : [{ i, f }]));
   }
-  if (!sequence.length) {
+  if (!riff && !sequence.length) {
     return;
   }
   const run = (playback = { mode, timers: [], sources: [] });
@@ -113,6 +115,21 @@ async function play(mode, selection) {
     }
     const output = (run.output = context.createGain());
     output.connect(guitarOutput());
+    if (riff) {
+      run.stopLabel = 'Stop riff';
+      labelAudio(mode);
+      const buffer = await ampRiffBuffer();
+      if (run !== playback) {
+        return;
+      }
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(output);
+      run.sources.push(source);
+      source.start();
+      return;
+    }
     const start = context.currentTime + 0.045;
     const spacing = ordered ? 30 / tempo : mode === 'runScale' ? 0.32 : mode === 'arpeggio' ? 0.24 : 0;
     run.stopLabel =
@@ -177,6 +194,9 @@ async function play(mode, selection) {
       }
     };
   } catch {
+    if (run !== playback) {
+      return;
+    }
     stop();
     error('Audio is unavailable. Open this page in a browser with Web Audio enabled.');
   }

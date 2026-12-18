@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0 (2026-12-18)
+
+### Added
+
+- Choose from nine amp models and five speaker cabinets, adjust the three-band EQ, and combine 16 pedals. Stereo delay alternates between channels. Room and hall reverbs have separate controls.
+- Compare 15 presets over a looping E minor riff or your own progression. Save, replace, and delete personal tones in the browser.
+
+### Changed
+
+- Switching live channels or stopping monitoring clears the effects history.
+
 ## 1.6.0 (2026-12-18)
 
 ### Added

@@ -8,7 +8,7 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.6.0](https://github.com/aichholzer/fretroom/releases/tag/v1.6.0) includes all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. The website and download use the same file. Open it in a browser to practise offline. [Release history](CHANGELOG.md)
+[Version 1.7.0](CHANGELOG.md) includes all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
 
 ## Choose a language
 
@@ -26,11 +26,23 @@ Search by symbol or by name in the selected language. For example, try `La menor
 
 ## Try the amp and pedals
 
-Open **Amp** beside **Arpeggiate** or in **Practice**. Choose **Crunch**, tap **Flanger**, and play a chord or a loop. Adjust the sound as it plays. **Bypass** switches the whole chain off and back on.
+Open **Amp** beside **Arpeggiate** or in **Practice**. Choose **Play riff** and use the arrows beside the tone name to audition all 15 presets. The same two bars loop at 120 BPM in standard tuning. An E minor pentatonic run connects E5 to G5, A5, and Em. Closing the panel stops the riff. Your progression and tuning stay intact.
 
-- **Direct** keeps the original guitar sound and lets you use the pedals alone. **Clean**, **Crunch**, and **High gain** model different amounts of preamp distortion, midrange response, and speaker roll-off. **Gain** sets how hard you drive the amp. **Tone** sets the brightness.
-- **Auto-wah** follows the strength of each pick. **Grunge** adds distortion and cuts the mids. After the amp, **Flanger** mixes in a short, moving delay and **Tremolo** pulses the volume. Tap a pedal name to toggle it or drag its slider to set the amount.
-- **Playback** sets the volume of Fretroom’s guitar. The count-in stays dry. Sound settings last until you reload the page.
+Try **Clean wah**, **Crunch flanger**, and **Seattle grunge** back to back. Switch to **Arena lead** or **Ambient guitar** with headphones to hear the repeats alternate between your ears. **Bypass** compares your tone with the original guitar.
+
+Choose **Direct** to skip the amp, or pick Clean, Crunch, High gain, Jazz, Tweed, Chime, British stack, Modern metal, or Bass amp. Set the gain and three-band EQ. **Matched** pairs each amp with a cabinet. Try a 1×12, 2×12, 4×10, 4×12, or 8×10, or select **Off** to hear the amp alone.
+
+Tap a pedal name to switch it on or off. Drag the slider to set the amount. The number beside each group shows how many pedals are on. All four groups play together.
+
+| Signal order | Pedals |
+| --- | --- |
+| Dynamics | Noise gate, compressor, auto-wah, octave up |
+| Drive | Boost, overdrive, grunge, fuzz |
+| Amp and cabinet | Gain, bass, mids, treble |
+| Modulation | Classic chorus, flanger, phaser, tremolo. Each has its own rate in Hz. |
+| Ambience | Slapback, stereo delay with adjustable time and feedback, room reverb, hall reverb |
+
+Choose **Save tone** and enter a name to keep a sound under **My tones** in this browser. Use **Replace** to update an existing name. **Reset tone** discards edits and restores the selected preset. Presets leave the playback level, live input, and monitoring settings alone. **Playback** sets Fretroom’s guitar volume. The count-in stays dry.
 
 ### Play through an audio interface
 
@@ -145,7 +157,7 @@ The English text in the page, scripts, and song catalogue supplies the keys in [
 
 ### Rebuild the amp
 
-The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
+The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs) or [space.rs](src/space.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
 
 ```sh
 rustup target add wasm32-unknown-unknown

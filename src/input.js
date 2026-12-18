@@ -30,6 +30,12 @@ function monitorLevel() {
 
 function setMonitoring(on) {
   if (liveInput?.volume) {
+    // Keep unmonitored audio out of the delay lines, including on channel changes.
+    liveInput.meter.disconnect();
+    liveInput.amp.port.postMessage('reset');
+    if (on) {
+      liveInput.meter.connect(liveInput.amp);
+    }
     liveInput.monitoring = on;
     monitorLevel();
   }
@@ -134,7 +140,6 @@ async function connectInput(deviceId) {
     session.volume.gain.value = 0;
     session.source.connect(session.splitter);
     selectInputChannel();
-    session.meter.connect(session.amp);
     session.amp.connect(session.volume);
     session.volume.connect(context.destination);
     $('monitorLevel').value = $('monitorLevel').defaultValue;

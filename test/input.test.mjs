@@ -14,6 +14,15 @@ function inputPage() {
   const $ = (id) => (controls[id] ??= { add() {}, replaceChildren() {} });
   const events = {};
   const node = () => ({ connect() {}, disconnect() {} });
+  const resets = [];
+  const meter = {
+    connect(amp) {
+      this.output = amp;
+    },
+    disconnect() {
+      this.output = null;
+    }
+  };
   const gain = {
     value: 1,
     setTargetAtTime(value) {
@@ -43,21 +52,38 @@ function inputPage() {
     navigator: { mediaDevices },
     context: {
       createGain: () => ({ ...node(), gain }),
-      createAnalyser: node,
+      createAnalyser: () => meter,
       createMediaStreamSource: node,
       createChannelSplitter: node
     },
     Option: class {},
     ampDialog: { open: false },
-    createAmp: () => ({ ...node(), port: { postMessage() {} } }),
+    createAmp: () => ({ ...node(), port: { postMessage: (value) => resets.push(value) } }),
     cancelAnimationFrame() {},
     audioReady() {},
     setPressed() {},
     showLevel() {},
     updateAmp() {}
   });
-  return { $, gain, track, stream, events, mediaDevices };
+  return { $, gain, track, stream, events, mediaDevices, meter, resets };
 }
+
+test('Unmonitored input stays out of the amp and switching channels clears the delay lines', async () => {
+  const { $, meter, resets } = inputPage();
+  await $('connectInput').onclick();
+  assert.equal(meter.output, null);
+  $('monitorInput').onclick();
+  assert.ok(meter.output);
+  resets.length = 0;
+  $('monitorInput').onclick();
+  assert.equal(meter.output, null);
+  assert.deepEqual(resets, ['reset']);
+  $('monitorInput').onclick();
+  resets.length = 0;
+  $('inputChannel').onchange();
+  assert.equal(meter.output, null);
+  assert.deepEqual(resets, ['reset']);
+});
 
 test('Monitoring needs an explicit start on each channel and disconnect stops the track', async () => {
   const { $, gain, track } = inputPage();
