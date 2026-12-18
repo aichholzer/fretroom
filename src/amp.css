@@ -144,6 +144,44 @@
   margin: 0 0 10px;
   color: var(--accent-deep);
 }
+.amp-kind,
+#namDetails,
+#namSource {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.amp-kind {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.amp-kind .switch {
+  background: #191a19;
+}
+.amp-kind .switch button {
+  color: #ddddd7;
+}
+.amp-kind .switch button[aria-pressed='true'] {
+  background: #ff854f;
+  color: #241306;
+}
+#namDetails {
+  margin-top: 10px;
+  justify-content: space-between;
+  color: #e4e2dc;
+  font-size: 13px;
+}
+#namSource {
+  cursor: pointer;
+  font-size: 14px;
+}
+#namCab {
+  accent-color: #ff854f;
+  margin: 0;
+  width: 17px;
+  height: 17px;
+}
 .amp-selects label {
   flex: 1;
   min-width: 0;
@@ -151,7 +189,8 @@
   font-size: 13px;
   font-weight: 600;
 }
-.amp-selects select {
+.amp-selects select,
+#rigCab {
   display: block;
   width: 100%;
   border: 1px solid #5c5b55;
@@ -169,6 +208,16 @@
 #ampModel {
   color: #ff9969;
 }
+#ampDialog #rigCab {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #f5e8cf;
+}
+.amp-dials label {
+  overflow-wrap: anywhere;
+}
+#loadNAM,
 #loadIR {
   align-self: end;
   min-height: 39px;
@@ -179,6 +228,10 @@
   color: #fffdf4;
   font-size: 14px;
 }
+#loadNAM {
+  min-height: 35px;
+}
+#loadNAM .icon,
 #loadIR .icon,
 #captureBar .icon {
   width: 17px;
@@ -246,9 +299,11 @@
   outline: 3px solid var(--accent);
   border-radius: 5px;
 }
+#namStatus:empty,
 #irStatus:empty {
   display: none;
 }
+#namStatus,
 #irStatus {
   margin-top: 10px;
   font-size: 14px;
@@ -505,6 +560,7 @@
   accent-color: var(--press);
 }
 @media (hover: hover) and (pointer: fine) {
+  #loadNAM:hover,
   #loadIR:hover,
   .capture-choices button:hover {
     background: #4f4e49;
@@ -595,6 +651,31 @@
   }
 }
 @media (max-width: 500px) {
+  .amp-face:has(#ampNeural[aria-pressed='true']) .amp-dials label {
+    grid-template-columns: 1fr;
+  }
+  .amp-face:has(#ampNeural[aria-pressed='true']) .amp-dials label span {
+    color: #e0ded8;
+  }
+  .amp-kind .switch button,
+  #loadNAM {
+    padding-inline: 7px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .amp-kind .switch {
+    flex: 1;
+  }
+  .amp-kind .switch button {
+    flex: 1;
+  }
+  #ampDialog #rigCab {
+    margin: 0;
+    grid-column: 2 / -1;
+  }
+  .amp-selects label:has(#ampCab[hidden]) {
+    grid-column: 1 / -1;
+  }
   .listen button {
     min-width: 0;
     padding-inline: 7px;

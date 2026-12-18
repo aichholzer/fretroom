@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { songbook, songIndex } from './src/catalogue.mjs';
 
 const read = (name, encoding = 'utf8') => readFileSync(new URL('./src/' + name, import.meta.url), encoding);
@@ -76,10 +77,12 @@ const scripts = [
   'patterns',
   'songs',
   'songbook',
+  'nam',
   'tones',
   'routing',
   'ir',
   'captures',
+  'neural-amps',
   'amp',
   'input',
   'pedalboard',
@@ -107,9 +110,34 @@ for (const file of readdirSync(new URL('./src/assets/cabinets/', import.meta.url
     cabinetFiles[file.slice(0, -4)] = read('assets/cabinets/' + file, 'base64');
   }
 }
+// Store the shared A2-Lite architecture once and pack only the coefficients per capture.
+const neuralFiles = {};
+const namLayers = JSON.parse(read('assets/neural/jvm.nam')).config.layers;
+for (const file of readdirSync(new URL('./src/assets/neural/', import.meta.url)).sort()) {
+  if (!file.endsWith('.nam')) {
+    continue;
+  }
+  const model = JSON.parse(read('assets/neural/' + file));
+  if (
+    model.sample_rate !== 48000 ||
+    model.architecture !== 'WaveNet' ||
+    model.version !== '0.7.0' ||
+    model.config.head !== null ||
+    !isDeepStrictEqual(model.config.layers, namLayers) ||
+    model.weights.length !== 1871 ||
+    !model.weights.every((n) => Number.isFinite(n) && Math.abs(n) <= 16)
+  ) {
+    throw new Error('Unsupported neural capture ' + file);
+  }
+  const bytes = Buffer.alloc(model.weights.length * 4);
+  model.weights.forEach((x, i) => bytes.writeFloatLE(x, 4 * i));
+  neuralFiles[file.slice(0, -4)] = bytes.toString('base64');
+}
 const js = [
   'const messages = ' + JSON.stringify(messages).replaceAll('<', '\\u003c') + ';',
   'const songbook = ' + data + ';',
+  'const namLayers = ' + JSON.stringify(namLayers).replaceAll('<', '\\u003c') + ';',
+  'const neuralFiles = ' + JSON.stringify(neuralFiles).replaceAll('<', '\\u003c') + ';',
   'const cabinetFiles = ' + JSON.stringify(cabinetFiles).replaceAll('<', '\\u003c') + ';',
   "const ampBytes = '" + read('assets/amp.wasm', 'base64') + "';",
   "const ampWorklet = 'data:text/javascript;base64," + read('amp-worklet.js', 'base64') + "';",
@@ -117,7 +145,13 @@ const js = [
 ].join('\n');
 const icons = read('assets/icons.svg').trim();
 const brand = read('assets/favicon.svg').trim();
-const notices = ['Lucide-LICENSE.txt', 'Hanken-Grotesk-LICENSE.txt', 'cabinets/SOURCES.md']
+const notices = [
+  'Lucide-LICENSE.txt',
+  'Hanken-Grotesk-LICENSE.txt',
+  'cabinets/SOURCES.md',
+  'neural/SOURCES.md',
+  'neural/VoLum-LICENSE.txt'
+]
   .map((name) => read('assets/' + name))
   .join('\n');
 const page = read('page.html')

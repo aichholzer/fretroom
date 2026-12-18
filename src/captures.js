@@ -46,6 +46,7 @@ let irRequest = 0;
 let cachedIR;
 const nodeImpulses = new WeakMap();
 const nodeRoutes = new WeakMap();
+const nodeModels = new WeakMap();
 
 function validCapture(ir) {
   if (typeof ir === 'string') {
@@ -66,22 +67,25 @@ function cabinetImpulse(ir) {
 }
 
 // Only a cabinet change requires copying taps and rebuilding the filter.
-function sendTone(node, settings, impulse, routing) {
+function sendTone(node, settings, impulse, routing, neural) {
   if (!node) {
     return;
   }
   const changedIR = nodeImpulses.get(node) !== impulse;
   const changedRoute = routing && nodeRoutes.get(node) !== routing;
-  if (!changedIR && !changedRoute) {
+  const changedModel = nodeModels.get(node) !== neural;
+  if (!changedIR && !changedRoute && !changedModel) {
     node.port.postMessage(settings);
   } else {
     node.port.postMessage({
       settings,
+      neural: changedModel ? neural : undefined,
       impulse: changedIR ? impulse : undefined,
       routing: changedRoute ? routeBytes(routing) : undefined
     });
     nodeImpulses.set(node, impulse);
     nodeRoutes.set(node, routing);
+    nodeModels.set(node, neural);
   }
 }
 
@@ -152,6 +156,7 @@ $('irFile').onchange = async (event) => {
   if (!file) {
     return;
   }
+  cancelNAMLoad();
   cancelIRLoad();
   const request = irRequest;
   const invalid = () => {

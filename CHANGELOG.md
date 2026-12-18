@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0 (2026-12-19)
+
+### Added
+
+- Play through five neural amp captures, including the same Ampete lead channel with and without a V30 cabinet. The amp remains movable on the pedalboard and works on the backing and live guitar paths.
+- Import compatible 48 kHz NAM 0.7 A2-Lite WaveNet files, adjust input trim, and save the capture with a tone. Cabinet-inclusive profiles bypass the separate speaker stage.
+
 ## 1.10.0 (2026-12-18)
 
 ### Added

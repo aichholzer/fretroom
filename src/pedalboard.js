@@ -146,7 +146,7 @@ function chooseStage(key) {
   const name = tr(stageNames[key]);
   $('patchPath').hidden = !pedalRoute.parallel;
   $('patchPath').value = lane;
-  $('patchSelection').textContent = isAmp ? tr(ampVoices[Number($('ampModel').value)]) : name;
+  $('patchSelection').textContent = isAmp ? ampDisplayName() : name;
   $('patchAmpSettings').hidden = !isAmp;
   $('patchAmount').hidden = isAmp;
   if (!isAmp) {
@@ -182,7 +182,7 @@ function syncPedalboard(tone) {
     const active = key === 'amp' ? !!(tone.model || tone.ir || tone.cab > 1) : !!tone[key];
     const value = key === 'amp' ? tone.gain : tone[key];
     if (key === 'amp') {
-      unit.querySelector('.patch-name').textContent = tr(ampVoices[tone.model]);
+      unit.querySelector('.patch-name').textContent = ampDisplayName();
     } else {
       setPressed(unit.querySelector('.patch-stomp'), active);
       unit.querySelector('.patch-dial').style.transform = 'rotate(' + (value * 2.7 - 135) + 'deg)';

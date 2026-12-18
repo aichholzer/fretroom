@@ -224,6 +224,16 @@ impl Router {
         }
     }
 
+    pub(super) fn set_neural(&mut self, weights: &[f32], input: f32, output: f32, playing: bool) {
+        for (i, board) in self.boards.iter_mut().enumerate() {
+            let running = playing && (i == self.active || self.remaining > 0);
+            board.voices[0].neural.set(weights, input, output, running);
+            board.voices[1]
+                .neural
+                .set(weights, input, output, running && board.patch.stereo);
+        }
+    }
+
     pub(super) fn sample(&mut self, input: f32, tone: &Tone) -> Stereo {
         let current = self.boards[self.active].sample(input, tone);
         if self.remaining == 0 {

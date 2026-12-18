@@ -8,7 +8,7 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.10.0](CHANGELOG.md) includes the pedalboard, amp and cabinet recordings, chord wheel, Songwriter, all seven languages, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
+[Version 1.11.0](CHANGELOG.md) includes neural amp captures, the pedalboard, cabinet recordings, chord wheel, Songwriter, all seven languages, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
 
 The fretboard sits directly below the current chord, with the progression editor underneath. On screens wider than 1280 pixels, compare voicings alongside the editor. At 1280 pixels and below, scroll down to **Voicings** or use the shortcut in a progression.
 
@@ -45,6 +45,18 @@ Tap a pedal name to switch it on or off. Drag the slider to set the amount. The 
 | Ambience | Slapback, stereo delay with adjustable time and feedback, room reverb, hall reverb |
 
 Choose **Save tone** and enter a name to keep a sound under **My tones** in this browser. Use **Replace** to update an existing name. **Reset tone** discards edits and restores the selected preset. Presets leave the playback level, live input, and monitoring settings alone. **Playback** sets Fretroom’s guitar volume. The count-in stays dry.
+
+### Play through a neural capture
+
+Open **Amp → Neural → Play riff**. Switch between the Supro 1970RK clean, Marshall JVM crunch, and Mesa Dual Rectifier heavy captures. For a cabinet comparison, switch from **Ampete One · Lead** to **Ampete One · Lead + V30**. The second recording already includes the speaker. Fretroom automatically skips its separate cabinet and microphone filter.
+
+Each capture represents the amp at a particular setting. **Input trim** changes how hard you drive it, from −18 dB to +18 dB around the calibrated level. Start at 0 dB. Bass, mids, and treble adjust the signal after the neural model. Set all three to 50% for neutral EQ. Choose **Modelled** to return to the original amp voices.
+
+**Load NAM** opens a local `.nam` file up to 2 MB. Fretroom supports the 48 kHz NAM 0.7 A2-Lite WaveNet layout used by the [bundled models](src/assets/neural/SOURCES.md), including that submodel inside a compatible multi-size capture. Other layouts such as A2-Full alone, older WaveNets, and LSTM are unsupported. An incompatible file leaves the current sound unchanged.
+
+Check **Includes cabinet and mic** for a complete rig. When the file does not identify the signal path, the box starts checked. Clear it for an amp alone and choose a cabinet. **Save tone** stores the selected weights, calibration, and settings locally. The source file stays on this device.
+
+The Rust engine runs each capture at 48 kHz. It converts other device rates during playback. For the closest match to the reference render, use a 48 kHz audio interface.
 
 ### Wire the pedalboard
 
@@ -199,7 +211,7 @@ The English text in the page, scripts, and song catalogue supplies the keys in [
 
 ### Rebuild the amp
 
-The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs), [routing.rs](src/routing.rs), [cabinet.rs](src/cabinet.rs), or [space.rs](src/space.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
+The regular build embeds [amp.wasm](src/assets/amp.wasm) and packs the neural weights into the page. After editing [amp.rs](src/amp.rs), [neural.rs](src/neural.rs), [routing.rs](src/routing.rs), [cabinet.rs](src/cabinet.rs), or [space.rs](src/space.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -213,6 +225,8 @@ node --test
 Commit the rebuilt `src/assets/amp.wasm` and `index.html` together. The optional `--wasm --check` compares compiler output byte for byte. Use the same Rust version for both builds.
 
 ## Licence
+
+The [neural capture credits](src/assets/neural/SOURCES.md) cover the RATLab’s [Puke Amp Asset Library](https://puke.studio/) (CC BY 4.0) and Lum’s [VoLum profiles](https://github.com/guitarlum/VoLum) (MIT). Fretroom extracts and packs the A2-Lite model from each original capture.
 
 The [cabinet recording credits and preparation notes](src/assets/cabinets/SOURCES.md) cover Jester Dyne Productions’ Emerald and Brutal packs (CC0) and [Dark Days’ Mesa 2×12 V30](https://darkdays.net/) (© 2026 Dark Days, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The responses have been trimmed, faded, and level-matched.
 

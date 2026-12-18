@@ -354,12 +354,25 @@
         <span class="sr-only" id="patchNotice" role="status"></span>
       </section>
       <div class="amp-face">
+        <div class="amp-kind">
+          <div class="switch" role="group" aria-label="Amp type">
+            <button id="ampClassic" aria-pressed="true">Modelled</button>
+            <button id="ampNeural" aria-pressed="false">Neural</button>
+          </div>
+          <button id="loadNAM" title="Load a neural amp capture">{{Upload}}Load NAM</button>
+          <input type="file" id="namFile" accept=".nam" hidden>
+        </div>
         <div class="amp-selects">
           <label>Amp<select id="ampModel" aria-label="Amp model"></select></label>
-          <label>Cabinet<select id="ampCab"></select></label>
+          <label>Cabinet<select id="ampCab"></select><span id="rigCab" hidden>Cabinet included</span></label>
           <button id="loadIR" aria-label="Load cabinet IR from WAV" title="Load cabinet IR from WAV">{{Upload}}<span>Load IR</span></button>
           <input id="irFile" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
         </div>
+        <div id="namDetails" hidden>
+          <span id="namLabel"></span>
+          <label id="namSource" hidden><input type="checkbox" id="namCab">Includes cabinet and mic</label>
+        </div>
+        <p id="namStatus" role="status"></p>
         <div id="captureBar" hidden>
           <div class="capture-detail">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -639,6 +652,13 @@
     <p>Open a pedal group to adjust its effects. Tap a pedal name to switch it on or off. Effects in other groups keep playing.</p>
     <p>Open Amp to try a model or switch on a pedal. Direct skips the amp. Bypass lets you compare the original sound with the whole chain. Auto-wah follows your attack.</p>
     <p>For live guitar, plug in headphones first. Choose Connect input, allow audio access, then select an input and channel. Check the meter and start monitoring at a low level. Disconnect releases the input.</p>
+    <h3>Neural amp modelling</h3>
+    <p>Select Neural and play the riff to compare recorded amps. Input trim changes the level going into the capture. The EQ comes after the capture.</p>
+    <p>A full rig already includes the cabinet. For imported files, check Includes cabinet and mic if the recording contains both.</p>
+    <p>Load NAM accepts 48 kHz A2-Lite WaveNet models, including compatible multi-size files. Save tone keeps the selected model in this browser.</p>
+    <h3>Amp captures</h3>
+    <p class="ir-credits"><a href="https://puke.studio/" target="_blank" rel="noopener noreferrer">the RATLab</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+    <p class="ir-credits"><a href="https://github.com/guitarlum/VoLum" target="_blank" rel="noopener noreferrer">VoLum</a> · <a href="https://github.com/guitarlum/VoLum/blob/79c19374ca3399151144505ce28155772c9b3445/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a></p>
     <h3>Cabinet recordings</h3>
     <p class="ir-credits"><a href="https://www.jester-dyne-productions.com/emerald-ir-pack/" target="_blank" rel="noopener noreferrer" lang="en">Jester Dyne · Emerald</a> · <a href="https://www.jester-dyne-productions.com/brutal-ir-pack/" target="_blank" rel="noopener noreferrer" lang="en">Brutal</a> · CC0</p>
     <p class="ir-credits"><a href="https://darkdays.net/" target="_blank" rel="noopener noreferrer" lang="en">Dark Days · Mesa 2×12 V30</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>

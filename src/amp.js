@@ -24,15 +24,18 @@ function ampSettings() {
 }
 
 function createAmp() {
-  const impulse = bypass ? null : cabinetImpulse(currentTone().ir);
+  const tone = currentTone();
+  const impulse = bypass ? null : cabinetImpulse(tone.ir);
+  const neural = bypass ? null : neuralModel(tone.neural);
   const node = new AudioWorkletNode(context, 'guitar-amp', {
     channelCount: 1,
     channelCountMode: 'explicit',
     outputChannelCount: [2],
-    processorOptions: { module: ampModule, settings: ampSettings(), impulse, routing: routeBytes(pedalRoute) }
+    processorOptions: { module: ampModule, settings: ampSettings(), impulse, routing: routeBytes(pedalRoute), neural }
   });
   nodeImpulses.set(node, impulse);
   nodeRoutes.set(node, pedalRoute);
+  nodeModels.set(node, neural);
   node.onprocessorerror = ampUnavailable;
   return node;
 }
@@ -95,6 +98,14 @@ function currentTone() {
     tone.cab = 1;
     tone.ir = $('ampCab').value === 'custom' ? customIR : $('ampMic').value;
   }
+  if (!Number.isFinite(tone.model)) {
+    tone.model = 10;
+    tone.neural = selectedNeural();
+    if (neuralProfile(tone.neural).cab === 1) {
+      tone.cab = 0;
+      delete tone.ir;
+    }
+  }
   tone.routing = pedalRoute;
   return tone;
 }
@@ -126,7 +137,7 @@ function updateAmp() {
   for (const control of document.querySelectorAll('.amp-dials input')) {
     control.disabled = !tone.model;
   }
-  const match = matchedCab[tone.model];
+  const match = updateCaptureMode(tone);
   $('ampCab').options[0].text = match === 1 ? tr('Matched') : tr('Matched') + ' · ' + cabinets[match];
   for (const id of pedalKeys) {
     const slider = toneControls[id];
@@ -143,9 +154,10 @@ function updateAmp() {
   });
   const settings = bypass ? drySettings : toneParameters(tone);
   const impulse = bypass ? null : cabinetImpulse(tone.ir);
+  const neural = bypass ? null : neuralModel(tone.neural);
   const dry = $('dryPlayback').checked;
-  sendTone(playbackAmp, dry ? drySettings : settings, dry ? null : impulse, pedalRoute);
-  sendTone(liveInput?.amp, settings, impulse, pedalRoute);
+  sendTone(playbackAmp, dry ? drySettings : settings, dry ? null : impulse, pedalRoute, dry ? null : neural);
+  sendTone(liveInput?.amp, settings, impulse, pedalRoute, neural);
   syncPedalboard(tone);
 }
 
@@ -192,9 +204,7 @@ function buildPedals() {
 }
 
 function labelPedals() {
-  const selected = toneControls.model.value || '0';
-  toneControls.model.replaceChildren(...ampVoices.map((name, i) => new Option(tr(name), i)));
-  toneControls.model.value = selected;
+  fillAmpMenu(Number(toneControls.model.value), selectedNeural());
   labelCabinets();
   pedalGroups.forEach(([name, group], i) => {
     $('pedalGroups').children[i].firstElementChild.textContent = tr(name);
@@ -253,11 +263,16 @@ function editToneName(open) {
 
 function selectTone(index) {
   cancelIRLoad();
+  cancelNAMLoad();
   const length = factoryTones.length + savedTones.length;
   toneIndex = (index + length) % length;
   const { values } = factoryTones[toneIndex] ?? ownTone();
   pedalRoute = values.routing ?? standardRoute();
+  fillAmpMenu(values.model, values.neural);
   for (const [key, control] of Object.entries(toneControls)) {
+    if (key === 'model') {
+      continue;
+    }
     control.value = values[key];
     if (control.type === 'range') {
       showLevel(control);
@@ -340,13 +355,13 @@ function translateAmp() {
   labelPedals();
   labelTones();
   labelPedalboard();
-  updateAmp();
   if ($('saveTone').disabled) {
     toneStorageError();
   }
   for (const slider of ampDialog.querySelectorAll('input[type="range"]:not(#pedalboard *)')) {
     showLevel(slider);
   }
+  updateAmp();
   if (!$('ampError').hidden) {
     $('ampError').textContent = tr(unavailableMessage);
   }
@@ -380,7 +395,7 @@ ampDialog.addEventListener('input', ({ target }) => {
   if (target.type === 'range' && !target.closest('#pedalboard')) {
     showLevel(target);
   }
-  if (target === $('irFile')) {
+  if (target.type === 'file') {
     return;
   }
   if (target === $('ampCab')) {
@@ -392,6 +407,7 @@ ampDialog.addEventListener('input', ({ target }) => {
 });
 function editSound() {
   cancelIRLoad();
+  cancelNAMLoad();
   toneMenu.value = 'custom';
   $('deleteTone').hidden = true;
   $('resetTone').hidden = false;
@@ -403,6 +419,7 @@ function editSound() {
 }
 $('ampBypass').onclick = () => {
   cancelIRLoad();
+  cancelNAMLoad();
   bypass = !bypass;
   updateAmp();
 };
@@ -436,6 +453,7 @@ ampDialog.onclose = () => {
     return;
   }
   cancelIRLoad();
+  cancelNAMLoad();
   editToneName(false);
   cancelPatchDrag();
   drawnRoute = null;

@@ -71,7 +71,7 @@ function toneParameters(tone) {
     tone.grunge / 100,
     tone.flanger / 100,
     tone.tremolo / 100,
-    tone.cab,
+    tone.model === 10 && tone.cab === 0 ? neuralProfile(tone.neural).cab : tone.cab,
     tone.bass / 100,
     tone.mids / 100,
     tone.gate / 100,
@@ -108,7 +108,7 @@ function readTones() {
         name.length <= 48 &&
         values &&
         Object.keys(initialTone).every((key) => Number.isFinite(values[key])) &&
-        ampVoices[values.model] &&
+        (values.model === 10 ? validNeural(values.neural) : ampVoices[values.model] && values.neural === undefined) &&
         cabinets[values.cab] &&
         (values.routing === undefined || validRoute(values.routing)) &&
         (values.ir === undefined || (values.cab === 1 && validCapture(values.ir)))

@@ -20,7 +20,7 @@ const settings = (values) => toneParameters({ ...initialTone, ...values });
 const dry = settings({});
 const wet = settings({ model: 2, wah: 80, grunge: 40, flanger: 70, tremolo: 30, delay: 60, time: 50, hall: 42 });
 
-function amp(settings, sampleRate = 48000, impulse = undefined) {
+function amp(settings, sampleRate = 48000, impulse = undefined, neural = undefined) {
   let Processor;
   worklet.runInNewContext({
     sampleRate,
@@ -32,7 +32,7 @@ function amp(settings, sampleRate = 48000, impulse = undefined) {
       Processor = type;
     }
   });
-  return new Processor({ processorOptions: { module, settings, impulse } });
+  return new Processor({ processorOptions: { module, settings, impulse, neural } });
 }
 
 function stereo(processor, input, size = 128, length = input.length) {
@@ -231,4 +231,140 @@ test('Bypass settles to dry, idle processors stay usable, and disconnect release
   assert.deepEqual(render(processor, riff), riff);
   processor.port.onmessage({ data: null });
   assert.equal(processor.process([[]], [[new Float32Array(128)]]), false);
+});
+
+const neuralFiles = JSON.parse(page.match(/^const neuralFiles = (.+);$/m)[1]);
+const namLayers = JSON.parse(page.match(/^const namLayers = (.+);$/m)[1]);
+const neuralSource = readFileSync(new URL('../src/nam.js', import.meta.url), 'utf8');
+const neuralApi = new Script(
+  neuralSource +
+    '\n' +
+    tones +
+    '\n({neuralProfiles,neuralModel,validNeural,liteCapture,importCapture,toneParameters,readTones})'
+);
+let savedNeural;
+const neural = neuralApi.runInNewContext({
+  neuralFiles,
+  namLayers,
+  atob,
+  btoa,
+  localStorage: { getItem: () => JSON.stringify(savedNeural) }
+});
+const readCapture = (id) => JSON.parse(readFileSync(new URL('../src/assets/neural/' + id + '.nam', import.meta.url)));
+const captureSettings = (id, values = {}) =>
+  neural.toneParameters({ ...initialTone, gain: 50, treble: 50, model: 10, neural: id, ...values });
+
+// NeuralAmpModelerCore 98e6836298529c130241c3a54fc990a2c841f3ec, NAM_SAMPLE_FLOAT,
+// prewarmed at 48 kHz with 128-frame blocks. The fixture stores raw output at
+// the following indices. The first sample measures the model's idle offset.
+test('All bundled captures reproduce the official NAM reference at unity trim', () => {
+  const reference = JSON.parse(readFileSync(new URL('./fixtures/nam-reference.json', import.meta.url)));
+  assert.deepEqual(Object.keys(neuralFiles).sort(), Object.keys(reference).sort());
+  assert.deepEqual(Object.keys(neural.neuralProfiles).sort(), Object.keys(reference).sort());
+  const input = Float32Array.from({ length: 24576 }, (_, i) => {
+    if (i === 512) {
+      return 0.28;
+    }
+    if (i < 1024 || i >= 22000) {
+      return 0;
+    }
+    return (0.045 + (0.22 * (i % 6200)) / 6200) * (Math.sin(i * 0.053) + 0.36 * Math.cos(i * 0.127));
+  });
+  const indices = [
+    0,
+    511,
+    512,
+    513,
+    515,
+    517,
+    519,
+    523,
+    531,
+    547,
+    596,
+    620,
+    800,
+    1000,
+    1023,
+    1024,
+    ...Array.from({ length: 98 }, (_, i) => 1025 + i * 242),
+    24575
+  ];
+  for (const [id, samples] of Object.entries(reference)) {
+    const file = readCapture(id);
+    const model = neural.neuralModel(id);
+    assert.equal(neural.liteCapture(file), file);
+    assert.deepEqual([...model.weights], file.weights.map(Math.fround));
+    const processor = amp(captureSettings(id, { cab: 1 }), 48000, undefined, { ...model, input: 1, output: 1 });
+    const [left, right] = stereo(processor, input, 317);
+    assert.deepEqual(left, right);
+    assert.equal(indices.length, samples.length);
+    const error = Math.max(...indices.map((index, i) => Math.abs(left[index] - (samples[i] - samples[0]))));
+    assert.ok(error < 0.00001, id + ' peak error ' + error);
+  }
+});
+
+test('NAM import chooses the compatible submodel and rejects invalid architectures, rates, and weights', () => {
+  const model = readCapture('jvm');
+  const container = {
+    version: '0.7.0',
+    architecture: 'SlimmableContainer',
+    sample_rate: 48000,
+    config: { submodels: [{ model: { ...model, architecture: 'LSTM' } }, { model }] }
+  };
+  assert.equal(neural.liteCapture(container), model);
+  const wrong = structuredClone(model);
+  wrong.config.layers[0].dilations[1] = 7;
+  for (const file of [
+    null,
+    {},
+    wrong,
+    { ...container, sample_rate: 96000 },
+    { ...model, version: '0.6.0' },
+    { ...model, sample_rate: 44100 },
+    { ...model, architecture: 'Linear' },
+    ...[
+      [],
+      [Infinity],
+      [17],
+      Array(1871).fill(0),
+      model.weights.with(1, Infinity),
+      model.weights.with(1, 17),
+      model.weights.with(-1, 0)
+    ].map((weights) => ({ ...model, weights }))
+  ]) {
+    assert.equal(neural.liteCapture(file), null);
+  }
+  const unknown = structuredClone(model);
+  unknown.weights[0] *= 0.99;
+  const custom = neural.importCapture(unknown, unknown, 'User.nam', module);
+  assert.equal(custom.name, 'User');
+  assert.equal(custom.cab, 1);
+  assert.ok(neural.validNeural(custom));
+  assert.ok(neural.neuralModel(custom).weights[0] === Math.fround(unknown.weights[0]));
+  savedNeural = [{ name: 'Local', values: { ...initialTone, model: 10, neural: custom } }];
+  assert.equal(JSON.stringify(neural.readTones()), JSON.stringify(savedNeural));
+  for (const invalid of ['missing', null, { ...custom, data: 'abc' }, { ...custom, output: 1024 }]) {
+    savedNeural[0].values.neural = invalid;
+    assert.throws(neural.readTones, /Invalid tone library/);
+  }
+});
+
+test('Matched cabinets, model switches, bypass, and resets keep both processors independent', () => {
+  assert.equal(captureSettings('ampete-rig')[7], 1);
+  assert.equal(captureSettings('ampete')[7], 5);
+  for (const rate of [44100, 48000, 96000]) {
+    const a = amp(captureSettings('supro'), rate, undefined, neural.neuralModel('supro'));
+    const b = amp(captureSettings('ampete-rig'), rate, undefined, neural.neuralModel('ampete-rig'));
+    const base = render(a, riff);
+    const other = render(b, riff);
+    assert.notDeepEqual(other, base);
+    assert.ok(base.every((x) => Math.abs(x) <= 1) && base.some((x) => Math.abs(x) > 0.01));
+    a.port.onmessage({ data: { settings: captureSettings('recto'), neural: neural.neuralModel('recto') } });
+    assert.notDeepEqual(render(a, riff), base);
+    a.port.onmessage({ data: { settings: dry, neural: null } });
+    assert.deepEqual(render(a, riff).subarray(1200), riff.subarray(1200));
+    b.port.onmessage({ data: 'reset' });
+    assert.deepEqual(render(b, riff, 97), other);
+  }
 });

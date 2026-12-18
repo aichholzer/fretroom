@@ -1,5 +1,6 @@
 //! Reorderable guitar effects with one parallel split and stereo output.
 mod cabinet;
+mod neural;
 mod routing;
 mod space;
 
@@ -64,6 +65,7 @@ const FADE_SECONDS: f32 = 0.012;
 struct Tone {
     pedals: [f32; 8],
     amp: [f32; 10],
+    neural: [f32; 2],
     eq: [f32; 3],
     cab: [f32; 6],
     modulation: [f32; 8],
@@ -76,6 +78,12 @@ impl Tone {
     fn new(p: Params) -> Self {
         let [_, gain, treble, wah, grunge, flange, tremolo, _, bass, mids, gate, comp, octave, boost, overdrive, fuzz, chorus, phaser, slap, echo, room, hall, _, feedback, ..] =
             p.map(|x| x.clamp(0.0, 1.0));
+        let capture = p[0] == 10.;
+        let trim = if capture {
+            10.0_f32.powf((gain - 0.5) * 1.8)
+        } else {
+            1.0
+        };
         let gain = gain * gain;
         // Drive, low cut, mid centre and emphasis, presence before clipping,
         // asymmetry, sag, second stage, parallel bass, and matching cabinet.
@@ -113,7 +121,7 @@ impl Tone {
             ), // Bass
             _ => (1., 48., 820., 0., 0., 0., 0., 0., 0., 1),                  // Direct
         };
-        let amp = if matched == 1 { 0.0 } else { 1.0 };
+        let amp = if matched == 1 && !capture { 0.0 } else { 1.0 };
         let cab = match p[7] as u32 {
             0 => matched,
             n => n,
@@ -148,6 +156,7 @@ impl Tone {
         }
         Self {
             pedals,
+            neural: [capture as u8 as f32, trim],
             amp: [
                 amp,
                 drive.sqrt(),
@@ -186,6 +195,7 @@ impl Tone {
         };
         adjust(&mut self.pedals, &target.pedals);
         adjust(&mut self.amp, &target.amp);
+        adjust(&mut self.neural, &target.neural);
         adjust(&mut self.eq, &target.eq);
         adjust(&mut self.cab, &target.cab);
         adjust(&mut self.modulation, &target.modulation);
@@ -311,7 +321,7 @@ struct Head {
 }
 
 impl Head {
-    fn sample(&mut self, x: f32, g: f32, tone: &Tone) -> (f32, f32) {
+    fn sample(&mut self, x: f32, g: f32, tone: &Tone, network: &mut neural::Neural) -> (f32, f32) {
         let [amp, root_gain, hp, hz, mid, bright, bias, sag, power, parallel] = tone.amp;
         let [bass, mids, treble] = tone.eq;
         self.bass += (x - self.bass) * (2.0 * g * hp);
@@ -334,6 +344,15 @@ impl Head {
         // The bass head blends clean lows back in after both gain stages.
         let (clean, _) = self.crossover.split(input - driven, g * 230.0, 1.2);
         driven += parallel * clean;
+        let [capture, trim] = tone.neural;
+        if capture > 0.0 {
+            let model = network.sample(x * trim);
+            driven = if capture == 1.0 {
+                model
+            } else {
+                driven + capture * (model - driven)
+            };
+        }
         let (bottom, _) = self.bass_eq.split(driven, g * 230.0, 1.4);
         let (low, body) = self.mids.split(driven, g * hz, 1.1);
         let tilted = driven + (mid + 1.6 * mids) * body + treble * (driven - 1.5 * low);
@@ -384,6 +403,7 @@ struct Voice {
     rate: f32,
     pedals: Pedals,
     head: Head,
+    neural: neural::Neural,
     cabinet: cabinet::Cabinet,
     motion: Modulation,
     chorus: Line,
@@ -396,6 +416,7 @@ impl Voice {
             rate,
             pedals: Pedals::default(),
             head: Head::default(),
+            neural: neural::Neural::new(rate),
             cabinet: cabinet::Cabinet::new((rate * FADE_SECONDS) as u32),
             motion: Modulation::default(),
             chorus: Line::new(0.024 * rate + 2.0),
@@ -406,6 +427,7 @@ impl Voice {
     fn clear(&mut self) {
         self.pedals = Pedals::default();
         self.head = Head::default();
+        self.neural.reset();
         self.cabinet.clear();
         self.motion = Modulation::default();
         self.chorus.clear();
@@ -419,7 +441,7 @@ impl Voice {
         match id {
             0..=7 => self.pedals.stage(id, x, g, t.pedals[id as usize], linked),
             8 => {
-                let (preamp, modelled) = self.head.sample(x, g, t);
+                let (preamp, modelled) = self.head.sample(x, g, t, &mut self.neural);
                 self.cabinet.sample(preamp, modelled)
             }
             9 => {
@@ -454,6 +476,7 @@ impl Voice {
 
 struct Chain {
     rate: f32,
+    capture_loaded: bool,
     started: bool,
     tone: Tone,
     target: Tone,
@@ -466,6 +489,7 @@ impl Chain {
         let tone = Tone::new([0.0; 28]);
         Self {
             rate,
+            capture_loaded: false,
             tone,
             target: tone,
             started: false,
@@ -481,7 +505,10 @@ impl Chain {
         self.started = false;
     }
 
-    fn configure(&mut self, knobs: Params) {
+    fn configure(&mut self, mut knobs: Params) {
+        if knobs[0] == 10. && !self.capture_loaded {
+            knobs[0] = 0.;
+        }
         let dry = self.ramp == 0 && self.target.active == 0;
         self.target = Tone::new(knobs);
         // Keep the outgoing speaker steady during a fade to a captured cabinet.
@@ -526,6 +553,7 @@ struct Engine {
     params: Params,
     audio: [f32; 2048],
     impulse: Vec<f32>,
+    neural: [f32; neural::WEIGHTS],
 }
 
 thread_local! {
@@ -535,6 +563,7 @@ thread_local! {
         params: [0.0; 28],
         audio: [0.0; 2048],
         impulse: Vec::new(),
+        neural: [0.; neural::WEIGHTS],
     }) };
 }
 
@@ -579,6 +608,36 @@ pub extern "C" fn set_impulse(count: usize) {
             let taps = &engine.impulse[..count.min(engine.impulse.len())];
             chain.router.set_impulse(taps, chain.started);
         }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn neural() -> *mut f32 {
+    ENGINE.with_borrow_mut(|engine| engine.neural.as_mut_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn set_neural(count: usize, input_scale: f32, output_scale: f32) -> u32 {
+    ENGINE.with_borrow_mut(|engine| {
+        let Some(chain) = &mut engine.chain else {
+            return 0;
+        };
+        if count != 0
+            && (count != neural::WEIGHTS
+                || !(input_scale > 0. && input_scale <= 64.)
+                || !(output_scale > 0. && output_scale <= 64.)
+                || !engine.neural.iter().all(|x| x.abs() <= 16.))
+        {
+            return 0;
+        }
+        chain.capture_loaded = count != 0;
+        chain.router.set_neural(
+            &engine.neural[..count],
+            input_scale,
+            output_scale,
+            chain.started && chain.tone.neural[0] > 0.,
+        );
+        1
     })
 }
 
