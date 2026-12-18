@@ -212,8 +212,9 @@ header {
   font-weight: 820;
 }
 .brand svg {
+  width: 43px;
+  height: 43px;
   color: var(--accent);
-  transform: rotate(-10deg);
 }
 #searchForm,
 #tuningArea {

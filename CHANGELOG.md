@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 (2026-12-18)
+
+### Added
+
+- Browser tabs now show the orange guitar pick from the Fretroom header. The icon works in the offline download too.
+
 ## 1.3.1 (2026-12-18)
 
 ### Added

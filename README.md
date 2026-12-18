@@ -8,7 +8,7 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, or loop a progression and play along.
 
-[Version 1.3.1](https://github.com/aichholzer/fretroom/releases/tag/v1.3.1) is live on Cloudflare. The website and download use the same HTML file. Open it in a browser to practise offline. The sound engine, diagrams, and all 22 catalogue entries are built in. [Release history](CHANGELOG.md)
+[Version 1.3.2](https://github.com/aichholzer/fretroom/releases/tag/v1.3.2) is live on Cloudflare. The website and download use the same HTML file. Open it in a browser to practise offline. The sound engine, diagrams, and all 22 catalogue entries are built in. [Release history](CHANGELOG.md)
 
 ## Try the loop in the screenshot
 

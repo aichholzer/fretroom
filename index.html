@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Find guitar chords, explore scales, and play along with songs or custom progressions in the browser.">
   <title>Fretroom | Guitar chords and scales</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yIDAgNDYgNDYiIGNvbG9yPSIjZmE1NzI2IiBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTEwIDIxIDIzKSI+CiAgICA8cGF0aCBmaWxsPSJjdXJyZW50Q29sb3IiIGQ9Ik0yMSAxQzEyLjYgMSA0LjIgMy4yIDEuOSA5LjFjLTMuMSA4LjEgNiAyNy41IDE1LjIgMzQuMiAyLjUgMS44IDUuMyAxLjggNy44IDBDMzQuMSAzNi42IDQzLjIgMTcuMiA0MC4xIDkuMSAzNy44IDMuMiAyOS40IDEgMjEgMVoiLz4KICAgIDxwYXRoIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTExIDE3djVtNS0xMHYxNG01LTEwdjE1bTUtMjF2MTVtNS0xMHY1Ii8+CiAgPC9nPgo8L3N2Zz4=">
   <style>
 @font-face {
   font-family: Hanken;
@@ -221,8 +221,9 @@ header {
   font-weight: 820;
 }
 .brand svg {
+  width: 43px;
+  height: 43px;
   color: var(--accent);
-  transform: rotate(-10deg);
 }
 #searchForm,
 #tuningArea {
@@ -4626,10 +4627,12 @@ body:has(#songDialog[open]) {
     <div class="wrap topbar">
       <div class="identity">
         <div class="brand">
-          <svg viewBox="0 0 42 46" width="39" height="43" aria-hidden="true">
-            <path fill="currentColor" d="M21 1C12.6 1 4.2 3.2 1.9 9.1c-3.1 8.1 6 27.5 15.2 34.2 2.5 1.8 5.3 1.8 7.8 0C34.1 36.6 43.2 17.2 40.1 9.1 37.8 3.2 29.4 1 21 1Z"/>
-            <path stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M11 17v5m5-10v14m5-10v15m5-21v15m5-10v5"/>
-          </svg>Fretroom
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 46 46" color="#fa5726" aria-hidden="true">
+  <g transform="rotate(-10 21 23)">
+    <path fill="currentColor" d="M21 1C12.6 1 4.2 3.2 1.9 9.1c-3.1 8.1 6 27.5 15.2 34.2 2.5 1.8 5.3 1.8 7.8 0C34.1 36.6 43.2 17.2 40.1 9.1 37.8 3.2 29.4 1 21 1Z"/>
+    <path stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M11 17v5m5-10v14m5-10v15m5-21v15m5-10v5"/>
+  </g>
+</svg>Fretroom
         </div>
         <button id="songs" class="text-button" aria-haspopup="dialog"><svg class="icon i-Music2" aria-hidden="true"><use href="#i-Music2"></use></svg>Songs</button>
       </div>
@@ -4845,8 +4848,8 @@ body:has(#songDialog[open]) {
   <footer class="wrap">
     <p><svg class="icon i-Music2" aria-hidden="true"><use href="#i-Music2"></use></svg><span>Made with harmony, by <a href="https://github.com/aichholzer" target="_blank" rel="noopener noreferrer">Stefan</a></span></p>
     <div>
-      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.3.1" target="_blank" rel="noopener noreferrer"
-        aria-label="Fretroom v1.3.1 release notes">v1.3.1</a>
+      <a href="https://github.com/aichholzer/fretroom/releases/tag/v1.3.2" target="_blank" rel="noopener noreferrer"
+        aria-label="Fretroom v1.3.2 release notes">v1.3.2</a>
       <span class="divider" aria-hidden="true"></span>
       <a href="https://github.com/aichholzer/fretroom" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon i-ArrowRight" aria-hidden="true"><use href="#i-ArrowRight"></use></svg></a>
     </div>

@@ -39,9 +39,12 @@ const css = styles
 const data = JSON.stringify(songbook).replaceAll('<', '\\u003c');
 const js = 'const songbook = ' + data + ';\n' + scripts.map((name) => read(name + '.js')).join('\n');
 const icons = read('assets/icons.svg').trim();
+const brand = read('assets/favicon.svg').trim();
 const notices = ['Lucide', 'Hanken-Grotesk'].map((name) => read('assets/' + name + '-LICENSE.txt')).join('\n');
 const page = read('page.html')
   .replaceAll('@VERSION@', version)
+  .replace('@FAVICON@', Buffer.from(brand).toString('base64'))
+  .replace('<!--BRAND-->', () => brand)
   .replace(/\{\{(\w+)\}\}/g, (_, name) => {
     if (!icons.includes('id="i-' + name + '"')) {
       throw new Error('Missing icon ' + name);
