@@ -17,9 +17,7 @@ function snapshot(name) {
     tempo,
     meter: $('meter').value,
     arpeggio: arpeggioMode,
-    ...(picking.style !== 'bounce' || picking.order.length
-      ? { picking: { style: picking.style, order: [...picking.order] } }
-      : {}),
+    ...(picking.style !== 'bounce' || picking.order.length ? { picking: copyPicking(picking) } : {}),
     defaultBeats,
     overlay: $('overlay').checked,
     intervals,
@@ -159,7 +157,7 @@ function restore(song) {
   board.classList.toggle('scale-only', !!scale && !song.overlay);
   intervals = song.intervals;
   $('meter').value = song.meter;
-  setPicking(song.picking?.style ?? 'bounce', song.picking?.order ?? []);
+  setPicking(song.picking?.style ?? 'bounce', song.picking?.order ?? [], song.picking?.name);
   setPattern(song.arpeggio);
   setTempo(song.tempo);
   defaultBeats = song.defaultBeats;

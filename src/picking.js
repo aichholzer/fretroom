@@ -1,3 +1,42 @@
+const maxPicks = 256;
+
+function validPicking(value, step = false) {
+  if (
+    !value ||
+    !Array.isArray(value.order) ||
+    value.order.length > maxPicks ||
+    !value.order.every((n) => Number.isInteger(n) && n >= 1 && n <= 6)
+  ) {
+    return false;
+  }
+  if (
+    value.name !== undefined &&
+    (value.style !== 'custom' || typeof value.name !== 'string' || !value.name.trim() || value.name.length > 64)
+  ) {
+    return false;
+  }
+  if (value.style === 'custom') {
+    return value.order.length > 0;
+  }
+  return (step && value.style === 'strum') || ['bounce', 'up', 'down', 'travis'].includes(value.style);
+}
+
+function copyPicking(mode) {
+  if (!mode) {
+    return null;
+  }
+  return { style: mode.style, order: [...mode.order], ...(mode.name ? { name: mode.name } : {}) };
+}
+
+function samePicking(a, b) {
+  return a?.style === b?.style && a?.name === b?.name && (a?.style !== 'custom' || a.order.join() === b.order.join());
+}
+
+function commonPicking(steps, fallback) {
+  const first = steps[0]?.picking ?? fallback;
+  return steps.every((step) => samePicking(first, step.picking ?? fallback)) ? first : null;
+}
+
 function pickingOrder(shape, tuning, style = 'bounce', order = []) {
   if (style === 'custom') {
     return order.slice();

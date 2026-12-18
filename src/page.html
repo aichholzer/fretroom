@@ -242,12 +242,21 @@
     <div id="pickStrings" role="group" aria-label="Guitar strings"></div>
     <div class="order-head">
       <h3>String order</h3>
+      <div id="patternMenu" hidden>
+        <span class="duration"><select id="savedPatterns" aria-label="Load a saved pattern"></select>{{ChevronDown}}</span>
+        <button id="deletePattern" aria-label="Delete saved pattern" title="Delete saved pattern" hidden>{{Trash2}}</button>
+      </div>
       <button id="undoPick" class="text-button">Undo</button>
       <button id="clearPicks" class="text-button">Clear</button>
     </div>
     <div id="pickList" role="group" aria-label="Picks in playing order"></div>
     <span class="sr-only" id="pickNotice" role="status"></span>
     <p id="pickHelp"></p>
+    <form id="patternForm" autocomplete="off">
+      <input id="patternName" aria-label="Pattern name" maxlength="64" placeholder="Pattern name" required>
+      <button type="submit" id="savePattern" class="action secondary">{{Save}}<span>Save pattern</span></button>
+    </form>
+    <p id="patternMessage" role="status"></p>
     <div class="dialog-actions">
       <button class="text-button" id="previewOrder">{{Play}}<span>Preview</span></button>
       <button class="text-button" data-dismiss>Cancel</button>
@@ -315,6 +324,8 @@
     <h3>Set the picking order</h3>
     <p>Select Arpeggio as the default or choose a style beneath one chord. Ascending, Descending, and Up and down follow pitch. Travis picking alternates bass and treble strings. Choose Custom to start a new pattern, or Edit arpeggio order to change the pattern shown.</p>
     <p>String 6 is the thickest. Tap the strings in order, including repeats. Tap a numbered pick to remove it. Preview plays the whole pattern. Use the pencil on a chord to edit just that step. Save the progression to keep the patterns.</p>
+    <h3>Reuse a picking pattern</h3>
+    <p>Enter a name in the picking editor and choose Save pattern. Select it under Saved patterns in the default picking menu or beneath any chord. Use Apply order to assign the current draft. Each progression keeps its own copy, even if you replace or delete the saved pattern.</p>
     <h3>Choose a voicing for each chord</h3>
     <p>Open Voicings in the progression. Each row is a separate step, even when the same chord repeats. Tap a diagram to select and hear it. During playback the highlighted row follows the loop, and changes take effect without restarting. Save to keep your choices.</p>
     <h3>Follow the loop</h3>

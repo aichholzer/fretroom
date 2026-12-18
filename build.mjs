@@ -17,6 +17,7 @@ const scripts = [
   'library',
   'performance',
   'order',
+  'patterns',
   'controls'
 ];
 

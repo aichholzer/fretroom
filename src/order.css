@@ -23,8 +23,13 @@
 .order-head .duration {
   height: 35px;
 }
+.style-picker select,
+.step-picking select {
+  text-overflow: ellipsis;
+}
 .style-picker select {
   min-width: 155px;
+  max-width: min(220px, 46vw);
 }
 #pickSummary {
   min-width: 0;
@@ -220,6 +225,106 @@
   width: 15px;
   height: 15px;
 }
+/* Reusable string orders */
+#patternMenu,
+#patternForm {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+#patternMenu .duration {
+  min-width: 0;
+}
+#savedPatterns {
+  max-width: 175px;
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#deletePattern {
+  color: var(--muted);
+  flex: none;
+  font-size: 14px;
+  border-radius: 7px;
+  min-width: 28px;
+  min-height: 32px;
+}
+#deletePattern .icon,
+#savePattern .icon {
+  width: 16px;
+  height: 16px;
+}
+#deletePattern:hover,
+#deletePattern:not(:has(svg)) {
+  color: var(--accent-deep);
+  background: var(--tint);
+  padding: 0 6px;
+}
+#patternForm {
+  margin-top: 15px;
+}
+#patternName {
+  flex: 1;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  height: 40px;
+}
+#patternName::placeholder {
+  color: var(--muted);
+}
+#savePattern {
+  min-height: 40px;
+  border-radius: 9px;
+  padding: 0 14px;
+  font-size: 14px;
+  gap: 6px;
+}
+#orderDialog #patternMessage {
+  font-size: 13px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+#patternMessage:empty {
+  display: none;
+}
+@media (max-width: 540px) {
+  .order-head:has(#patternMenu) {
+    flex-wrap: wrap;
+    row-gap: 7px;
+  }
+  #patternMenu {
+    order: 4;
+    flex-basis: 100%;
+  }
+  #patternMenu .duration {
+    flex: 1;
+  }
+  #savedPatterns {
+    max-width: 100%;
+    font-size: 15px;
+  }
+  #savePattern {
+    padding: 0 9px;
+  }
+  #orderDialog .dialog-actions {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  #patternForm {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 370px) {
+  #savePattern .icon {
+    display: none;
+  }
+  #savePattern {
+    font-size: 13px;
+  }
+}
 @media (max-width: 700px) {
   #pickingTools {
     flex-wrap: wrap;
@@ -293,6 +398,48 @@
   .pick-line i {
     width: 11px;
     height: 11px;
+  }
+}
+@media (max-height: 810px) {
+  .pick-string {
+    height: 36px;
+  }
+  #orderDialog {
+    padding-block: 15px;
+  }
+  #orderDialog .order-head {
+    margin: 9px 0 6px;
+  }
+  #orderDialog .dialog-actions {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  #patternForm {
+    margin-top: 9px;
+  }
+  #orderDialog #pickHelp {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 725px) {
+  #orderDialog {
+    max-height: 97dvh;
+  }
+  #orderDialog .pick-string {
+    height: 32px;
+  }
+  #orderDialog p {
+    font-size: 13px;
+  }
+  #orderDialog .order-head {
+    margin: 6px 0;
+  }
+  #orderDialog .dialog-actions {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+  #orderDialog .dialog-actions .action {
+    min-height: 38px;
   }
 }
 @media (max-height: 660px) {

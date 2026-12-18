@@ -19,6 +19,14 @@ Try C, G, Am, C. Strum the first C, use Travis picking for G, pick Am from low t
 
 The loop strums once per written beat and picks one string per eighth note. The picking pattern repeats until the chord changes, then starts again. A muted string in a custom order leaves a gap. **Edit arpeggio order** sets the pattern for steps using the progression default. Save to keep the defaults and individual choices.
 
+## Reuse a picking pattern
+
+1. Open **Edit arpeggio order** or use the pencil on a chord. Tap the strings, enter a pattern name, and choose **Save pattern**. Use **Apply order** to assign it to the chord or progression you’re editing.
+2. In another progression, look for **Saved patterns** in the default picking menu or the selector under a chord. You can also load a pattern inside the editor and preview it with different voicings.
+3. To make a variation, change the order and save it under a new name. Replacing or deleting a library pattern leaves existing chords and saved progressions intact.
+
+The library lives in this browser. Progression files include a copy of each assigned pattern. To add one to another browser’s library, open the progression file, edit the pattern, and choose **Save pattern**.
+
 ## Keep your progressions
 
 Save and Load use local browser storage. Use **Save to file** to keep a JSON backup. If you move the HTML file or switch browsers, open your previous copy, export your progressions, then use **Load → Open a file** and save them in the new copy.

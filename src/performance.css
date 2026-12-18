@@ -271,6 +271,10 @@ body:has(#stage[open]) {
   max-height: 31dvh;
 }
 .chart-technique {
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: clamp(13px, 6cqi, 20px);
   color: var(--muted);
   font-weight: 650;
@@ -321,6 +325,10 @@ body:has(#stage[open]) {
   flex-wrap: wrap;
 }
 #stageInfo {
+  max-width: min(65vw, 30em);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 17px;
   font-weight: 610;
   color: var(--muted);

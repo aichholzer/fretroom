@@ -33,8 +33,10 @@ function openStage() {
   stop();
   error('');
   $('stageTitle').textContent = songName || 'Practice';
-  const label = playbackLabel(progression, defaultPicking());
+  const common = commonPicking(progression, defaultPicking());
+  const label = common ? common.name || pickingLabel(common.style) : 'Mixed';
   $('stageInfo').textContent = `${tempo} BPM · ${$('meter').value} · ${label}`;
+  $('stageInfo').title = label;
   chart.replaceChildren(
     ...progression.map((entry, index) => {
       const chordName = pretty(entry.chord.symbol);
@@ -46,13 +48,13 @@ function openStage() {
       <strong></strong>${diagram(frets, entry.chord)}<div class="chart-frets">${fingering(frets)}</div>`;
       const title = card.querySelector('strong');
       title.textContent = chordName;
-      if (label === 'Mixed') {
+      if (!common) {
         const technique = document.createElement('span');
         technique.className = 'chart-technique';
         const mode = effectivePicking(entry);
-        technique.textContent = pickingLabel(mode.style);
+        technique.textContent = mode.name || pickingLabel(mode.style);
         if (mode.style === 'custom') {
-          technique.title = mode.order.join(' ');
+          technique.title = [mode.name, mode.order.join(' ')].filter(Boolean).join(' · ');
         }
         title.after(technique);
       }
