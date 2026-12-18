@@ -23,12 +23,14 @@ function ampSettings() {
 }
 
 function createAmp() {
+  const impulse = bypass ? null : cabinetImpulse(currentTone().ir);
   const node = new AudioWorkletNode(context, 'guitar-amp', {
     channelCount: 1,
     channelCountMode: 'explicit',
     outputChannelCount: [2],
-    processorOptions: { module: ampModule, settings: ampSettings() }
+    processorOptions: { module: ampModule, settings: ampSettings(), impulse }
   });
+  nodeImpulses.set(node, impulse);
   node.onprocessorerror = ampUnavailable;
   return node;
 }
@@ -85,7 +87,13 @@ let savedTones = [];
 let toneIndex = 0;
 
 function currentTone() {
-  return Object.fromEntries(Object.entries(toneControls).map(([id, control]) => [id, Number(control.value)]));
+  const tone = Object.fromEntries(Object.entries(toneControls).map(([id, control]) => [id, Number(control.value)]));
+  // Measured responses replace the modelled speaker at the same signal stage.
+  if (!Number.isFinite(tone.cab)) {
+    tone.cab = 1;
+    tone.ir = $('ampCab').value === 'custom' ? customIR : $('ampMic').value;
+  }
+  return tone;
 }
 
 function showLevel(slider) {
@@ -107,7 +115,7 @@ function showLevel(slider) {
 
 function updateAmp() {
   const tone = currentTone();
-  const active = playbackAmp && !bypass && (tone.model || tone.cab > 1 || pedalKeys.some((id) => tone[id]));
+  const active = playbackAmp && !bypass && (tone.model || tone.ir || tone.cab > 1 || pedalKeys.some((id) => tone[id]));
   for (const button of [$('openAmp'), $('stageAmp')]) {
     button.classList.toggle('active', !!active);
   }
@@ -131,8 +139,10 @@ function updateAmp() {
     button.setAttribute('aria-label', tr(name) + ', ' + tr('{0} active', count));
   });
   const settings = bypass ? drySettings : toneParameters(tone);
-  playbackAmp?.port.postMessage($('dryPlayback').checked ? drySettings : settings);
-  liveInput?.amp?.port.postMessage(settings);
+  const impulse = bypass ? null : cabinetImpulse(tone.ir);
+  const dry = $('dryPlayback').checked;
+  sendTone(playbackAmp, dry ? drySettings : settings, dry ? null : impulse);
+  sendTone(liveInput?.amp, settings, impulse);
 }
 
 function showPedalGroup(index) {
@@ -178,14 +188,10 @@ function buildPedals() {
 }
 
 function labelPedals() {
-  for (const [control, options] of [
-    [toneControls.model, ampVoices],
-    [toneControls.cab, cabinets]
-  ]) {
-    const selected = control.value || '0';
-    control.replaceChildren(...options.map((name, i) => new Option(tr(name), i)));
-    control.value = selected;
-  }
+  const selected = toneControls.model.value || '0';
+  toneControls.model.replaceChildren(...ampVoices.map((name, i) => new Option(tr(name), i)));
+  toneControls.model.value = selected;
+  labelCabinets();
   pedalGroups.forEach(([name, group], i) => {
     $('pedalGroups').children[i].firstElementChild.textContent = tr(name);
     for (const [id, key] of Object.entries(group)) {
@@ -242,6 +248,7 @@ function editToneName(open) {
 }
 
 function selectTone(index) {
+  cancelIRLoad();
   const length = factoryTones.length + savedTones.length;
   toneIndex = (index + length) % length;
   const { values } = factoryTones[toneIndex] ?? ownTone();
@@ -252,6 +259,7 @@ function selectTone(index) {
       delete control.dataset.last;
     }
   }
+  restoreCabinet(values.ir);
   const first = pedalGroups.findIndex(([, group]) => Object.keys(group).some((key) => values[key]));
   showPedalGroup(Math.max(0, first));
   toneMenu.value = toneIndex;
@@ -366,7 +374,14 @@ ampDialog.addEventListener('input', ({ target }) => {
   if (target.type === 'range') {
     showLevel(target);
   }
+  if (target === $('irFile')) {
+    return;
+  }
+  if (target === $('ampCab')) {
+    showCaptures();
+  }
   if (target.closest('.amp-face, #pedals, #echoControls')) {
+    cancelIRLoad();
     toneMenu.value = 'custom';
     $('deleteTone').hidden = true;
     $('resetTone').hidden = false;
@@ -378,6 +393,7 @@ ampDialog.addEventListener('input', ({ target }) => {
   }
 });
 $('ampBypass').onclick = () => {
+  cancelIRLoad();
   bypass = !bypass;
   updateAmp();
 };
@@ -407,6 +423,7 @@ ampDialog.onclose = () => {
   if (ampDialog.open) {
     return;
   }
+  cancelIRLoad();
   editToneName(false);
   if (playback?.mode === 'ampRiff') {
     stop();

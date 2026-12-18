@@ -319,7 +319,27 @@
         <div class="amp-selects">
           <label>Amp<select id="ampModel" aria-label="Amp model"></select></label>
           <label>Cabinet<select id="ampCab"></select></label>
+          <button id="loadIR" aria-label="Load cabinet IR from WAV" title="Load cabinet IR from WAV">{{Upload}}<span>Load IR</span></button>
+          <input id="irFile" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
         </div>
+        <div id="captureBar" hidden>
+          <div class="capture-detail">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="2" width="6" height="13" rx="3"/>
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
+            </svg>
+            <span id="captureDetail"></span>
+          </div>
+          <div class="capture-choices">
+            <button id="prevCapture" aria-label="Previous capture">{{ChevronLeft}}</button>
+            <div class="capture-select">
+              <span id="captureValue" aria-hidden="true"></span>{{ChevronDown}}
+              <select id="ampMic" aria-label="Microphone and speaker"></select>
+            </div>
+            <button id="nextCapture" aria-label="Next capture">{{ChevronRight}}</button>
+          </div>
+        </div>
+        <p id="irStatus" role="status"></p>
         <div class="amp-dials">
           <label>Gain<span></span><input type="range" id="ampGain" value="45"></label>
           <label>Bass<span></span><input type="range" id="ampBass" value="50"></label>
@@ -572,9 +592,14 @@
     <p>Play all the strings together or arpeggiate from the sixth string to the first. Arpeggiate uses the chosen step’s picking style when available. Press the same button again to stop.</p>
     <h3>Shape your sound</h3>
     <p>Choose a tone and play the E minor riff to compare sounds. Change the amp, cabinet, or EQ while it plays. Save tone keeps a named copy in this browser.</p>
+    <p>Choose a measured cabinet and use the arrows to compare microphone captures. Load IR opens a cabinet response from a WAV file on your device. Save tone keeps a local copy with your settings.</p>
     <p>Open a pedal group to adjust its effects. Tap a pedal name to switch it on or off. Effects in other groups keep playing.</p>
     <p>Open Amp to try a model or switch on a pedal. Direct skips the amp. Bypass lets you compare the original sound with the whole chain. Auto-wah follows your attack.</p>
     <p>For live guitar, plug in headphones first. Choose Connect input, allow audio access, then select an input and channel. Check the meter and start monitoring at a low level. Disconnect releases the input.</p>
+    <h3>Cabinet recordings</h3>
+    <p class="ir-credits"><a href="https://www.jester-dyne-productions.com/emerald-ir-pack/" target="_blank" rel="noopener noreferrer" lang="en">Jester Dyne · Emerald</a> · <a href="https://www.jester-dyne-productions.com/brutal-ir-pack/" target="_blank" rel="noopener noreferrer" lang="en">Brutal</a> · CC0</p>
+    <p class="ir-credits"><a href="https://darkdays.net/" target="_blank" rel="noopener noreferrer" lang="en">Dark Days · Mesa 2×12 V30</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+    <p>The responses are trimmed, faded, and level-matched.</p>
     <p class="shortcuts"><kbd>/</kbd> Search <kbd>Space</kbd> Play <kbd>Esc</kbd> Stop</p>
   </dialog>
   <script>

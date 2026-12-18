@@ -109,7 +109,8 @@ function readTones() {
         values &&
         Object.keys(initialTone).every((key) => Number.isFinite(values[key])) &&
         ampVoices[values.model] &&
-        cabinets[values.cab]
+        cabinets[values.cab] &&
+        (values.ir === undefined || (values.cab === 1 && validCapture(values.ir)))
     )
   ) {
     throw new Error('Invalid tone library');

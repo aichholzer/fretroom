@@ -1,6 +1,6 @@
 // Each input has its own amplifier, envelope follower and delay line.
 class GuitarAmp extends AudioWorkletProcessor {
-  constructor({ processorOptions: { module, settings } }) {
+  constructor({ processorOptions: { module, settings, impulse } }) {
     super();
     this.amp = new WebAssembly.Instance(module).exports;
     const audio = this.amp.init(sampleRate);
@@ -9,12 +9,15 @@ class GuitarAmp extends AudioWorkletProcessor {
     this.left = new Float32Array(memory, audio, 1024);
     this.right = new Float32Array(memory, audio + this.left.byteLength, 1024);
     this.params = new Float32Array(memory, params, 28);
-    this.configure(settings);
+    this.impulse = new Float32Array(memory, this.amp.impulse(), 8192);
+    this.configure(settings, impulse);
     this.tail = 0;
     this.port.onmessage = ({ data }) => {
       if (data === 'reset') {
         this.amp.reset();
         this.tail = 0;
+      } else if (data?.settings) {
+        this.configure(data.settings, data.impulse);
       } else if (data) {
         this.configure(data);
       } else {
@@ -24,7 +27,13 @@ class GuitarAmp extends AudioWorkletProcessor {
     };
   }
 
-  configure(settings) {
+  configure(settings, impulse) {
+    if (impulse !== undefined) {
+      if (impulse) {
+        this.impulse.set(impulse);
+      }
+      this.amp.set_impulse(impulse?.length ?? 0);
+    }
     this.params.set(settings);
     this.amp.configure();
     const [slap, delay, room, hall] = settings.slice(18, 22);

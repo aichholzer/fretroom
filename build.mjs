@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { songbook, songIndex } from './src/catalogue.mjs';
 
 const read = (name, encoding = 'utf8') => readFileSync(new URL('./src/' + name, import.meta.url), encoding);
@@ -76,6 +76,8 @@ const scripts = [
   'songs',
   'songbook',
   'tones',
+  'ir',
+  'captures',
   'amp',
   'input',
   'controls'
@@ -96,16 +98,25 @@ for (const code of ['es', 'de', 'it', 'fr', 'pt', 'nl']) {
     (messages[key] ??= {})[code] = text;
   }
 }
+const cabinetFiles = {};
+for (const file of readdirSync(new URL('./src/assets/cabinets/', import.meta.url)).sort()) {
+  if (file.endsWith('.pcm')) {
+    cabinetFiles[file.slice(0, -4)] = read('assets/cabinets/' + file, 'base64');
+  }
+}
 const js = [
   'const messages = ' + JSON.stringify(messages).replaceAll('<', '\\u003c') + ';',
   'const songbook = ' + data + ';',
+  'const cabinetFiles = ' + JSON.stringify(cabinetFiles).replaceAll('<', '\\u003c') + ';',
   "const ampBytes = '" + read('assets/amp.wasm', 'base64') + "';",
   "const ampWorklet = 'data:text/javascript;base64," + read('amp-worklet.js', 'base64') + "';",
   ...scripts.map((name) => read(name + '.js'))
 ].join('\n');
 const icons = read('assets/icons.svg').trim();
 const brand = read('assets/favicon.svg').trim();
-const notices = ['Lucide', 'Hanken-Grotesk'].map((name) => read('assets/' + name + '-LICENSE.txt')).join('\n');
+const notices = ['Lucide-LICENSE.txt', 'Hanken-Grotesk-LICENSE.txt', 'cabinets/SOURCES.md']
+  .map((name) => read('assets/' + name))
+  .join('\n');
 const page = read('page.html')
   .replaceAll('@VERSION@', version)
   .replace('@FAVICON@', Buffer.from(brand).toString('base64'))

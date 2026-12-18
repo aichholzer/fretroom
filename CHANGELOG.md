@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.0 (2026-12-18)
+
+### Added
+
+- Compare 18 recorded cabinet and microphone responses on the Mesa 2×12, Marshall 1960AX, and Behringer BG412S. Change the capture while playing the riff, a progression, or a live guitar.
+- Load a cabinet impulse response from a local WAV file and save it with a tone. The built-in recordings and the modelled cabinets work offline.
+
 ## 1.8.1 (2026-12-18)
 
 ### Changed

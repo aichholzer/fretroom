@@ -8,7 +8,7 @@
 
 Fretroom is a six-string guitar practice app. Look up a chord, find its notes in a scale, loop a progression, or [arrange a song](#arrange-a-song).
 
-[Version 1.8.1](CHANGELOG.md) includes the chord wheel, all seven languages, Songwriter, the sound engine, amp, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
+[Version 1.9.0](CHANGELOG.md) includes the chord wheel, all seven languages, Songwriter, the amp and cabinet recordings, diagrams, and all 22 catalogue entries in one HTML file. Open [index.html](index.html) in a browser to practise offline.
 
 The fretboard sits directly below the current chord, with the progression editor underneath. On screens wider than 1280 pixels, compare voicings alongside the editor. At 1280 pixels and below, scroll down to **Voicings** or use the shortcut in a progression.
 
@@ -45,6 +45,20 @@ Tap a pedal name to switch it on or off. Drag the slider to set the amount. The 
 | Ambience | Slapback, stereo delay with adjustable time and feedback, room reverb, hall reverb |
 
 Choose **Save tone** and enter a name to keep a sound under **My tones** in this browser. Use **Replace** to update an existing name. **Reset tone** discards edits and restores the selected preset. Presets leave the playback level, live input, and monitoring settings alone. **Playback** sets Fretroom’s guitar volume. The count-in stays dry.
+
+### Compare cabinet recordings
+
+Open **Amp**, choose **British rock**, and press **Play riff**. Under **Cabinet**, pick a model from **Measured cabinets**. The arrows beside the microphone setting switch between recordings while the riff loops.
+
+| Cabinet | What to compare |
+| --- | --- |
+| Mesa 2×12 | Ten Sennheiser MD421 positions on a Celestion Vintage 30. Try the dust cap at the grille, then the cap edge at 25 mm and 30° off axis. |
+| Marshall 1960AX 4×12 | Shure SM57 and Sennheiser e606 captures of the upper and lower left Greenback G12M speakers. |
+| Behringer BG412S 4×12 | Compare a Vintage 30, DV-77, and Rockdriver Junior with the SM57. Switch to the e606 on the Rockdriver Junior. |
+
+Each impulse response (IR) combines the speaker, cabinet, and microphone in one filter. It replaces the modelled cabinet after the amp EQ and before the modulation pedals. Select **Matched** to return to the amp’s usual cabinet. **Off** removes the cabinet and keeps the amp and effects.
+
+**Load IR** accepts a mono or stereo WAV file up to 4 MB. Fretroom mixes stereo channels to mono, trims leading silence, and uses up to 64 ms of the response. It fades the tail and matches the level across the guitar range. The filter uses up to 8,192 samples at the device rate. **Save tone** stores the prepared response locally with the settings. The original WAV stays on your device.
 
 ### Play through an audio interface
 
@@ -171,7 +185,7 @@ The English text in the page, scripts, and song catalogue supplies the keys in [
 
 ### Rebuild the amp
 
-The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs) or [space.rs](src/space.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
+The regular build embeds [amp.wasm](src/assets/amp.wasm). After editing [amp.rs](src/amp.rs), [cabinet.rs](src/cabinet.rs), or [space.rs](src/space.rs), use a stable Rust toolchain to run the native tests and regenerate the module and page.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -185,6 +199,8 @@ node --test
 Commit the rebuilt `src/assets/amp.wasm` and `index.html` together. The optional `--wasm --check` compares compiler output byte for byte. Use the same Rust version for both builds.
 
 ## Licence
+
+The [cabinet recording credits and preparation notes](src/assets/cabinets/SOURCES.md) cover Jester Dyne Productions’ Emerald and Brutal packs (CC0) and [Dark Days’ Mesa 2×12 V30](https://darkdays.net/) (© 2026 Dark Days, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The responses have been trimmed, faded, and level-matched.
 
 The application uses the [MIT licence](LICENSE). [Hanken Grotesk](src/assets/Hanken-Grotesk-LICENSE.txt) and [Lucide icons](src/assets/Lucide-LICENSE.txt) retain their own licences.
 

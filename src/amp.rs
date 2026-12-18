@@ -1,4 +1,5 @@
 //! A mono guitar chain and stereo ambience per WebAssembly instance.
+mod cabinet;
 mod space;
 
 use space::{Line, Space};
@@ -54,6 +55,7 @@ impl Lfo {
 
 // The order matches toneParameters() in tones.js.
 type Params = [f32; 28];
+const FADE_SECONDS: f32 = 0.012;
 
 // Convert the discrete selectors to continuous circuit values before smoothing.
 #[derive(Clone, Copy)]
@@ -266,7 +268,7 @@ struct Head {
 }
 
 impl Head {
-    fn sample(&mut self, x: f32, g: f32, tone: &Tone) -> f32 {
+    fn sample(&mut self, x: f32, g: f32, tone: &Tone) -> (f32, f32) {
         let [amp, root_gain, hp, hz, mid, bright, bias, sag, power, parallel] = tone.amp;
         let [bass, mids, treble] = tone.eq;
         self.bass += (x - self.bass) * (2.0 * g * hp);
@@ -292,7 +294,7 @@ impl Head {
         let (bottom, _) = self.bass_eq.split(driven, g * 230.0, 1.4);
         let (low, body) = self.mids.split(driven, g * hz, 1.1);
         let tilted = driven + (mid + 1.6 * mids) * body + treble * (driven - 1.5 * low);
-        let mut y = x + amp * (tilted + 1.45 * bass * bottom - x);
+        let y = x + amp * (tilted + 1.45 * bass * bottom - x);
 
         let [mix, resonance, depth, colour, emphasis, cutoff] = tone.cab;
         let (_, box_tone) = self.body.split(y, g * resonance, 0.8);
@@ -302,8 +304,7 @@ impl Head {
             g * cutoff * (1.0 + 0.9 * treble),
             1.3,
         );
-        y += mix * (cab - y);
-        y
+        (y, y + mix * (cab - y))
     }
 }
 
@@ -344,6 +345,7 @@ struct Chain {
     ramp: u32,
     pedals: Pedals,
     head: Head,
+    cabinet: cabinet::Cabinet,
     motion: Modulation,
     chorus: Line,
     flange: Line,
@@ -361,6 +363,7 @@ impl Chain {
             ramp: 0,
             pedals: Pedals::default(),
             head: Head::default(),
+            cabinet: cabinet::Cabinet::new((rate * FADE_SECONDS) as u32),
             motion: Modulation::default(),
             chorus: Line::new(0.024 * rate + 2.0),
             flange: Line::new(0.005 * rate + 2.0),
@@ -371,6 +374,7 @@ impl Chain {
     fn clear(&mut self) {
         self.pedals = Pedals::default();
         self.head = Head::default();
+        self.cabinet.clear();
         self.motion = Modulation::default();
         self.chorus.clear();
         self.flange.clear();
@@ -383,12 +387,19 @@ impl Chain {
     fn configure(&mut self, knobs: Params) {
         let dry = self.ramp == 0 && self.target.dry;
         self.target = Tone::new(knobs);
+        // Keep the outgoing speaker steady during a fade to a captured cabinet.
+        if self.cabinet.selected() {
+            self.target.dry = false;
+            self.target.cab = self.tone.cab;
+        } else if self.cabinet.entering_model() {
+            self.tone.cab = self.target.cab;
+        }
         if self.started && !(dry && self.target.dry) {
             // Engage an idle gate from unity to avoid cutting a sustained note.
             if self.tone.pedals[0] == 0.0 {
                 self.pedals.gate = 1.0;
             }
-            self.ramp = (self.rate * 0.012) as u32;
+            self.ramp = (self.rate * FADE_SECONDS) as u32;
         } else {
             self.tone = self.target;
         }
@@ -436,7 +447,8 @@ impl Chain {
 
         let g = PI / self.rate;
         let x = self.pedals.sample(input, g, self.tone.pedals);
-        let x = self.head.sample(x, g, &self.tone);
+        let (preamp, modelled) = self.head.sample(x, g, &self.tone);
+        let x = self.cabinet.sample(preamp, modelled);
         let x = self.modulate(x);
         let [slap, echo, room, hall, feedback] = self.tone.space;
         let (left, right) =
@@ -452,6 +464,7 @@ struct Engine {
     chain: Option<Chain>,
     params: Params,
     audio: [f32; 2048],
+    impulse: Vec<f32>,
 }
 
 thread_local! {
@@ -459,6 +472,7 @@ thread_local! {
         chain: None,
         params: [0.0; 28],
         audio: [0.0; 2048],
+        impulse: Vec::new(),
     }) };
 }
 
@@ -466,6 +480,7 @@ thread_local! {
 pub extern "C" fn init(rate: f32) -> *mut f32 {
     ENGINE.with_borrow_mut(|engine| {
         engine.chain = Some(Chain::new(rate.clamp(8000.0, 384000.0)));
+        engine.impulse = vec![0.0; cabinet::CAPACITY];
         engine.audio.as_mut_ptr()
     })
 }
@@ -473,6 +488,21 @@ pub extern "C" fn init(rate: f32) -> *mut f32 {
 #[no_mangle]
 pub extern "C" fn params() -> *mut f32 {
     ENGINE.with_borrow_mut(|engine| engine.params.as_mut_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn impulse() -> *mut f32 {
+    ENGINE.with_borrow_mut(|engine| engine.impulse.as_mut_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn set_impulse(count: usize) {
+    ENGINE.with_borrow_mut(|engine| {
+        if let Some(chain) = &mut engine.chain {
+            let taps = &engine.impulse[..count.min(engine.impulse.len())];
+            chain.cabinet.set(taps, chain.started);
+        }
+    })
 }
 
 #[no_mangle]
@@ -537,6 +567,89 @@ mod tests {
         assert!(first.iter().any(|(left, right)| left != right));
         reset();
         assert_eq!(first, render(317));
+    }
+
+    #[test]
+    fn direct_with_ir_survives_reset_and_bypass_restores_dry() {
+        init(48000.0);
+        ENGINE.with_borrow_mut(|e| {
+            e.params = DIRECT;
+            e.params[7] = 1.0;
+            e.impulse[0] = 0.5;
+            e.impulse[2049] = -0.2;
+        });
+        set_impulse(2050);
+        configure();
+        let render = |size| {
+            let mut out = vec![0.0; 3072];
+            out[0] = 0.4;
+            for chunk in out.chunks_mut(size) {
+                let n = chunk.len();
+                ENGINE.with_borrow_mut(|e| e.audio[..n].copy_from_slice(chunk));
+                process(n);
+                ENGINE.with_borrow(|e| {
+                    chunk.copy_from_slice(&e.audio[..n]);
+                    assert_eq!(chunk, &e.audio[1024..1024 + n]);
+                });
+            }
+            out
+        };
+        let first = render(131);
+        assert_eq!(first[0], 0.2);
+        assert!((first[2049] + 0.08).abs() < 1e-6);
+        ENGINE.with_borrow_mut(|e| e.audio.fill(0.1));
+        process(1024);
+        reset();
+        assert_eq!(first, render(1024));
+        set_impulse(0);
+        configure();
+        ENGINE.with_borrow_mut(|e| e.audio.fill(0.3));
+        process(1024);
+        ENGINE.with_borrow(|e| assert_eq!(e.audio[576..1024], [0.3; 448]));
+    }
+
+    #[test]
+    fn captured_cabinet_crossfades_after_the_head_and_before_tremolo() {
+        let mut knobs = DIRECT;
+        knobs[0] = 2.0;
+        let mut matched = Chain::new(48000.0);
+        matched.configure(knobs);
+        let mut bare = Chain::new(48000.0);
+        knobs[7] = 1.0;
+        bare.configure(knobs);
+
+        let mut amp = Chain::new(48000.0);
+        knobs[7] = 0.0;
+        knobs[6] = 1.0;
+        amp.configure(knobs);
+        let mut tremolo = Lfo::default();
+        let mut ir = [0.0; 193];
+        ir[192] = 0.7;
+        let mut head = Vec::new();
+        let mut fade = 0_i32;
+        const START: usize = 320;
+        const STOP: usize = 1400;
+        for i in 0..2100 {
+            let captured = (START..STOP).contains(&i);
+            if i == START || i == STOP {
+                amp.cabinet.set(if captured { &ir } else { &[] }, true);
+                knobs[7] = if captured { 1.0 } else { 0.0 };
+                amp.configure(knobs);
+            }
+            let x = 0.12 * (0.05 * i as f32).sin();
+            let model = matched.sample(x).0;
+            head.push(bare.sample(x).0);
+            let delayed = if i >= START + 192 {
+                head[i - 192] * 0.7
+            } else {
+                0.0
+            };
+            fade = (fade + if captured { 1 } else { -1 }).clamp(0, 576);
+            let mix = fade as f32 / 576.0;
+            let level = 1.45 * (1.0 - tremolo.next(knobs[27] / 48000.0));
+            let expected = (model + mix * (delayed - model)) * level;
+            assert!((amp.sample(x).0 - expected).abs() < 1e-6);
+        }
     }
 
     #[test]

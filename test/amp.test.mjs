@@ -20,7 +20,7 @@ const settings = (values) => toneParameters({ ...initialTone, ...values });
 const dry = settings({});
 const wet = settings({ model: 2, wah: 80, grunge: 40, flanger: 70, tremolo: 30, delay: 60, time: 50, hall: 42 });
 
-function amp(settings, sampleRate = 48000) {
+function amp(settings, sampleRate = 48000, impulse = undefined) {
   let Processor;
   worklet.runInNewContext({
     sampleRate,
@@ -32,7 +32,7 @@ function amp(settings, sampleRate = 48000) {
       Processor = type;
     }
   });
-  return new Processor({ processorOptions: { module, settings } });
+  return new Processor({ processorOptions: { module, settings, impulse } });
 }
 
 function stereo(processor, input, size = 128, length = input.length) {
@@ -48,6 +48,80 @@ function stereo(processor, input, size = 128, length = input.length) {
 const render = (processor, input, size) => stereo(processor, input, size)[0];
 
 const riff = Float32Array.from({ length: 8192 }, (_, i) => 0.15 * Math.sin(i * 0.046) + 0.08 * Math.sin(i * 0.11));
+
+const cabinetFiles = JSON.parse(page.match(/^const cabinetFiles = (.+);$/m)[1]);
+const cabinetCode = ['ir', 'captures']
+  .map((name) => readFileSync(new URL('../src/' + name + '.js', import.meta.url), 'utf8'))
+  .join('\n');
+const { prepareImpulse, measuredCabs, sendTone } = new Script(
+  cabinetCode + '\n({prepareImpulse, measuredCabs, sendTone})'
+).runInNewContext({ atob, btoa, cabinetFiles, $: () => ({}) });
+
+test('Every measured cabinet reproduces the selected recording in the offline worklet', () => {
+  const ids = Array.from(measuredCabs).flatMap((bank) => Array.from(bank.captures, ([id]) => id));
+  assert.deepEqual(ids.sort(), Object.keys(cabinetFiles).sort());
+  assert.equal(new Set(Object.values(cabinetFiles)).size, ids.length);
+  for (const id of ids) {
+    const packed = readFileSync(new URL('../src/assets/cabinets/' + id + '.pcm', import.meta.url), 'base64');
+    assert.equal(cabinetFiles[id], packed);
+    const kernel = prepareImpulse(packed, 48000);
+    const input = new Float32Array(kernel.length + 128);
+    input[0] = 0.1;
+    for (const channel of stereo(amp(settings({ cab: 1 }), 48000, kernel), input, 177)) {
+      assert.ok(
+        channel.every((x, i) => Math.abs(x - 0.1 * (kernel[i] ?? 0)) < 1e-6),
+        id
+      );
+    }
+  }
+});
+
+test('Cabinet changes keep both paths independent, clear on reset and restore dry playback', () => {
+  const rate = 44100;
+  const signal = settings({ cab: 1 });
+  const taps = prepareImpulse(cabinetFiles['emerald-1'], rate);
+  const next = prepareImpulse(cabinetFiles['mesa-edge-1'], rate);
+  const live = amp(signal, rate, taps);
+  const loop = amp(signal, rate, taps);
+  const messages = [];
+  for (const p of [live, loop]) {
+    p.port.postMessage = (data) => {
+      messages.push(data);
+      p.port.onmessage({ data });
+    };
+    render(p, riff);
+  }
+  sendTone(live, signal, next);
+  sendTone(live, signal, next);
+  assert.equal(messages[0].impulse, next);
+  assert.equal(messages[1], signal);
+  sendTone(loop, dry, null);
+  assert.deepEqual(render(loop, riff).subarray(600), riff.subarray(600));
+  assert.notDeepEqual(render(live, riff), riff);
+  live.port.onmessage({ data: 'reset' });
+  assert.ok(render(live, new Float32Array(4096)).every((x) => x === 0));
+  assert.deepEqual(render(live, riff, 61), render(amp(signal, rate, next), riff));
+});
+
+test('Saved tones retain built-in and custom IRs alongside older modelled cabinets', () => {
+  const entries = [
+    { name: 'Model', values: { ...initialTone, cab: 3 } },
+    { name: 'Studio', values: { ...initialTone, cab: 1, ir: 'brutal-1' } },
+    { name: 'My cab', values: { ...initialTone, cab: 1, ir: { name: 'Test', data: cabinetFiles['emerald-4'] } } }
+  ];
+  const read = new Script(tones + '\n' + cabinetCode + '\nreadTones').runInNewContext({
+    atob,
+    btoa,
+    cabinetFiles,
+    $: () => ({}),
+    localStorage: { getItem: () => JSON.stringify(entries) }
+  });
+  assert.equal(JSON.stringify(read()), JSON.stringify(entries));
+  for (const invalid of ['unknown', {}, { name: 'Silent', data: 'AAAA' }, { name: 'Malformed', data: '!!!!' }]) {
+    entries[2].values.ir = invalid;
+    assert.throws(read, /Invalid tone library/);
+  }
+});
 
 test('All amp models have distinct responses and a matching speaker cabinet', () => {
   assert.deepEqual(WebAssembly.Module.imports(module), []);
